@@ -1,22 +1,27 @@
-import { buildSanVao, makeBong } from './san-vao.js?v=7feaad5a';
-import './xoay.js?v=7feaad5a';
-import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=7feaad5a';
-import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=7feaad5a';
-import { sound } from './sound.js?v=7feaad5a';
-import keoco from './games/keo-co.js?v=7feaad5a';
-import baobo from './games/bao-bo.js?v=7feaad5a';
-import duaghe from './games/dua-ghe.js?v=7feaad5a';
-import cotmo from './games/cot-mo.js?v=7feaad5a';
-import bitmat from './games/bit-mat.js?v=7feaad5a';
-import duoihinh from './games/duoi-hinh.js?v=7feaad5a';
-import rungchuong from './games/rung-chuong.js?v=7feaad5a';
-import khieng from './games/khieng.js?v=7feaad5a';
+import { buildSanVao, makeBong } from './san-vao.js?v=dceed434';
+import './xoay.js?v=dceed434';
+import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=dceed434';
+import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=dceed434';
+import { sound } from './sound.js?v=dceed434';
+import keoco from './games/keo-co.js?v=dceed434';
+import baobo from './games/bao-bo.js?v=dceed434';
+import duaghe from './games/dua-ghe.js?v=dceed434';
+import cotmo from './games/cot-mo.js?v=dceed434';
+import bitmat from './games/bit-mat.js?v=dceed434';
+import duoihinh from './games/duoi-hinh.js?v=dceed434';
+import rungchuong from './games/rung-chuong.js?v=dceed434';
+import khieng from './games/khieng.js?v=dceed434';
+import { BUN } from './games/khieng-bun.js?v=dceed434';
+// MẪU THỬ 13/12 (khiêng ông Noel, thay khiêng chum): chỉ nạp khi localStorage.bun = '1'.
+// Nạp động: bản mẫu đang sửa dở có lỗi cũng không làm hỏng game chính của khách.
+let khiengNoel = null;
+if (BUN) { try { khiengNoel = (await import('./games/khieng-noel.js?v=dceed434')).default; } catch (e) { console.error('mau khieng noel loi', e); } }
 import { Group, Mesh, BoxGeometry, Vector3 } from '../vendor/three.min.js';
-import { loadBank, getSeen } from './bo-cau.js?v=7feaad5a';
+import { loadBank, getSeen } from './bo-cau.js?v=dceed434';
 loadBank(); // kho câu đố ở data/bo-cau (thêm bộ mới không sửa mã)
 
 // Bầu cua (12/12) và Đua ghe (đợt chốt 3, anh Long thấy không hay) giữ mã, ẩn khỏi danh sách
-const GAME_LIST = [keoco, baobo, khieng, cotmo, bitmat, rungchuong]; // anh Long 12/12 tối: BỎ Đuổi hình bắt chữ (mã giữ lại, không hiện)
+const GAME_LIST = [keoco, baobo, khiengNoel || khieng, cotmo, bitmat, rungchuong]; // anh Long 12/12 tối: BỎ Đuổi hình bắt chữ (mã giữ lại, không hiện)
 const GAMES = Object.fromEntries(GAME_LIST.map(g => [g.id, g]));
 const ICONS = {
   keoco: '<svg viewBox="0 0 48 48"><path d="M4 26h40" stroke="#8f6a3c" stroke-width="4" stroke-linecap="round"/><rect x="22" y="22" width="4" height="12" rx="1" fill="#e0302a"/><circle cx="9" cy="17" r="5" fill="#d8452f"/><circle cx="39" cy="17" r="5" fill="#2f6fb8"/></svg>',
@@ -122,7 +127,7 @@ function showHome(msg) {
 let homeCh = null;
 function homeChar() {
   stage.clear();
-  if (qs.get('mau')) return import('./mau-nv.js?v=7feaad5a').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
+  if (qs.get('mau')) return import('./mau-nv.js?v=dceed434').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
     const mm = makeMau(qs.get('mau'), COLORS[me.color].hex); stage.layer.add(mm.root);
     if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
     stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18); stage.onResize();
@@ -143,11 +148,15 @@ let tok = 0;
 function busy(text) { const t = ++tok; panel.innerHTML = `<div class="busy"><div class="spin"></div><p>${esc(text)}</p><button class="btn ghost" id="b-cancel">Huỷ</button></div>`; $('#b-cancel').addEventListener('click', () => { tok++; leave(); }); return t; }
 
 // ================= CHỦ PHÒNG =================
-async function createRoom() {
+// V3-06/V3-16 (13/12): nhớ phòng đang chơi trong tab này → tải lại trang tự vào lại (chủ mở lại đúng mã, giữ điểm)
+const SSK = 'hl-phong' + (SLOT ? '-' + SLOT : '');
+const ssSave = (o) => { try { sessionStorage.setItem(SSK, JSON.stringify({ ...o, name: me.name, color: me.color, t: Date.now() })); } catch {} };
+const ssGet = () => { try { const o = JSON.parse(sessionStorage.getItem(SSK) || 'null'); return o && Date.now() - o.t < 180000 ? o : null; } catch { return null; } };
+async function createRoom(restore) {
   const t = busy('Đang mở phòng…');
   try { await needNV(); } catch { if (t === tok) showHome('Mạng yếu, chưa tải được nhân vật. Thử lại nhé.'); return; }
   if (t !== tok) return;
-  const code = newCode();
+  const code = restore ? restore.code : newCode();
   let l;
   try {
     l = await hostRoom(code, hostHandle, setConn);
@@ -157,6 +166,7 @@ async function createRoom() {
   role = 'host';
   H = { seen: {}, gone: {}, qseen: {}, g: null, mod: null, resT: 0, iv: null, lastB: 0,
     S: { code, hostId: me.id, players: [{ id: me.id, name: me.name, color: me.color, score: 0 }], sel: 'keoco', opt: {}, phase: 'lobby', g: null, res: null } };
+  if (restore && restore.players) { H.S.players = restore.players.map(p => ({ ...p })); if (!H.S.players.some(p => p.id === me.id)) H.S.players.unshift({ id: me.id, name: me.name, color: me.color, score: 0 }); const now = Date.now(); H.S.players.forEach(p => H.seen[p.id] = now); if (restore.sel) H.S.sel = restore.sel; toast('Đã mở lại phòng ' + code + ', điểm vẫn giữ'); }
   H.iv = setInterval(hostTick, 100);
   history.replaceState(null, '', location.pathname + '?p=' + code + (SLOT ? '&slot=' + SLOT : ''));
   broadcast();
@@ -216,7 +226,9 @@ function finishGame(res) {
     const p = P.find(x => x.id === id); if (!p) return;
     // kéo co theo đội: đội thắng mỗi người +3, đội thua 0; hoà mỗi người +1
     // điểm thưởng riêng của trò (vd. dê trêu người bịt mắt) cộng thêm
-    const pts = (res.draw ? 1 : res.team ? (i === 0 ? 3 : 0) : (PTS[i] || 0)) + ((res.bonus && res.bonus[id]) || 0); p.score += pts;
+    // V3-05 (13/12): đứng im cả ván (0 bước / 0 m) thì 0 điểm, kể cả khi đồng hạng với người khác
+    const idle = res.zero && res.zero.includes(id);
+    const pts = idle ? 0 : (res.draw ? 1 : res.team ? (i === 0 ? 3 : 0) : (PTS[i] || 0)) + ((res.bonus && res.bonus[id]) || 0); p.score += pts;
     rows.push({ id, name: p.name, color: p.color, place: i + 1, pts, extra: res.extra ? res.extra[id] : null });
   }));
   // câu vừa ra coi như mọi người trong phòng đã gặp (Chơi lại không lặp câu)
@@ -246,6 +258,7 @@ function gameOpt(S, mod) {
 function hostBackToLobby() { H.S.phase = 'lobby'; H.S.res = null; H.S.g = null; H.g = null; broadcast(); }
 function broadcast() {
   if (!H) return; H.lastB = Date.now();
+  if (!H.ssT || H.lastB - H.ssT > 1000) { H.ssT = H.lastB; ssSave({ code: H.S.code, role: 'host', players: H.S.players, sel: H.S.sel }); }
   const st = { t: 'st', S: H.S };
   link.send(st);
   applyState(JSON.parse(JSON.stringify(H.S)));
@@ -259,17 +272,20 @@ async function doJoin(code) {
   try {
     const { link: l, first } = await joinRoom(code, { id: me.id, name: me.name, color: me.color, j: 1 }, guestHandle, setConn);
     if (t !== tok) { try { l.send({ t: 'bye', id: me.id }); l.close(); } catch {} return; }
-    link = l; role = 'guest'; lastHostMsg = Date.now();
+    link = l; role = 'guest'; lastHostMsg = Date.now(); ssSave({ code, role: 'guest' });
     history.replaceState(null, '', location.pathname + '?p=' + code + (SLOT ? '&slot=' + SLOT : ''));
     clearInterval(guestIv);
     guestIv = setInterval(() => {
       if (!link) { clearInterval(guestIv); return; } // V2: đã rời phòng mà nhịp cũ còn chạy
       link.send({ t: 'hi', id: me.id, name: me.name, color: me.color });
+      ssSave({ code, role: 'guest' }); // G87: làm tươi giờ lưu mỗi giây, ván dài hơn 3 phút tải lại vẫn tự vào lại
       // chủ phòng chuyển sang Zalo gửi link thì máy chủ tạm dừng: chờ tới 45 giây, có báo, rồi mới đóng phòng
+      // V3-06: mất tin chủ phòng >2,5 giây là báo ngay, đếm lùi; chủ tải lại trang thì tự mở lại phòng trong vài giây
       const quiet = Date.now() - lastHostMsg;
-      if (quiet > 45000) leave('Chủ phòng đã rời, phòng đóng.');
-      else if (quiet > 6000) hud.banner('Chủ phòng đang tạm vắng, chờ chút…');
-    }, 2000);
+      if (quiet > 30000) leave('Chủ phòng đã rời, phòng đóng.');
+      else if (quiet > 2500) { const c = $('#conn'); c.textContent = `Đang chờ chủ phòng quay lại… ${Math.ceil((30000 - quiet) / 1000)}s`; c.hidden = false; c.dataset.wait = '1'; }
+      else if ($('#conn').dataset.wait) { const c = $('#conn'); delete c.dataset.wait; c.textContent = 'Mất mạng, đang nối lại…'; c.hidden = true; }
+    }, 1000);
     sound.join();
   } catch (e) {
     if (t !== tok) return;
@@ -282,6 +298,7 @@ function guestHandle(m) {
   lastHostMsg = Date.now();
   if (m.t === 'st') applyState(m.S);
   else if (m.t === 'close') leave('Chủ phòng đã đóng phòng.');
+  else if (m.t === 'away') lastHostMsg = Date.now() - 2600; // chủ đang tải lại trang: báo ngay, không im 30 giây
 }
 function sendInput(d) {
   if (role === 'host') hostHandle({ t: 'in', id: me.id, d });
@@ -293,13 +310,15 @@ function leave(msg) {
   clearInterval(guestIv); guestIv = null;
   link = null; role = null; H = null; S = null;
   if (view) { view.dispose(); view = null; }
+  try { sessionStorage.removeItem(SSK); } catch {}
   history.replaceState(null, '', location.pathname + (SLOT ? '?slot=' + SLOT : ''));
   qs.delete('p'); quitBtn.hidden = true;
   releaseWake();
   showHome(msg);
 }
 // tải lại trang / chuyển app: khách KHÔNG báo rời (vào lại vẫn giữ điểm); chủ phòng thì đóng phòng
-window.addEventListener('pagehide', () => { if (link && role === 'host') link.send({ t: 'close', id: me.id }); });
+// chủ tải lại trang: báo 'away' (không đóng phòng) → khách hiện 'Đang chờ chủ phòng' và chờ chủ tự mở lại
+window.addEventListener('pagehide', () => { if (link && role === 'host') link.send({ t: 'away', id: me.id }); });
 
 // ================= HIỂN THỊ THEO TRẠNG THÁI PHÒNG =================
 const player = (id) => S && S.players.find(p => p.id === id);
@@ -340,7 +359,7 @@ function renderRoom(prev) {
   const sig = JSON.stringify([S.players, S.sel, S.opt, isHost, S.code]);
   if (screen !== 'room') { roomSig = ''; room3dSig = ''; hud.reset(); }
   screen = 'room'; document.body.dataset.screen = 'room';
-  const sig3 = S.players.map(p => p.id + p.color + p.name).join('|');
+  const sig3 = S.players.map(p => p.id + p.color + p.name + ':' + p.score).join('|');
   if (sig3 !== room3dSig) { room3dSig = sig3; roomScene(); }
   if (sig === roomSig) return; roomSig = sig;
   const n = S.players.length;
@@ -382,8 +401,10 @@ async function share() {
 function roomScene() {
   stage.clear();
   const n = S.players.length;
+  // V3-10 (13/12): tổng điểm cộng dồn ngay trên đầu, người đang dẫn có vương miện
+  const top = Math.max(0, ...S.players.map(p => p.score)), lead = S.players.filter(p => p.score === top).length === 1 ? top : -1;
   const chars = S.players.map((p, i) => {
-    const ch = makeToHe(p.color, p.name + (p.id === me.id ? ' (bạn)' : ''));
+    const ch = makeToHe(p.color, (p.score === lead ? '👑 ' : '') + p.name + (p.id === me.id ? ' (bạn)' : '') + (p.score ? ' · ' + p.score + 'đ' : ''));
     const x = (i - (n - 1) / 2) * 0.95;
     ch.root.position.set(x, 0, -Math.abs(x) * 0.25);
     ch.tag.position.y = 1.55 + (n > 3 ? (i % 2) * 0.3 : 0); ch.face('cuoi');
@@ -401,19 +422,22 @@ function renderResult() {
   const r = S.res; const isHost = S.hostId === me.id; const mod = GAMES[r.game];
   stage.clear();
   // bục vinh danh
-  const top = r.rows.filter(x => x.place <= 3);
+  const top = r.rows.filter(x => x.place <= 3), rest = r.rows.filter(x => x.place > 3);
   const g = new Group(); stage.layer.add(g);
   const H3 = { 1: 0.9, 2: 0.6, 3: 0.35 };
   const groups = {};
   top.forEach(row => (groups[row.place] = groups[row.place] || []).push(row));
-  const slots = [[2, -1.6], [1, 0], [3, 1.6]];
+  // V3-07 (13/12): bục xếp sát nhau theo bề rộng thật (5 người đồng hạng 2 không còn che bục nhất)
+  const PW = (p) => groups[p] ? Math.max(1.4, groups[p].length * 0.72) : 0;
+  const SX = { 1: 0, 2: -(PW(1) / 2 + PW(2) / 2 + 0.08), 3: PW(1) / 2 + PW(3) / 2 + 0.08 };
+  const slots = [[2, SX[2]], [1, SX[1]], [3, SX[3]]];
   for (const [place, x] of slots) {
     const list = groups[place]; if (!list) continue;
-    const w = Math.max(1.4, list.length * 0.7);
+    const w = PW(place);
     const b = new Mesh(new BoxGeometry(w, H3[place], 1), mat(place === 1 ? '#f2c14e' : place === 2 ? '#d7dde3' : '#d9a074', 0.5));
-    b.position.set(x * (r.team ? 1.4 : 1), H3[place] / 2, 0); g.add(b);
+    b.position.set(x, H3[place] / 2, 0); g.add(b);
     list.forEach((row, i) => {
-      const ch = makeToHe(row.color, row.name);
+      const ch = makeToHe(row.color, row.name + (row.id === me.id ? ' (bạn)' : ''));
       ch.root.position.set(b.position.x + (i - (list.length - 1) / 2) * 0.68, H3[place], 0.05);
       ch.tag.position.y = 1.72 + (i % 2) * 0.3;
       if (place === 1) { ch.armL.rotation.z = -2.6; ch.armR.rotation.z = 2.6; }
@@ -426,9 +450,17 @@ function renderResult() {
   }
   let span = 0.8;
   g.children.forEach(c => { if (c.geometry) span = Math.max(span, Math.abs(c.position.x) + c.geometry.parameters.width / 2); });
-  stage.onResize = () => stage.fit(new Vector3(0, 1.25, 0), span + 0.15, 1.25, 0.2);
+  // V3-07d: hạng 4–6 không còn biến mất: đứng dưới đất, hàng trước bục, có '(bạn)'
+  rest.forEach((row, i) => {
+    const ch = makeToHe(row.color, row.name + (row.id === me.id ? ' (bạn)' : ''));
+    const edge = (groups[3] ? SX[3] + PW(3) / 2 : groups[1] ? PW(1) / 2 : 0) + 0.5;
+    ch.root.position.set(edge + i * 0.72, 0, 0.25); ch.face('buon'); ch.head.rotation.x = 0.2; g.add(ch.root);
+  });
+  // cả bục + hàng 4–6 đứng cạnh bục: lấy tâm theo bề rộng thật để không ai bị cắt mép
+  let xl = 0, xr = 0; g.children.forEach(c => { const hw = c.geometry ? c.geometry.parameters.width / 2 : 0.4; xl = Math.min(xl, c.position.x - hw); xr = Math.max(xr, c.position.x + hw); });
+  stage.onResize = () => stage.fit(new Vector3((xl + xr) / 2, 1.15, 0), (xr - xl) / 2 + 0.3, 1.35, 0.26);
   stage.onResize();
-  if (!r.draw) stage.focus(new Vector3(0, H3[1] + 0.75, 0), 1.6, 0.5); else stage.intro(1.2);
+  if (!r.draw) stage.focus(new Vector3(0, H3[1] + 0.75, 0), 1.4, rest.length ? 0.15 : 0.25); else stage.intro(1.2); // V3-07a: cận vừa phải, hạng 2 không ra khỏi khung
   let t = 0, boom = 0.3; stage.frameFns.add(dt => {
     t += dt; g.children.forEach((c, i) => { if (c.type === 'Group') c.children[0].position.y = Math.abs(Math.sin(t * 4 + i)) * 0.08; });
     // pháo giấy bắn lên trên bục nhất: phát đầu ngay, sau đó 3 giây một lần
@@ -440,7 +472,7 @@ function renderResult() {
     <div class="result">
       <h2>${esc(mod.name)} · ${esc(r.note)}</h2>
       ${myRow ? `<p class="me-line">${myRow.pts > 0 ? `Bạn được <b>+${myRow.pts} điểm</b>` : 'Ván sau gỡ lại nhé!'}</p>` : ''}
-      <ol class="rank">${r.rows.map(x => `<li class="${x.id === me.id ? 'mine' : ''}"><span class="pl">${r.draw ? '=' : x.place}</span><i style="background:${COLORS[x.color % 6].hex}"></i><span class="nm">${esc(x.name)}</span>${x.extra != null ? `<small>${esc(x.extra)}</small>` : ''}<b>+${x.pts}</b></li>`).join('')}</ol>
+      <ol class="rank">${r.rows.map(x => `<li class="${x.id === me.id ? 'mine' : ''}"><span class="pl">${r.draw ? '=' : x.place}</span><i style="background:${COLORS[x.color % 6].hex}"></i><span class="nm">${esc(x.name)}</span>${x.extra != null ? `<small>${esc(x.extra)}</small>` : ''}<b>+${x.pts}</b><em class="tot">${(player(x.id) || {}).score ?? ''}đ</em></li>`).join('')}</ol>
       ${isHost ? '<div class="row2"><button class="btn primary" id="rs-again">Chơi lại</button><button class="btn ghost" id="rs-back">Về phòng chờ</button></div>' : '<div class="waiting">Chờ chủ phòng chơi lại hoặc về phòng chờ…</div>'}
     </div>`;
   if (isHost) { $('#rs-back').addEventListener('click', hostBackToLobby); $('#rs-again').addEventListener('click', () => { H.S.sel = r.game; hostStart(true); }); }
@@ -449,3 +481,4 @@ function renderResult() {
 // Kiểm tra nhanh trong khung thử (tester/nhieu-nguoi.html)
 window.__hl = { me, get S() { return S; }, get role() { return role; }, get fps() { return stage.fps; }, get stage() { return localStorage.__kkdbg ? stage : null; }, createRoom, doJoin, hostStart, sendInput, leave, get H() { return H; } };
 showHome();
+{ const sv = ssGet(), pc = cleanCode(qs.get('p') || ''); if (sv && pc && sv.code === pc && (me.name || sv.name)) { if (!me.name) { me.name = sv.name; me.color = sv.color ?? me.color; } sv.role === 'host' ? createRoom(sv) : doJoin(pc); } }
