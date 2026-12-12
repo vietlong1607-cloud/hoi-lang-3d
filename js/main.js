@@ -1,3 +1,4 @@
+import { buildSanVao } from './san-vao.js';
 import './xoay.js';
 import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV } from './scene.js';
 import { hostRoom, joinRoom, newCode, cleanCode } from './net.js';
@@ -125,12 +126,14 @@ function homeChar() {
     stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18); stage.onResize();
     let t = 0; stage.frameFns.add(dt => { t += dt; mm.root.rotation.y = Math.sin(t * 0.8) * 0.4; mm.update(dt); });
   });
-  const ch = homeCh = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0, 0);
+  const ch = homeCh = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0.16, 0); // đứng trên đài sen
   ch.armR.rotation.z = 2.4; ch.face('cuoi');
-  if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
-  stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18);
+  buildSanVao(stage, { noel: NOEL }); // sân đình nhỏ: sang hơn (anh Long 12/12)
+  if (NOEL) xmasCorner(stage, -1.75, -2.2, 0.42);
+  stage.onResize = () => stage.fit(new Vector3(0, 1.0, -0.6), 1.25, 1.35, 0.2);
   stage.onResize();
   let t = 0; stage.frameFns.add(dt => { t += dt; ch.root.rotation.y = Math.sin(t * 0.8) * 0.5; ch.armR.rotation.z = 2.4 + Math.sin(t * 6) * 0.3; ch.body.position.y = Math.abs(Math.sin(t * 2)) * 0.05; });
+  ch.noAir = true;
 }
 // Huỷ thật (G23): mỗi lần kết nối có số vé; bấm Huỷ đổi vé, kết nối về muộn thì đóng luôn
 let tok = 0;
