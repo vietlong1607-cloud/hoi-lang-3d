@@ -7,8 +7,8 @@
 // - Còn đúng 1 dê thì dê đó thắng. Hết giờ còn từ 2 dê trở lên thì đội dê thắng.
 // - Chơi lại: bốc ngẫu nhiên người bịt mắt đầu, ưu tiên người chưa bị lần nào.
 import { Group, Mesh, CylinderGeometry, TorusGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, dust } from '../scene.js?v=7feaad5a';
-import { tm, phuon } from '../hoi.js?v=7feaad5a';
+import { makeToHe, mat, dust } from '../scene.js?v=dceed434';
+import { tm, phuon } from '../hoi.js?v=dceed434';
 import { CanvasTexture, SRGBColorSpace, SphereGeometry, MeshBasicMaterial } from '../../vendor/three.min.js';
 // nền sân bắt dê: cỏ giẫm loang, vòng vôi trắng đồng tâm, dấu chân dê rải rác
 const sanTex = () => { const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); const g = x.createRadialGradient(S / 2, S / 2, 20, S / 2, S / 2, S / 2); g.addColorStop(0, '#e9d7a6'); g.addColorStop(0.7, '#d9c98f'); g.addColorStop(1, '#8fbf5e'); x.fillStyle = g; x.fillRect(0, 0, S, S);
@@ -290,7 +290,8 @@ export default {
       if (glowT > 0) { glowT -= dt; glow.style.opacity = Math.min(1, glowT * 1.5); } else glow.hidden = true;
       // người bịt mắt không thấy nhãn tên ai ngoài vòng nhỏ (lộ vị trí)
       for (const [id, ch] of chars) ch.tag.visible = !blindNow || id === me.id || (mc && ch.root.position.distanceTo(mc.root.position) < 1.2);
-      stage.fit(new Vector3(0, 0, -0.7), R0 + 0.9, R0 * 0.7 + 0.6, 0.8, 0);
+      const NG = stage.cam.aspect > 1.2; // V3-01: màn ngang bớt lề hai bên (sân tròn vốn rộng ngang) để người to hơn
+      stage.fit(new Vector3(0, 0, NG ? -0.15 : -0.7), R0 + (NG ? 0.45 : 0.9), (R0 * 0.7 + 0.6) * (NG ? 1.04 : 1), NG ? 0.72 : 0.8, 0); // ngang: bù hệ số kéo gần chung để mép sân dưới không xén người
     };
     stage.frameFns.add(frame);
 
