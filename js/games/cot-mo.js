@@ -1,7 +1,7 @@
 // LEO CỘT MỠ: mỗi người 1 cột trơn. Vuốt LÊN để leo (chỉ tính phần vuốt lên, có trần tốc độ),
 // không vuốt là tụt dần vì mỡ trơn. Ai giật được cờ trên đỉnh trước thắng; hết giờ xếp theo độ cao.
 import { Group, Mesh, CylinderGeometry, BoxGeometry, SphereGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js';
+import { makeToHe, mat, confetti } from '../scene.js';
 
 // cột trơn: lúc nào cũng tụt 0,35 m/giây, nhấc tay thì tụt 1 m/giây; leo tối đa 1,4 m/giây
 const H = 8, DUR = 45000, CD = 3000, SLIP = 0.35, SLIP_IDLE = 1.0, PX_PER_M = 300, VMAX = 1.4, GAP = 1.15;
@@ -118,6 +118,12 @@ export default {
         const won = snap.fin.includes(id);
         if (won) { ch.flag.position.y += ((H + 1.7) - ch.flag.position.y) * Math.min(1, dt * 4); ch.flag.position.x = ch.root.position.x + 0.35; }
         ch.shadow.visible = ch.shown < 0.3;
+        // biểu cảm: leo → gồng; tụt → há hốc; giật cờ → cười toe + pháo giấy; hết giờ chưa tới → mếu
+        if (won && !ch.wasWon) confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(H + 1.2), 60, 0.9);
+        ch.wasWon = won;
+        ch.vs = (ch.vs || 0) + (v - (ch.vs || 0)) * Math.min(1, dt * 4);
+        const mood = won ? 'vui' : snap.st === 'end' ? 'buon' : ch.vs < -0.08 ? 'ngac' : ch.vs > 0.08 ? 'gang' : 'thuong';
+        if (ch.mood !== mood) ch.face(mood);
         top = Math.max(top, ch.shown);
       }
       // camera nhìn chính diện hàng cột; theo người cao nhất nhưng luôn thấy cả cờ đỉnh
