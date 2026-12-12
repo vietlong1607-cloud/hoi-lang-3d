@@ -1,0 +1,561 @@
+[
+ {
+  "id": "rc-ls-001",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ai là người đầu tiên đặt chân lên Mặt Trăng?",
+  "o": [
+   "Neil Armstrong",
+   "Yuri Gagarin",
+   "Buzz Aldrin",
+   "John Glenn"
+  ],
+  "w": "Neil Armstrong bước lên Mặt Trăng năm 1969.",
+  "c": "ls-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-ls-002",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Câu 'Một bước nhỏ của một người...' trên Mặt Trăng là của ai?",
+  "o": [
+   "Neil Armstrong",
+   "Yuri Gagarin",
+   "Buzz Aldrin",
+   "John Glenn"
+  ],
+  "w": "Armstrong nói câu này khi vừa đặt chân lên Mặt Trăng.",
+  "c": "ls-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-ls-003",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Ai là người đầu tiên bay vào vũ trụ?",
+  "o": [
+   "Yuri Gagarin",
+   "Neil Armstrong",
+   "Buzz Aldrin",
+   "John Glenn"
+  ],
+  "w": "Gagarin bay vào vũ trụ năm 1961; Armstrong lên Mặt Trăng năm 1969.",
+  "c": "ls-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-ls-004",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ai bị đày ra đảo hoang rồi trồng được dưa hấu?",
+  "o": [
+   "Mai An Tiêm",
+   "Lang Liêu",
+   "Chử Đồng Tử",
+   "Thánh Gióng"
+  ],
+  "w": "Sự tích dưa hấu kể về Mai An Tiêm.",
+  "c": "ls-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-ls-005",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ai khắc tên lên quả dưa, thả trôi biển cho thuyền vớt?",
+  "o": [
+   "Mai An Tiêm",
+   "Lang Liêu",
+   "Chử Đồng Tử",
+   "Thánh Gióng"
+  ],
+  "w": "Mai An Tiêm thả dưa xuống biển, nhờ đó được đón về.",
+  "c": "ls-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-ls-006",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Sự tích bánh chưng, bánh giầy gắn với ai?",
+  "o": [
+   "Lang Liêu",
+   "Mai An Tiêm",
+   "Chử Đồng Tử",
+   "Thánh Gióng"
+  ],
+  "w": "Lang Liêu làm bánh chưng, bánh giầy dâng vua Hùng; Mai An Tiêm là sự tích dưa hấu.",
+  "c": "ls-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-ls-007",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Kim tự tháp Giza nằm ở nước nào?",
+  "o": [
+   "Ai Cập",
+   "Mexico",
+   "Hy Lạp",
+   "Ấn Độ"
+  ],
+  "w": "Kim tự tháp Giza ở gần Cairo, Ai Cập.",
+  "c": "ls-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-ls-008",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Tượng Nhân sư (Sphinx) nổi tiếng nằm ở nước nào?",
+  "o": [
+   "Ai Cập",
+   "Mexico",
+   "Hy Lạp",
+   "Ấn Độ"
+  ],
+  "w": "Tượng Nhân sư nằm cạnh kim tự tháp Giza.",
+  "c": "ls-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-ls-009",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Xác ướp các pharaoh là của nước nào thời cổ đại?",
+  "o": [
+   "Ai Cập",
+   "Mexico",
+   "Hy Lạp",
+   "Ấn Độ"
+  ],
+  "w": "Người Ai Cập cổ ướp xác các pharaoh.",
+  "c": "ls-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-ls-010",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 7,
+  "q": "Kim tự tháp Chichen Itza của người Maya ở nước nào?",
+  "o": [
+   "Mexico",
+   "Ai Cập",
+   "Peru",
+   "Ấn Độ"
+  ],
+  "w": "Chichen Itza ở Mexico; không phải kim tự tháp nào cũng ở Ai Cập.",
+  "c": "ls-c03",
+  "ci": 3
+ },
+ {
+  "id": "rc-ls-011",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Đấu trường La Mã (Colosseum) nằm ở nước nào?",
+  "o": [
+   "Ý",
+   "Hy Lạp",
+   "Pháp",
+   "Tây Ban Nha"
+  ],
+  "w": "Colosseum ở thủ đô Rome, Ý.",
+  "c": "ls-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-ls-012",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Tháp nghiêng Pisa nằm ở nước nào?",
+  "o": [
+   "Ý",
+   "Hy Lạp",
+   "Pháp",
+   "Tây Ban Nha"
+  ],
+  "w": "Pisa là thành phố của Ý.",
+  "c": "ls-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-ls-013",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Thành phố kênh đào Venice nằm ở nước nào?",
+  "o": [
+   "Ý",
+   "Hy Lạp",
+   "Pháp",
+   "Tây Ban Nha"
+  ],
+  "w": "Venice ở miền Bắc nước Ý.",
+  "c": "ls-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-ls-014",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 7,
+  "q": "Thế vận hội Olympic thời cổ đại ra đời ở nước nào?",
+  "o": [
+   "Hy Lạp",
+   "Ý",
+   "Pháp",
+   "Ai Cập"
+  ],
+  "w": "Olympic cổ đại tổ chức ở Olympia, Hy Lạp, từ năm 776 trước Công nguyên.",
+  "c": "ls-c04",
+  "ci": 3
+ },
+ {
+  "id": "rc-ls-015",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Theo tranh dân gian, Hai Bà Trưng cưỡi con gì ra trận?",
+  "o": [
+   "Voi",
+   "Ngựa",
+   "Hổ",
+   "Trâu"
+  ],
+  "w": "Hai Bà Trưng cưỡi voi đánh giặc.",
+  "c": "ls-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-ls-016",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Bà Triệu cưỡi con gì ra trận?",
+  "o": [
+   "Voi",
+   "Ngựa",
+   "Hổ",
+   "Trâu"
+  ],
+  "w": "Bà Triệu cưỡi voi ra trận.",
+  "c": "ls-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-ls-017",
+  "t": "lich-su",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Thánh Gióng cưỡi con gì ra trận?",
+  "o": [
+   "Ngựa sắt",
+   "Voi",
+   "Hổ",
+   "Trâu"
+  ],
+  "w": "Gióng cưỡi ngựa sắt phun lửa; Hai Bà Trưng và Bà Triệu mới cưỡi voi.",
+  "c": "ls-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-ls-018",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Cuộc 'Chiến tranh Trăm Năm' giữa Anh và Pháp kéo dài bao nhiêu năm?",
+  "o": [
+   "116 năm",
+   "100 năm",
+   "99 năm",
+   "150 năm"
+  ],
+  "w": "Kéo dài từ 1337 đến 1453, tức 116 năm; 'Trăm Năm' chỉ là tên gọi."
+ },
+ {
+  "id": "rc-ls-019",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Năm 2000 thuộc thế kỷ thứ mấy?",
+  "o": [
+   "Thế kỷ 20",
+   "Thế kỷ 21",
+   "Thế kỷ 19",
+   "Thế kỷ 2"
+  ],
+  "w": "Thế kỷ 20 gồm các năm 1901–2000; thế kỷ 21 bắt đầu từ 2001."
+ },
+ {
+  "id": "rc-ls-020",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Hai Bà Trưng khởi nghĩa năm 40. Năm đó thuộc thế kỷ thứ mấy?",
+  "o": [
+   "Thế kỷ 1",
+   "Thế kỷ 4",
+   "Thế kỷ 40",
+   "Thế kỷ 0"
+  ],
+  "w": "Các năm 1 đến 100 thuộc thế kỷ 1."
+ },
+ {
+  "id": "rc-ls-021",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Lê Lợi và Lê Thái Tổ, ai lên ngôi vua trước?",
+  "o": [
+   "Là cùng một người",
+   "Lê Lợi",
+   "Lê Thái Tổ",
+   "Không ai làm vua"
+  ],
+  "w": "Lê Lợi lên ngôi năm 1428, hiệu là Lê Thái Tổ."
+ },
+ {
+  "id": "rc-ls-022",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Vua LÊ Thánh Tông thuộc triều đại nào?",
+  "o": [
+   "Nhà Lê",
+   "Nhà Lý",
+   "Nhà Trần",
+   "Nhà Nguyễn"
+  ],
+  "w": "Lê Thánh Tông là vua nhà Hậu Lê; dễ nhầm với Lý Thánh Tông nhà Lý."
+ },
+ {
+  "id": "rc-ls-023",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Ai Cập, xứ sở kim tự tháp, nằm chủ yếu ở châu lục nào?",
+  "o": [
+   "Châu Phi",
+   "Châu Á",
+   "Châu Âu",
+   "Châu Mỹ"
+  ],
+  "w": "Ai Cập ở Đông Bắc châu Phi; chỉ bán đảo Sinai thuộc châu Á."
+ },
+ {
+  "id": "rc-ls-024",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Truyện Tấm Cám: ai là CHỊ?",
+  "o": [
+   "Tấm",
+   "Cám",
+   "Hai người sinh đôi",
+   "Hai người là bạn"
+  ],
+  "w": "Tấm là chị, Cám là em cùng cha khác mẹ."
+ },
+ {
+  "id": "rc-ls-025",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "'Con Rồng cháu Tiên': mẹ Âu Cơ thuộc dòng giống gì?",
+  "o": [
+   "Tiên",
+   "Rồng",
+   "Rùa",
+   "Chim Lạc"
+  ],
+  "w": "Âu Cơ là Tiên, Lạc Long Quân mới là Rồng."
+ },
+ {
+  "id": "rc-ls-026",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Tượng Nữ thần Tự do ở nước Mỹ là quà tặng của nước nào?",
+  "o": [
+   "Pháp",
+   "Mỹ",
+   "Anh",
+   "Ý"
+  ],
+  "w": "Pháp tặng Mỹ bức tượng năm 1886; đọc lướt thấy chữ 'Mỹ' là bấm nhầm."
+ },
+ {
+  "id": "rc-ls-027",
+  "t": "lich-su",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Năm 2026 thuộc thiên niên kỷ thứ mấy?",
+  "o": [
+   "Thứ 3",
+   "Thứ 2",
+   "Thứ 21",
+   "Thứ 20"
+  ],
+  "w": "Thiên niên kỷ thứ 3 gồm các năm 2001–3000."
+ },
+ {
+  "id": "rc-ls-028",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Giỗ Tổ Hùng Vương là ngày nào âm lịch?",
+  "o": [
+   "Mùng 10 tháng 3",
+   "Mùng 3 tháng 3",
+   "Rằm tháng 3",
+   "Mùng 10 tháng 10"
+  ],
+  "w": "'Dù ai đi ngược về xuôi, nhớ ngày giỗ Tổ mùng mười tháng ba.'"
+ },
+ {
+  "id": "rc-ls-029",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Người Việt Nam đầu tiên bay vào vũ trụ là ai?",
+  "o": [
+   "Phạm Tuân",
+   "Ngô Bảo Châu",
+   "Đặng Thái Sơn",
+   "Trần Đại Nghĩa"
+  ],
+  "w": "Phạm Tuân bay vào vũ trụ năm 1980 trên tàu Soyuz 37."
+ },
+ {
+  "id": "rc-ls-030",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Ai là tác giả bức tranh Mona Lisa?",
+  "o": [
+   "Leonardo da Vinci",
+   "Picasso",
+   "Van Gogh",
+   "Michelangelo"
+  ],
+  "w": "Leonardo da Vinci vẽ Mona Lisa đầu thế kỷ 16."
+ },
+ {
+  "id": "rc-ls-031",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Tàu Titanic chìm năm 1912 sau khi đâm vào gì?",
+  "o": [
+   "Tảng băng trôi",
+   "Đá ngầm",
+   "Tàu khác",
+   "Cá voi"
+  ],
+  "w": "Titanic đâm phải tảng băng trôi ngay chuyến đi đầu tiên."
+ },
+ {
+  "id": "rc-ls-032",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Hai Bà Trưng gồm Trưng Trắc và ai?",
+  "o": [
+   "Trưng Nhị",
+   "Trưng Nguyệt",
+   "Trưng Trinh",
+   "Trưng Hoa"
+  ],
+  "w": "Hai chị em Trưng Trắc, Trưng Nhị."
+ },
+ {
+  "id": "rc-ls-033",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 13,
+  "q": "Từ Mặt Trăng có nhìn thấy Vạn Lý Trường Thành bằng mắt thường không?",
+  "o": [
+   "Không",
+   "Có",
+   "Chỉ ban đêm",
+   "Chỉ khi trời quang"
+  ],
+  "w": "Tường quá hẹp, từ Mặt Trăng mắt thường không thể thấy; đây là hiểu lầm phổ biến."
+ },
+ {
+  "id": "rc-ls-034",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Tháp Eiffel ở Paris được khánh thành năm nào?",
+  "o": [
+   "1889",
+   "1789",
+   "1900",
+   "1869"
+  ],
+  "w": "Tháp khánh thành năm 1889 cho Hội chợ Triển lãm thế giới; 1789 là năm Cách mạng Pháp."
+ },
+ {
+  "id": "rc-ls-035",
+  "t": "lich-su",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Truyện Kiều của Nguyễn Du dài bao nhiêu câu thơ?",
+  "o": [
+   "3.254 câu",
+   "1.000 câu",
+   "5.432 câu",
+   "3.524 câu"
+  ],
+  "w": "Truyện Kiều gồm 3.254 câu thơ lục bát."
+ }
+]
