@@ -160,11 +160,16 @@ export default {
     const iAmIn = snap.ids.includes(me.id);
     panel.innerHTML = `
       <div class="dh-top"><b id="rc-q"></b><span id="rc-st"></span></div>
+      <div class="q-time" id="rc-time" hidden><i></i><b></b></div>
       <div class="rc-ques" id="rc-ques"></div>
       <div class="dh-opts">${[0, 1, 2, 3].map(i => `<button class="dh-opt" data-i="${i}"></button>`).join('')}</div>
       <div class="dh-msg" id="rc-msg"></div>`;
     const qEl = panel.querySelector('#rc-q'), stEl = panel.querySelector('#rc-st'), quesEl = panel.querySelector('#rc-ques'), msg = panel.querySelector('#rc-msg');
     const btns = [...panel.querySelectorAll('.dh-opt')];
+    // đồng hồ đặt ngay trên câu hỏi (anh Long 12/12: đồng hồ ở đỉnh màn khó nhìn) — thanh rút dần + số giây
+    const tEl = panel.querySelector('#rc-time'), tBar = tEl.querySelector('i'), tNum = tEl.querySelector('b');
+    const showTime = (s) => { if (s.st !== 'q') { tEl.hidden = true; return; } const tot = s.s * 1000, left = Math.max(0, s.t);
+      tEl.hidden = false; tBar.style.width = (100 * left / tot).toFixed(1) + '%'; tNum.textContent = Math.ceil(left / 1000) + 's'; tEl.classList.toggle('low', left < Math.min(4000, tot * 0.4)); };
     // màn 'bị lừa' phủ lên sân 3D, có nút lưu ảnh để đăng mạng
     const fool = document.createElement('div'); fool.className = 'rc-fool'; fool.hidden = true; stage.el.appendChild(fool);
     let foolKey = '', foolCv = null;
@@ -250,7 +255,7 @@ export default {
         snap = s;
         if (s.st === 'q' && s.qid && s.qid !== seenQ) { seenQ = s.qid; markSeen(s.qid); } // nhớ câu đã gặp trên máy này (chống lặp ván sau)
         showFool(s);
-        hud.timer(s.st === 'q' ? Math.max(0, s.t) : null);
+        hud.timer(null); showTime(s);
         hud.count(s.st === 'cd' ? s.t : null);
         // mặt: đang đố thì ngồi thường (người bị loại vẫn mếu), lộ đáp án thì đúng cười toe, sai mếu
         if (s.st === 'q' && lastSt !== 'q') for (const [id, ch] of chars) ch.face(s.alive.includes(id) ? 'thuong' : 'buon');
