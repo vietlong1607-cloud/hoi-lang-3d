@@ -7,7 +7,7 @@
 // - Còn đúng 1 dê thì dê đó thắng. Hết giờ còn từ 2 dê trở lên thì đội dê thắng.
 // - Chơi lại: bốc ngẫu nhiên người bịt mắt đầu, ưu tiên người chưa bị lần nào.
 import { Group, Mesh, CylinderGeometry, TorusGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, dust } from '../scene.js';
+import { makeToHe, mat, dust } from '../scene.js?v=351c70cb';
 
 const R0 = 4.2, RMIN = 2.0, DUR = 90000, CD = 8000, FREEZE = 1500, STUN = 700, LUNGE_CD = 1100, LUNGE_R = 1.05,
   IDLE = 5000, TEASE_R = 1.9, TEASE_CD = 5000, TEASE_MAX = 3, V_GOAT = 2.0, V_BLIND = 2.3;
