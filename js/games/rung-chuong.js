@@ -4,11 +4,11 @@
 // - Còn 1 người: người đó rung chuông, thắng. Hết bộ câu mà vẫn còn nhiều người: cùng hạng nhất.
 // - Thứ tự câu: dễ trước để làm nóng, khó dần (xen kẽ để giữ nhịp).
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js';
-import { QUIZ } from './rung-chuong-data.js';
+import { makeToHe, mat, confetti } from '../scene.js?v=351c70cb';
+import { QUIZ } from './rung-chuong-data.js?v=351c70cb';
 
-import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js';
-import { foolCard, saveCard } from '../the-bi-lua.js';
+import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js?v=351c70cb';
+import { foolCard, saveCard } from '../the-bi-lua.js?v=351c70cb';
 
 const CD = 8000, T_RV = 4500, T_FOOL = 7500, MAXQ = 15;
 // Khung 1 ván (anh Long 12/12): dễ → khó; 'chuoi' = chuỗi bẫy 3–4 câu ra liền một mạch (câu cuối là câu lừa),
