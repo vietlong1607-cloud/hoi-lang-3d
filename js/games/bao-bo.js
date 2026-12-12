@@ -163,7 +163,7 @@ export default {
         ch.shadow.scale.setScalar(1 - hop * 0.5);
         // biểu cảm: ngã → há hốc + bụi; về đích → cười toe + pháo giấy; đang nhảy → gồng sức
         const fin = snap.fin.includes(id) || (id === me.id && mine.done);
-        if (fallen && !ch.wasFall) dust(stage, ch.root.getWorldPosition(new Vector3()), 9, 1);
+        if (fallen && !ch.wasFall) { dust(stage, ch.root.getWorldPosition(new Vector3()), 9, 1); stage.shake(id === me.id ? 0.7 : 0.25); }
         if (fin && !ch.wasFin) confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(1.8), 50, 0.8);
         ch.wasFall = fallen; ch.wasFin = fin;
         const mood = fin ? 'vui' : fallen ? 'ngac' : snap.st === 'go' ? (hop > 0.05 ? 'gang' : 'thuong') : snap.st === 'end' ? 'buon' : 'thuong';
