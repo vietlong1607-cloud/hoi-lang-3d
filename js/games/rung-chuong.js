@@ -4,13 +4,20 @@
 // - Còn 1 người: người đó rung chuông, thắng. Hết bộ câu mà vẫn còn nhiều người: cùng hạng nhất.
 // - Thứ tự câu: dễ trước để làm nóng, khó dần (xen kẽ để giữ nhịp).
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js?v=351c70cb';
-import { QUIZ } from './rung-chuong-data.js?v=351c70cb';
+import { makeToHe, mat, confetti } from '../scene.js?v=7feaad5a';
+import { tm, longDen, trongHoi } from '../hoi.js?v=7feaad5a';
+import { MeshBasicMaterial, CanvasTexture, SRGBColorSpace } from '../../vendor/three.min.js';
+const cvTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; };
+let CHIEU = null; // chiếu cói kẻ sọc đỏ vàng + hoa văn giữa
+const chieuTex = () => CHIEU || (CHIEU = cvTex(128, 96, (x, w, h) => { x.fillStyle = '#e3c27a'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 6 ? 'rgba(150,110,50,0.25)' : 'rgba(255,245,210,0.3)'; x.fillRect(i, 0, 1.5, h); }
+  x.fillStyle = '#b8322a'; for (const y of [8, h - 14]) x.fillRect(0, y, w, 6); x.fillStyle = '#2f6f5a'; for (const y of [16, h - 20]) x.fillRect(0, y, w, 3);
+  x.strokeStyle = '#b8322a'; x.lineWidth = 3; x.beginPath(); x.moveTo(w / 2, 28); x.lineTo(w / 2 + 18, h / 2); x.lineTo(w / 2, h - 28); x.lineTo(w / 2 - 18, h / 2); x.closePath(); x.stroke(); }));
+import { QUIZ } from './rung-chuong-data.js?v=7feaad5a';
 
-import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js?v=351c70cb';
-import { foolCard, saveCard } from '../the-bi-lua.js?v=351c70cb';
+import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js?v=7feaad5a';
+import { foolCard, saveCard } from '../the-bi-lua.js?v=7feaad5a';
 
-const CD = 8000, T_RV = 4500, T_FOOL = 7500, MAXQ = 15;
+const CD = 12000, T_RV = 4500, T_FOOL = 7500, MAXQ = 15;
 // Khung 1 ván (anh Long 12/12): dễ → khó; 'chuoi' = chuỗi bẫy 3–4 câu ra liền một mạch (câu cuối là câu lừa),
 // 'luot' = câu đọc lướt là sai. Hết loại nào thì thay bằng câu thường cùng độ.
 const PLAN = ['de', 'de', 'chuoi', 'luot', 'de', 'kho', 'chuoi', 'luot', 'kho', 'luot', 'kho', 'kho', 'chuoi', 'kho', 'kho', 'kho'];
@@ -55,10 +62,9 @@ export default {
   id: 'rungchuong', name: 'Rung chuông vàng', sub: 'Đố vui · sai là ra', minP: 2,
   hint: 'Chọn đúng thì ngồi lại, sai là phải rời chiếu. Người cuối cùng còn ngồi được rung chuông vàng.',
   guide: [
-    'Mỗi câu có 4 đáp án. Câu dễ chỉ có 5–7 giây, câu khó 12–15 giây.',
-    'Chọn rồi không đổi được. Đáp án nào nghe cũng có lý, đọc kỹ kẻo bị lừa!',
-    'Sai hoặc hết giờ chưa chọn là bị loại. Nếu tất cả cùng sai thì cả nhóm được cứu.',
-    'Người cuối cùng còn ngồi trên chiếu rung chuông vàng và thắng.',
+    'Chọn 1 trong 4 đáp án trước khi hết giờ. Chọn rồi không đổi được.',
+    'Đáp án nào cũng nghe có lý, đọc kỹ kẻo bị lừa.',
+    'Sai là bị loại. Người cuối cùng còn ngồi thì thắng.',
   ],
   init(players, opt, room, ctx) {
     const ids = players.map(p => p.id);
@@ -139,6 +145,17 @@ export default {
     const lip = new Mesh(new TorusGeometry(0.42, 0.06, 8, 20), gold); lip.rotation.x = Math.PI / 2; lip.position.y = -0.82; bellG.add(lip);
     const knob = new Mesh(new SphereGeometry(0.09, 10, 8), gold); knob.position.y = -0.02; bellG.add(knob);
     const clap = new Mesh(new SphereGeometry(0.09, 10, 8), mat('#a87a20')); clap.position.y = -0.85; bellG.add(clap);
+    // SÂN KHẤU (12/12): sàn gỗ đỏ viền vàng, phông nền có biển tên, đèn lồng trên xà, trống hai bên, đầu cột rồng vàng
+    const stg = new Mesh(new BoxGeometry(6.2, 0.12, 3.6), tm('#9a3a26')); stg.position.set(0, -0.05, -0.2); root.add(stg);
+    const trim = new Mesh(new BoxGeometry(6.3, 0.05, 3.7), tm('#f2c14e')); trim.position.set(0, -0.1, -0.2); root.add(trim);
+    const back = new Mesh(new BoxGeometry(4.6, 2.6, 0.08), tm('#7a1f16')); back.position.set(0, 1.35, -1.95); root.add(back);
+    for (let i = 0; i < 7; i++) { const s = new Mesh(new BoxGeometry(0.05, 2.5, 0.02), tm('#8f2a1c')); s.position.set(-2.1 + i * 0.7, 1.35, -1.9); root.add(s); }
+    const sign = new Mesh(new BoxGeometry(2.6, 0.42, 0.06), [tm('#7a1f16'), tm('#7a1f16'), tm('#7a1f16'), tm('#7a1f16'), new MeshBasicMaterial({ map: cvTex(768, 128, (x, w, h) => { x.fillStyle = '#b8322a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c14e'; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16); x.fillStyle = '#ffe9a0'; x.font = '900 64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('RUNG CHUÔNG VÀNG', w / 2, h / 2 + 4); }) }), tm('#7a1f16')]);
+    sign.position.set(0, 3.38, -1.6); root.add(sign);
+    for (const x of [-1.5, 1.5]) { const cap = new Mesh(new SphereGeometry(0.17, 12, 10), gold); cap.position.set(x, 3.12, -1.6); root.add(cap); const ft = new Mesh(new CylinderGeometry(0.2, 0.24, 0.2, 10), gold); ft.position.set(x, 0.1, -1.6); root.add(ft); }
+    const lamps = longDen(6, -1.35, -1.45, 1.35, -1.45, 2.7, 0.05); root.add(lamps);
+    for (const sd of [-1, 1]) { const d = trongHoi(0.75); d.position.set(sd * 2.6, 0, -1.4); d.rotation.y = sd * 0.5; root.add(d); }
+    const carpet = new Mesh(new BoxGeometry(1.0, 0.02, 2.4), tm('#c23a2c')); carpet.position.set(0, 0.012, 1.9); root.add(carpet);
 
     // chiếu cói + nhân vật ngồi thành hàng
     const chars = new Map();
@@ -147,7 +164,7 @@ export default {
     snap.ids.forEach((id, i) => {
       const p = ctx.player(id); if (!p) return;
       const off = i - (n - 1) / 2, x = off * sp, z = 0.5 + Math.pow(off / Math.max(1, (n - 1) / 2), 2) * -0.45;
-      const mt = new Mesh(new BoxGeometry(0.85, 0.03, 0.62), mat('#d9b56a')); mt.position.set(x, 0.015, z); root.add(mt);
+      const mt = new Mesh(new BoxGeometry(0.85, 0.03, 0.62), [tm('#d9b56a'), tm('#d9b56a'), tm('#ffffff', chieuTex()), tm('#d9b56a'), tm('#d9b56a'), tm('#d9b56a')]); mt.position.set(x, 0.015, z); root.add(mt);
       const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : '')); ch.noAir = true; // ăn mừng nhún nhanh: không tự đổi dáng nhảy/rơi (G67)
       ch.root.position.set(x, 0, z); ch.root.scale.setScalar(0.85);
       ch.tag.visible = false; ch.nm = p.name + (id === me.id ? ' (bạn)' : ''); // tên + trạng thái gộp 1 thẻ dưới chân (khỏi đè)
@@ -197,7 +214,7 @@ export default {
       if (s.st === 'rv' && myPick.q !== s.qi && s.picked[me.id] != null) myPick = { q: s.qi, a: s.picked[me.id] };
       qEl.textContent = s.st === 'cd' ? 'Chuẩn bị…' : `Câu ${s.qi + 1}/${s.nq} · ${s.s <= 7 ? 'bấm nhanh!' : 'KHÓ, đọc kỹ'}`;
       stEl.textContent = `Còn ngồi: ${s.alive.length}/${s.ids.length}`;
-      quesEl.textContent = s.st === 'cd' ? 'Câu hỏi sẽ hiện ở đây.' + (s.moi ? '\n' + s.moi : '') : s.q;
+      quesEl.textContent = s.st === 'cd' ? 'Câu hỏi sẽ hiện ở đây.' : s.q;
       btns.forEach((b, i) => {
         b.textContent = s.st === 'cd' ? '…' : s.opts[i];
         const mine = myPick.q === s.qi && myPick.a === i;
@@ -220,6 +237,7 @@ export default {
     const v3 = new Vector3();
     let ring = 0, lastSt = '', seenQ = '';
     const frame = (dt, tt) => {
+      lamps.userData.tick(tt);
       if (ring > 0) { ring -= dt; bellG.rotation.z = Math.sin(ring * 18) * 0.35 * Math.min(1, ring); } else bellG.rotation.z *= 0.9;
       for (const [id, ch] of chars) {
         const out = !snap.alive.includes(id);
