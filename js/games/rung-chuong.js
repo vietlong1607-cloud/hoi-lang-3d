@@ -4,7 +4,7 @@
 // - Còn 1 người: người đó rung chuông, thắng. Hết bộ câu mà vẫn còn nhiều người: cùng hạng nhất.
 // - Thứ tự câu: dễ trước để làm nóng, khó dần (xen kẽ để giữ nhịp).
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js';
+import { makeToHe, mat, confetti } from '../scene.js';
 import { QUIZ } from './rung-chuong-data.js';
 
 import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js';
@@ -252,13 +252,21 @@ export default {
         showFool(s);
         hud.timer(s.st === 'q' ? Math.max(0, s.t) : null);
         hud.count(s.st === 'cd' ? s.t : null);
+        // mặt: đang đố thì ngồi thường (người bị loại vẫn mếu), lộ đáp án thì đúng cười toe, sai mếu
+        if (s.st === 'q' && lastSt !== 'q') for (const [id, ch] of chars) ch.face(s.alive.includes(id) ? 'thuong' : 'buon');
         if (s.st === 'rv' && lastSt !== 'rv') {
+          for (const [id, ch] of chars) {
+            if (s.picked[id] == null && s.alive.includes(id)) continue;
+            if (s.ok[id]) ch.face('vui'); else if (s.ok[id] === false || (!s.alive.includes(id) && s.outQ[id] === s.qi)) ch.face(s.saved ? 'ngac' : 'buon');
+          }
           for (const [id, ch] of chars) if (s.ok[id] && s.alive.includes(id)) ch.jump = 1.0;
           const ok = myPick.q === s.qi && myPick.a === s.a;
           if (ok) ctx.sound.win(); else if (iAmIn && s.picked[me.id] != null) ctx.sound.bad();
           if (s.saved) hud.banner('Cả nhóm cùng sai, được cứu!');
         }
-        if (s.st === 'end' && lastSt !== 'end' && s.alive.length === 1) { ring = 3; const w = ctx.player(s.alive[0]); hud.banner(`${w ? w.name : ''} rung chuông vàng!`); ctx.sound.win(); }
+        if (s.st === 'end' && lastSt !== 'end' && s.alive.length === 1) {
+          const wc = chars.get(s.alive[0]); if (wc) { wc.face('vui'); wc.jump = 2.5; confetti(stage, new Vector3(wc.root.position.x, 2.2, wc.root.position.z), 80, 1); }
+          ring = 3; const w = ctx.player(s.alive[0]); hud.banner(`${w ? w.name : ''} rung chuông vàng!`); ctx.sound.win(); }
         if (s.st === 'q' && (lastSt !== 'q' || prevQ !== s.qi)) ctx.sound.count(1);
         lastSt = s.st;
         render();
