@@ -61,7 +61,7 @@ export default {
       const flagG = new Group(); flagG.position.set(px(i), H + 0.55, 0); root.add(flagG);
       const flag = new Mesh(new BoxGeometry(0.5, 0.32, 0.03), mat('#d8452f')); flag.position.set(0.27, 0, 0); flagG.add(flag);
       flagG.add(new Mesh(new SphereGeometry(0.07, 10, 8), mat('#f2c14e')));
-      const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : ''));
+      const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : '')); ch.noAir = true; // leo cột: không tự đổi sang dáng nhảy/rơi
       ch.root.position.set(px(i), 0, 0.2);
       ch.tag.position.y = 1.95; // cao hơn đỉnh mũ Noel (G42); chống đè do Stage.declutter lo (G13)
       ch.armL.rotation.set(-2.6, 0, -0.25); ch.armR.rotation.set(-2.6, 0, 0.25);
