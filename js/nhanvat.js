@@ -41,7 +41,7 @@ export function loadNV() {
   const ld = new GLTFLoader();
   loading = Promise.all(KENNEY.map(n => ld.loadAsync(BASE + 'character-' + n + '.glb').then(g => { lib[n] = prep(g, n); })))
     .then(() => Promise.all(NV_PICK.map(n => ld.loadAsync(BASE + n + '.glb').then(g => { lib[n] = rigChibi(g, n, lib['male-c']); }))))
-    .then(() => { ready = true; }).catch(e => { console.warn('Không nạp được nhân vật mới, dùng tò he cũ', e); });
+    .then(() => { ready = true; }).catch(e => { loading = null; throw e; }); // lỗi mạng: lần gọi sau nạp lại
   return loading;
 }
 
