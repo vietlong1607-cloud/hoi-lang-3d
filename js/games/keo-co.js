@@ -1,13 +1,14 @@
 // KÉO CO: 2 đội Đỏ / Xanh, bấm nhanh. Luật lực ở keo-co-luat.js (giằng co theo hiệu số, đội thua hồi nhẹ, tối đa 60 giây).
 import { Group, Mesh, CylinderGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, dust } from '../scene.js?v=351c70cb';
-import { DUR, pullStep, judge } from './keo-co-luat.js?v=351c70cb';
+import { makeToHe, mat, confetti, dust } from '../scene.js?v=7feaad5a';
+import { phuon, trongHoi, tm } from '../hoi.js?v=7feaad5a';
+import { DUR, pullStep, judge } from './keo-co-luat.js?v=7feaad5a';
 
-const CD = 3000, CAP = 14;
+const CD = 12000, CAP = 14;
 
 export default {
   id: 'keoco', name: 'Kéo co', sub: 'Bấm nhanh · 2 đội', minP: 2,
-  guide: ['Hai đội Đỏ và Xanh, mỗi đội giữ một đầu dây.', 'Bấm nút KÉO thật nhanh, càng nhiều lần càng khoẻ.', 'Hai đội bấm ngang nhau thì dây đứng yên, phải bấm nhanh HƠN đội kia mới kéo được.', 'Kéo dải lụa đỏ qua vạch bên đội mình là thắng. Hết 60 giây thì đội đang kéo dây về phía mình nhiều hơn thắng.'],
+  guide: ['Bấm KÉO thật nhanh. Phải nhanh hơn đội kia mới kéo được dây.', 'Kéo dải lụa đỏ qua vạch bên mình là thắng.', 'Hết 60 giây: dây lệch về đội nào, đội đó thắng.'],
   hint: 'Bấm nút KÉO thật nhanh. Đội nào kéo dải lụa đỏ qua vạch bên mình trước thì thắng.',
   init(players) {
     const ids = players.map(p => p.id);
@@ -63,6 +64,15 @@ export default {
     const flag = (x, c) => { const p = new Mesh(new CylinderGeometry(0.03, 0.03, 1.6, 6), mat('#6b4a2f')); p.position.set(x, 0.8, -1.4); root.add(p);
       const f = new Mesh(new BoxGeometry(0.5, 0.32, 0.03), mat(c, 0.6)); f.position.set(x + 0.25 * Math.sign(x), 1.45, -1.4); root.add(f); };
     flag(-WIN, '#e0302a'); flag(WIN, '#2f6fb8');
+    // SÂN KÉO CO (12/12): vũng bùn giữa sân, hàng rào tre buộc dây quanh sân, phướn hai đội, trống trọng tài
+    const mud = new Mesh(new CylinderGeometry(1, 1, 0.025, 28), tm('#8a6238')); mud.scale.set(0.95, 1, 0.75); mud.position.y = 0.02; root.add(mud);
+    for (let i = 0; i < 6; i++) { const b = new Mesh(new CylinderGeometry(0.06 + (i % 3) * 0.03, 0.06, 0.03, 10), tm('#a57a48')); b.position.set(Math.cos(i * 1.1) * 0.55, 0.03, Math.sin(i * 1.7) * 0.4); root.add(b); }
+    const shine = new Mesh(new CylinderGeometry(0.22, 0.22, 0.03, 16), tm('#c9a070')); shine.scale.set(1.6, 1, 0.5); shine.position.set(-0.25, 0.032, -0.2); root.add(shine);
+    { const FX = 1.35 + (Math.max(first.red.length, first.blue.length) - 1) * 0.85 + WIN + 0.9, FZ = 1.5, post = tm('#c9b05a'), ropeM = tm('#8a6a3a');
+      for (let x = -FX; x <= FX + 1e-3; x += FX / 3) for (const z of [-FZ, FZ]) { const p = new Mesh(new CylinderGeometry(0.035, 0.04, 0.6, 6), post); p.position.set(x, 0.3, z); root.add(p); }
+      for (const z of [-FZ, FZ]) for (const y of [0.32, 0.52]) { const r = new Mesh(new CylinderGeometry(0.012, 0.012, FX * 2, 4), ropeM); r.rotation.z = Math.PI / 2; r.position.set(0, y, z); root.add(r); }
+      const pr = phuon('#e0302a', 3.2), pb = phuon('#2f6fb8', 3.2); pr.position.set(-FX - 0.3, 0, -FZ); pb.position.set(FX + 0.3, 0, -FZ); root.add(pr, pb); root.userData.ph = [pr, pb];
+      const dr = trongHoi(0.8); dr.position.set(0, 0, -FZ - 0.5); root.add(dr); }
 
     const chars = new Map();
     let snap = first;
@@ -111,11 +121,16 @@ export default {
       t += dt;
       shownPos += (snap.pos - shownPos) * Math.min(1, dt * 8);
       ropeG.position.x = shownPos * WIN;
+      root.userData.ph.forEach((p, i) => p.userData.tick(t, i * 2));
+      rope.position.z = Math.sin(t * 38) * 0.012 * (snap.st === 'go' ? 1 : 0); // dây căng rung bần bật
       const pull = snap.st === 'go' ? 1 : 0;
       for (const ch of chars.values()) {
         const rate = ch.side < 0 ? snap.ra : snap.rb;
         const lean = pull * Math.min(0.5, 0.18 + rate * 0.03);
         ch.body.rotation.x = -lean + Math.sin(t * 14 + ch.i) * 0.04 * pull;
+        // chân guồng tại chỗ khi ghì dây (bám đất lùi từng bước), bụi tung sau gót khi kéo mạnh
+        if (ch.nv) { if (pull && snap.st === 'go') ch.anim('walk', { speed: 0.35 + Math.min(1.2, rate * 0.09) }); else if (ch._st.force === 'walk') ch.anim(null); }
+        ch.dz = (ch.dz || 0) - dt; if (pull && rate > 2 && ch.dz <= 0) { ch.dz = 0.5 - Math.min(0.3, rate * 0.02); const wp = ch.root.getWorldPosition(new Vector3()); wp.x += ch.side * 0.25; dust(stage, wp, 2, 0.35); }
         const won = snap.st === 'end' && snap.win !== 'draw' && (snap.win === 'red') === (ch.side < 0);
         const mood = snap.st === 'go' ? 'gang' : snap.st === 'end' ? (snap.win === 'draw' ? 'cuoi' : won ? 'vui' : 'buon') : 'thuong';
         if (ch.mood !== mood) ch.face(mood);
