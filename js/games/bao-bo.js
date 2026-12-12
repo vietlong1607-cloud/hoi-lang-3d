@@ -1,17 +1,19 @@
 // NHẢY BAO BỐ (bản 2, anh Long chốt 12/12): thanh nhịp kiểu "khoảng xanh".
 // Con trỏ chạy qua lại; bấm khi trỏ nằm trong khoảng XANH = nhảy 1 bước, ô VÀNG giữa = nhảy 2 bước,
 // bấm ngoài khoảng = vấp ngã. Đường đua chạy LÊN phía trên màn hình. Chủ phòng chọn quãng đường.
-import { Group, Mesh, BoxGeometry, CylinderGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, addSack, mat, nameTag, confetti, dust } from '../scene.js?v=351c70cb';
+import { Group, Vector3 } from '../../vendor/three.min.js';
+import { makeToHe, confetti, dust, GFX } from '../scene.js?v=7feaad5a';
+import { buildTrack, makeSack, poseJump, landed, landRing, sackPrint, makeStars, tickStars, makeWind } from './bao-bo-canh.js?v=7feaad5a';
 
-const SL = 0.5, LANE = 0.85, FALL = 0.9, DUR = 90000, CD = 3000;
+const SL = 0.5, LANE = 0.85, FALL = 0.9, DUR = 90000, CD = 12000; // chuẩn bị 12s (~2s nạp màn) = người chơi thấy hướng dẫn đủ 10s (Long 12/12)
 const AIR1 = 0.34, AIR2 = 0.5; // thời gian bay khi nhảy 1 / 2 bước
 const GREEN = 0.24, GOLD = 0.07; // bề rộng khoảng xanh / ô vàng (tỉ lệ thanh)
 const SWEEP = 0.72; // giây trỏ chạy hết 1 chiều thanh
+const ease01 = (k) => k < 0.16 ? 0 : (k - 0.16) / 0.84; // đứng yên lúc nhún lấy đà rồi mới bay tới
 
 export default {
   id: 'baobo', name: 'Nhảy bao bố', sub: 'Bấm trúng khoảng xanh', minP: 2,
-  guide: ['Con trỏ chạy qua lại trên thanh nhịp.', 'Bấm NHẢY khi trỏ nằm trong khoảng XANH: nhảy 1 bước. Trúng ô VÀNG: nhảy 2 bước.', 'Bấm trượt là vấp ngã một lúc. Về đích trước thắng; có người về đích thì những người khác còn 10 giây.'],
+  guide: ['Bấm NHẢY khi vạch trắng chạy vào ô XANH: nhảy 1 bước. Ô VÀNG: nhảy 2 bước.', 'Bấm trượt là ngã, mất một lúc mới đứng dậy.', 'Ai về đích trước thắng. Người sau chỉ còn 10 giây.'],
   hint: 'Con trỏ chạy qua lại. Bấm NHẢY khi trỏ nằm trong khoảng XANH: nhảy 1 bước. Trúng ô VÀNG: nhảy 2 bước. Bấm trượt là vấp ngã.',
   opts: { dist: { label: 'Quãng đường', vals: [[12, 'Ngắn'], [20, 'Vừa'], [30, 'Dài']], def: 20 } },
   init(players, opt = {}) {
@@ -57,30 +59,20 @@ export default {
     const laneX = (i) => (i - (n - 1) / 2) * LANE;
     const z0 = STEPS * SL / 2, zEnd = z0 - STEPS * SL; // xuất phát gần camera, đích phía trên màn hình
     const half = n * LANE / 2;
-    // làn: dải đất nặn màu xen kẽ + vạch xuất phát
-    for (let i = 0; i < n; i++) {
-      const l = new Mesh(new BoxGeometry(LANE - 0.08, 0.03, STEPS * SL + 1.2), mat(i % 2 ? '#efe0c0' : '#e6d2ab', 0.9, true));
-      l.position.set(laneX(i), 0.015, (z0 + zEnd) / 2); root.add(l);
-    }
-    // vạch mốc mỗi 5 bước
-    for (let s = 5; s < STEPS; s += 5) { const k = new Mesh(new BoxGeometry(half * 2, 0.035, 0.05), mat('#d2bb8f')); k.position.set(0, 0.02, z0 - s * SL); root.add(k); }
-    const start = new Mesh(new BoxGeometry(half * 2 + 0.2, 0.04, 0.12), mat('#fffaf0')); start.position.set(0, 0.03, z0 + 0.25); root.add(start);
-    // cổng đích tre + băng đỏ, vạch kẻ ô cờ
-    const gate = new Group(); gate.position.z = zEnd; root.add(gate);
-    for (const s of [-1, 1]) { const p = new Mesh(new CylinderGeometry(0.08, 0.09, 2.2, 10), mat('#c9ad5c')); p.position.set(s * (half + 0.25), 1.1, 0); gate.add(p); }
-    const bar = new Mesh(new BoxGeometry(half * 2 + 0.7, 0.42, 0.1), mat('#d8452f')); bar.position.y = 2.1; gate.add(bar);
-    const tagF = nameTag('ĐÍCH', '#d8452f', true); tagF.position.set(0, 1.75, 0); /* V2-08/G24: treo dưới băng đỏ, khỏi bị đồng hồ che */ tagF.scale.set(0.16, 0.04, 1); gate.add(tagF);
-    for (let i = 0; i < Math.ceil(half * 2 / 0.25); i++) { const c = new Mesh(new BoxGeometry(0.25, 0.035, 0.25), mat(i % 2 ? '#3a2618' : '#fffaf0')); c.position.set(-half + 0.125 + i * 0.25, 0.03, 0); gate.add(c); }
-
+    // đường đua đầy đủ: làn vạch vôi, rơm viền, cọc mốc, cổng xuất phát / về đích, dân làng hai bên (bao-bo-canh.js)
+    const track = buildTrack(root, { n, laneX, LANE, z0, zEnd, q: GFX.q });
+    stage.frameFns.add(track.tick);
+    const prints = [];
     const chars = new Map();
     snap.ids.forEach((id, i) => {
       const p = ctx.player(id); if (!p) return;
       const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : ''));
-      addSack(ch);
+      makeSack(ch); makeStars(ch); makeWind(ch);
+      ch.noAir = true; if (ch.nv) ch.anim('idle'); // chân trong bao: không đi/chạy, động tác nhảy do poseJump lo
       ch.root.rotation.y = Math.PI; // quay lưng về camera, mặt hướng đích phía trên
       ch.tag.position.y = 1.7; // chống đè do Stage.declutter lo (G13)
       ch.root.position.set(laneX(i), 0, z0);
-      ch.shown = 0; ch.jt = 0;
+      ch.shown = ch.base = Math.min(STEPS, snap.pos[id] || 0); ch.j = null; ch.fallT = 0; ch.wasK = -1;
       root.add(ch.root); chars.set(id, ch);
     });
 
@@ -146,30 +138,58 @@ export default {
       rb.classList.toggle('idle', !ready);
       btn.classList.toggle('wait', !ready);
       txt.textContent = `${Math.min(STEPS, mine.step)} / ${STEPS} bước`;
+      const tSec = now / 1000;
       for (const [id, ch] of chars) {
-        let shown, hop = 0, fallen;
+        // k: tiến độ lần nhảy đang bay (−1 = đứng đất); big: nhảy 2 bước
+        let shown, k = -1, big = false, fallen;
         if (id === me.id && iAmIn) {
-          if (mine.airEnd) { const k = Math.min(1, (now - mine.airStart) / (mine.airEnd - mine.airStart)); shown = mine.from + (mine.to - mine.from) * k; hop = Math.sin(k * Math.PI) * (mine.to - mine.from > 1 ? 0.75 : 0.5); }
+          if (mine.airEnd) { k = Math.min(1, (now - mine.airStart) / (mine.airEnd - mine.airStart)); big = mine.to - mine.from > 1; shown = mine.from + (mine.to - mine.from) * ease01(k); }
           else shown = mine.step;
           fallen = !!mine.fallEnd; ch.shown = shown;
         } else {
-          const target = snap.pos[id] || 0, d = target - ch.shown;
-          if (d > 0.02) { ch.jt += dt * 2.6; ch.shown += Math.min(d, dt * 3.2); hop = Math.abs(Math.sin(ch.jt * Math.PI)) * 0.5; }
+          // người khác: mỗi lần số bước tăng thì phát 1 cú nhảy trọn vẹn tới đó (không trượt lướt)
+          const target = Math.min(STEPS, snap.pos[id] || 0);
+          if (!ch.j && target > ch.base + 0.01) ch.j = { from: ch.base, to: target, t0: now, dur: (target - ch.base > 1 ? AIR2 : AIR1) * 1000 };
+          if (ch.j) { k = Math.min(1, (now - ch.j.t0) / ch.j.dur); big = ch.j.to - ch.j.from > 1; ch.shown = ch.j.from + (ch.j.to - ch.j.from) * ease01(k); if (k >= 1) { ch.base = ch.j.to; ch.j = null; } }
           shown = ch.shown; fallen = snap.fall[id];
         }
-        ch.root.position.z = z0 - Math.min(STEPS, shown) * SL;
-        ch.body.position.y = hop;
-        ch.body.rotation.x += ((fallen ? -1.25 : 0) - ch.body.rotation.x) * Math.min(1, dt * 12);
-        ch.shadow.scale.setScalar(1 - hop * 0.5);
-        // biểu cảm: ngã → há hốc + bụi; về đích → cười toe + pháo giấy; đang nhảy → gồng sức
+        const z = z0 - Math.min(STEPS, shown) * SL;
+        ch.root.position.z = z;
+        // tiếp đất: bẹp lò xo + vòng bụi + vết bao in đất
+        if (ch.wasK >= 0 && k < 0 || ch.wasK > 0.9 && k >= 0 && k < 0.5) {
+          landed(ch); const wp = ch.root.getWorldPosition(new Vector3());
+          landRing(stage, wp, ch.wasBig); dust(stage, wp, ch.wasBig ? 7 : 4, 0.6);
+          const pr = sackPrint(root, ch.root.position.x, z); pr.userData.t = 0; prints.push(pr);
+          if (prints.length > 40) { const o = prints.shift(); root.remove(o); o.material.dispose(); }
+          if (id === me.id) stage.shake(ch.wasBig ? 0.25 : 0.1);
+        }
+        ch.wasK = k; ch.wasBig = big;
+        ch.fallen = fallen;
+        const h = poseJump(ch, fallen ? -1 : k, big, dt);
+        // ngã: chúi mặt đập đất, nảy nhẹ, sao xoay quanh đầu; dậy thì bật thẳng lên
+        if (fallen) {
+          ch.fallT += dt;
+          const bump = Math.abs(Math.sin(Math.min(ch.fallT, 0.5) * 2 * Math.PI)) * 0.12 * Math.max(0, 1 - ch.fallT * 2);
+          ch.body.position.y = bump;
+          ch.body.rotation.x += (1.35 - ch.body.rotation.x) * Math.min(1, dt * 14);
+          ch.body.rotation.z = Math.sin(ch.fallT * 9) * 0.06 * Math.max(0, 1 - ch.fallT);
+          if (ch.armL && ch.armR) { ch.armL.rotation.set(-2.6, 0, -0.4 + Math.sin(ch.fallT * 14) * 0.3); ch.armR.rotation.set(-2.6, 0, 0.4 - Math.sin(ch.fallT * 14) * 0.3); }
+        } else { ch.fallT = 0; ch.body.rotation.z = 0; }
+        tickStars(ch, fallen && ch.fallT > 0.15, tSec, 0.75);
+        // vệt gió sau lưng khi nhảy 2 bước
+        if (ch.wind) { ch.wind.visible = big && k > 0.2 && k < 0.9; if (ch.wind.visible) { ch.wind.position.y = h; ch.wind.userData.mt.opacity = 0.7 * Math.sin((k - 0.2) / 0.7 * Math.PI); } }
+        ch.shadow.scale.setScalar(Math.max(0.45, 1 - h * 0.6));
+        // biểu cảm: ngã → há hốc + bụi; về đích → cười toe + pháo giấy + đứt băng + dân hò reo; đang nhảy → gồng sức
         const fin = snap.fin.includes(id) || (id === me.id && mine.done);
-        if (fallen && !ch.wasFall) { dust(stage, ch.root.getWorldPosition(new Vector3()), 9, 1); stage.shake(id === me.id ? 0.7 : 0.25); }
-        if (fin && !ch.wasFin) confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(1.8), 50, 0.8);
+        if (fallen && !ch.wasFall) { dust(stage, ch.root.getWorldPosition(new Vector3()), 10, 1); stage.shake(id === me.id ? 0.7 : 0.25); track.crowd.cheer(0.4); }
+        if (fin && !ch.wasFin) { confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(1.8), 50, 0.8); track.cutTape(); track.crowd.cheer(1); }
         ch.wasFall = fallen; ch.wasFin = fin;
-        const mood = fin ? 'vui' : fallen ? 'ngac' : snap.st === 'go' ? (hop > 0.05 ? 'gang' : 'thuong') : snap.st === 'end' ? 'buon' : 'thuong';
+        if (fin) { ch.body.position.y = Math.abs(Math.sin(tSec * 7 + ch.root.position.x)) * 0.25; if (ch.armL) { ch.armL.rotation.set(0, 0, -2.6); ch.armR.rotation.set(0, 0, 2.6); } }
+        const mood = fin ? 'vui' : fallen ? 'ngac' : snap.st === 'go' ? (k >= 0 ? 'gang' : 'thuong') : snap.st === 'end' ? 'buon' : 'thuong';
         if (ch.mood !== mood) ch.face(mood);
       }
-      // camera sau lưng cả đoàn, nhìn về phía đích (đích ở phía trên màn hình)
+      // vết bao mờ dần
+      for (const pr of prints) { pr.userData.t += dt; pr.material.opacity = Math.max(0.15, 1 - pr.userData.t / 6); }      // camera sau lưng cả đoàn, nhìn về phía đích (đích ở phía trên màn hình)
       const zs = [...chars.values()].map(c => c.root.position.z);
       const lead = Math.min(...zs), back = Math.max(...zs);
       // khung cả đoàn: người cuối luôn lọt màn, phía trước người đầu chừa ~2 m để thấy đích tới gần
@@ -191,7 +211,7 @@ export default {
         if (s.st === 'go' && s.fin.length && !lastCall) { lastCall = true; const w = ctx.player(s.fin[0]); hud.banner(`${w ? w.name : 'Có người'} về đích! Còn 10 giây`); }
         if (s.st === 'end') { const w = s.fin[0] && ctx.player(s.fin[0]); hud.banner(w ? `${w.name} về nhất!` : 'Hết giờ!'); }
       },
-      dispose() { clearInterval(iv); stage.frameFns.delete(frame); stage.layer.remove(root); },
+      dispose() { clearInterval(iv); stage.frameFns.delete(frame); stage.frameFns.delete(track.tick); stage.layer.remove(root); },
     };
   },
 };
