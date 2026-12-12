@@ -1,18 +1,18 @@
-import { buildSanVao, makeBong } from './san-vao.js?v=351c70cb';
-import './xoay.js?v=351c70cb';
-import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=351c70cb';
-import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=351c70cb';
-import { sound } from './sound.js?v=351c70cb';
-import keoco from './games/keo-co.js?v=351c70cb';
-import baobo from './games/bao-bo.js?v=351c70cb';
-import duaghe from './games/dua-ghe.js?v=351c70cb';
-import cotmo from './games/cot-mo.js?v=351c70cb';
-import bitmat from './games/bit-mat.js?v=351c70cb';
-import duoihinh from './games/duoi-hinh.js?v=351c70cb';
-import rungchuong from './games/rung-chuong.js?v=351c70cb';
-import khieng from './games/khieng.js?v=351c70cb';
+import { buildSanVao, makeBong } from './san-vao.js?v=7feaad5a';
+import './xoay.js?v=7feaad5a';
+import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=7feaad5a';
+import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=7feaad5a';
+import { sound } from './sound.js?v=7feaad5a';
+import keoco from './games/keo-co.js?v=7feaad5a';
+import baobo from './games/bao-bo.js?v=7feaad5a';
+import duaghe from './games/dua-ghe.js?v=7feaad5a';
+import cotmo from './games/cot-mo.js?v=7feaad5a';
+import bitmat from './games/bit-mat.js?v=7feaad5a';
+import duoihinh from './games/duoi-hinh.js?v=7feaad5a';
+import rungchuong from './games/rung-chuong.js?v=7feaad5a';
+import khieng from './games/khieng.js?v=7feaad5a';
 import { Group, Mesh, BoxGeometry, Vector3 } from '../vendor/three.min.js';
-import { loadBank, getSeen } from './bo-cau.js?v=351c70cb';
+import { loadBank, getSeen } from './bo-cau.js?v=7feaad5a';
 loadBank(); // kho câu đố ở data/bo-cau (thêm bộ mới không sửa mã)
 
 // Bầu cua (12/12) và Đua ghe (đợt chốt 3, anh Long thấy không hay) giữ mã, ẩn khỏi danh sách
@@ -122,7 +122,7 @@ function showHome(msg) {
 let homeCh = null;
 function homeChar() {
   stage.clear();
-  if (qs.get('mau')) return import('./mau-nv.js?v=351c70cb').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
+  if (qs.get('mau')) return import('./mau-nv.js?v=7feaad5a').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
     const mm = makeMau(qs.get('mau'), COLORS[me.color].hex); stage.layer.add(mm.root);
     if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
     stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18); stage.onResize();
@@ -232,8 +232,8 @@ function hostStart(replay) {
   H.mod = mod;
   const seen = [getSeen(), ...H.S.players.filter(p => p.id !== me.id).map(p => H.qseen[p.id] || {})];
   H.g = H.mod.init(H.S.players, gameOpt(H.S, H.mod), H.S, { seen });
-  // FR-016: 8 giây chuẩn bị + đọc hướng dẫn; Chơi lại thì bỏ hướng dẫn, chỉ đếm 3 giây
-  H.g.t = replay ? 3000 : 8000; H.S.replay = replay;
+  // FR-016: chuẩn bị + đọc hướng dẫn 12 giây (mất ~2 giây nạp màn → người chơi thấy đủ 10 giây, Long 12/12); Chơi lại chỉ đếm 3 giây
+  H.g.t = replay ? 3000 : 12000; H.S.replay = replay;
   H.S.g = H.mod.snap(H.g); H.S.phase = 'play'; H.S.res = null;
   broadcast();
 }
