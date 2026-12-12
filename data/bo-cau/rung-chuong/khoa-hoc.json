@@ -1,0 +1,578 @@
+[
+ {
+  "id": "rc-kh-001",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Trái Đất quay quanh thiên thể nào?",
+  "o": [
+   "Mặt Trời",
+   "Mặt Trăng",
+   "Sao Kim",
+   "Sao Hỏa"
+  ],
+  "w": "Trái Đất quay quanh Mặt Trời.",
+  "c": "kh-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-kh-002",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ngôi sao gần Trái Đất nhất là ngôi sao nào?",
+  "o": [
+   "Mặt Trời",
+   "Sao Bắc Cực",
+   "Sao Kim",
+   "Mặt Trăng"
+  ],
+  "w": "Mặt Trời chính là một ngôi sao, gần ta nhất.",
+  "c": "kh-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-kh-003",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ban ngày trời sáng là nhờ đâu?",
+  "o": [
+   "Mặt Trời",
+   "Mặt Trăng",
+   "Sao Kim",
+   "Sao Hỏa"
+  ],
+  "w": "Ánh sáng ban ngày đến từ Mặt Trời.",
+  "c": "kh-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-kh-004",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Mặt Trăng quay quanh thiên thể nào?",
+  "o": [
+   "Trái Đất",
+   "Mặt Trời",
+   "Sao Hỏa",
+   "Sao Kim"
+  ],
+  "w": "Mặt Trăng là vệ tinh của Trái Đất, quay quanh Trái Đất khoảng 27 ngày một vòng.",
+  "c": "kh-c01",
+  "ci": 3
+ },
+ {
+  "id": "rc-kh-005",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Nước đá tan ra thành gì?",
+  "o": [
+   "Nước",
+   "Hơi nước",
+   "Muối",
+   "Khói"
+  ],
+  "w": "Đá tan thành nước lỏng.",
+  "c": "kh-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-kh-006",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Tuyết tan ra thành gì?",
+  "o": [
+   "Nước",
+   "Hơi nước",
+   "Muối",
+   "Khói"
+  ],
+  "w": "Tuyết tan thành nước.",
+  "c": "kh-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-kh-007",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hơi nước gặp lạnh đọng lại thành gì?",
+  "o": [
+   "Nước",
+   "Khói",
+   "Muối",
+   "Bụi"
+  ],
+  "w": "Hơi nước ngưng tụ thành giọt nước.",
+  "c": "kh-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-kh-008",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Nước đun sôi bốc lên thành gì?",
+  "o": [
+   "Hơi nước",
+   "Nước",
+   "Băng",
+   "Khói"
+  ],
+  "w": "Nước sôi hóa hơi; ba câu trước là chiều ngược lại nên ra Nước.",
+  "c": "kh-c02",
+  "ci": 3
+ },
+ {
+  "id": "rc-kh-009",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Nam châm hút chặt chiếc đinh làm bằng gì?",
+  "o": [
+   "Sắt",
+   "Gỗ",
+   "Nhựa",
+   "Thủy tinh"
+  ],
+  "w": "Nam châm hút sắt.",
+  "c": "kh-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-kh-010",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Gỉ sét màu nâu đỏ thường thấy trên kim loại nào?",
+  "o": [
+   "Sắt",
+   "Vàng",
+   "Bạc",
+   "Thủy tinh"
+  ],
+  "w": "Sắt để ngoài ẩm bị gỉ nâu đỏ.",
+  "c": "kh-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-kh-011",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Nam châm KHÔNG hút được vật nào dưới đây?",
+  "o": [
+   "Lon nhôm",
+   "Đinh sắt",
+   "Kim khâu",
+   "Ốc vít sắt"
+  ],
+  "w": "Nhôm không bị nam châm hút; đồ bằng sắt, thép thì bị hút.",
+  "c": "kh-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-kh-012",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Cầu vồng thường được kể có mấy màu?",
+  "o": [
+   "7",
+   "6",
+   "8",
+   "5"
+  ],
+  "w": "Đỏ, cam, vàng, lục, lam, chàm, tím.",
+  "c": "kh-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-kh-013",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Có mấy nốt nhạc cơ bản (Đô, Rê, Mi...)?",
+  "o": [
+   "7",
+   "6",
+   "8",
+   "5"
+  ],
+  "w": "Đô, Rê, Mi, Pha, Son, La, Si.",
+  "c": "kh-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-kh-014",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Hệ Mặt Trời hiện nay có mấy hành tinh?",
+  "o": [
+   "8",
+   "7",
+   "9",
+   "6"
+  ],
+  "w": "Có 8 hành tinh; sao Diêm Vương bị xếp thành hành tinh lùn từ năm 2006.",
+  "c": "kh-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-kh-015",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Cây hút nước từ đất bằng bộ phận nào?",
+  "o": [
+   "Rễ",
+   "Thân",
+   "Lá",
+   "Quả"
+  ],
+  "w": "Rễ hút nước và chất khoáng.",
+  "c": "kh-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-kh-016",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Củ cà rốt là bộ phận nào của cây?",
+  "o": [
+   "Rễ",
+   "Thân",
+   "Lá",
+   "Quả"
+  ],
+  "w": "Cà rốt là rễ củ.",
+  "c": "kh-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-kh-017",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Củ cải trắng là bộ phận nào của cây?",
+  "o": [
+   "Rễ",
+   "Thân",
+   "Lá",
+   "Quả"
+  ],
+  "w": "Củ cải là rễ củ.",
+  "c": "kh-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-kh-018",
+  "t": "khoa-hoc",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Củ khoai tây là bộ phận nào của cây?",
+  "o": [
+   "Thân",
+   "Rễ",
+   "Lá",
+   "Quả"
+  ],
+  "w": "Khoai tây là thân củ dưới đất, có mắt để nảy mầm; cà rốt, củ cải mới là rễ.",
+  "c": "kh-c05",
+  "ci": 3
+ },
+ {
+  "id": "rc-kh-019",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Đổ 2 nồi nước đang sôi 100°C vào chung một thùng. Nước trong thùng khoảng bao nhiêu độ?",
+  "o": [
+   "Khoảng 100°C",
+   "200°C",
+   "50°C",
+   "150°C"
+  ],
+  "w": "Nhiệt độ không cộng dồn; trộn hai nồi 100°C vẫn chỉ khoảng 100°C."
+ },
+ {
+  "id": "rc-kh-020",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "'Năm ánh sáng' là đơn vị dùng để đo gì?",
+  "o": [
+   "Khoảng cách",
+   "Thời gian",
+   "Độ sáng",
+   "Tốc độ"
+  ],
+  "w": "Năm ánh sáng là quãng đường ánh sáng đi được trong một năm."
+ },
+ {
+  "id": "rc-kh-021",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Trái Đất TỰ QUAY quanh trục của nó một vòng mất khoảng bao lâu?",
+  "o": [
+   "Khoảng 1 ngày",
+   "Khoảng 1 năm",
+   "Khoảng 1 tháng",
+   "Khoảng 1 tuần"
+  ],
+  "w": "Tự quay một vòng mất khoảng 1 ngày; quay quanh Mặt Trời mới mất 1 năm."
+ },
+ {
+  "id": "rc-kh-022",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Nước đá, hơi nước, nước lỏng: thứ nào KHÔNG phải là nước (H2O)?",
+  "o": [
+   "Cả ba đều là nước",
+   "Nước đá",
+   "Hơi nước",
+   "Nước lỏng"
+  ],
+  "w": "Cả ba đều là H2O, chỉ khác thể rắn, khí, lỏng."
+ },
+ {
+  "id": "rc-kh-023",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Nhiệt độ nào LẠNH hơn: -5°C hay -10°C?",
+  "o": [
+   "-10°C",
+   "-5°C",
+   "Bằng nhau",
+   "Không so được"
+  ],
+  "w": "Âm càng nhiều càng lạnh: -10°C lạnh hơn -5°C."
+ },
+ {
+  "id": "rc-kh-024",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Bóng bay thổi bằng MIỆNG, buộc lại rồi thả tay ra. Nó sẽ thế nào?",
+  "o": [
+   "Rơi từ từ xuống",
+   "Bay vút lên trời",
+   "Lơ lửng mãi",
+   "Tự nổ ngay"
+  ],
+  "w": "Bóng thổi bằng hơi thở nặng hơn không khí nên rơi; chỉ bóng bơm heli mới bay."
+ },
+ {
+  "id": "rc-kh-025",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Trong phòng tối HOÀN TOÀN, không chút ánh sáng nào, mèo có nhìn thấy không?",
+  "o": [
+   "Không thấy gì",
+   "Thấy rõ",
+   "Thấy mờ mờ",
+   "Chỉ thấy màu đỏ"
+  ],
+  "w": "Mèo nhìn tốt khi ánh sáng yếu, nhưng không có chút ánh sáng nào thì cũng chịu."
+ },
+ {
+  "id": "rc-kh-026",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Thiên thể nào dưới đây KHÔNG phải là hành tinh?",
+  "o": [
+   "Mặt Trăng",
+   "Sao Hỏa",
+   "Sao Kim",
+   "Trái Đất"
+  ],
+  "w": "Mặt Trăng là vệ tinh của Trái Đất, không phải hành tinh."
+ },
+ {
+  "id": "rc-kh-027",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Con muỗi nào hút máu người: muỗi đực hay muỗi cái?",
+  "o": [
+   "Muỗi cái",
+   "Muỗi đực",
+   "Cả hai",
+   "Muỗi con"
+  ],
+  "w": "Chỉ muỗi cái hút máu để nuôi trứng; muỗi đực ăn mật hoa, nhựa cây."
+ },
+ {
+  "id": "rc-kh-028",
+  "t": "khoa-hoc",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Gấu Bắc Cực lông trắng. Vậy DA của gấu Bắc Cực màu gì?",
+  "o": [
+   "Đen",
+   "Trắng",
+   "Hồng",
+   "Vàng"
+  ],
+  "w": "Da gấu Bắc Cực màu đen để hút nhiệt; lông thật ra trong suốt, trông trắng."
+ },
+ {
+  "id": "rc-kh-029",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Mặt Trăng sáng vào ban đêm là nhờ đâu?",
+  "o": [
+   "Phản chiếu ánh nắng",
+   "Tự phát sáng",
+   "Đèn trên Trái Đất",
+   "Núi lửa"
+  ],
+  "w": "Mặt Trăng không tự phát sáng, nó hắt lại ánh sáng Mặt Trời."
+ },
+ {
+  "id": "rc-kh-030",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "de",
+  "s": 7,
+  "q": "Hành tinh nào nổi tiếng với vành đai lớn bao quanh?",
+  "o": [
+   "Sao Thổ",
+   "Sao Hỏa",
+   "Sao Kim",
+   "Sao Thủy"
+  ],
+  "w": "Sao Thổ có hệ vành đai băng đá rõ và đẹp nhất."
+ },
+ {
+  "id": "rc-kh-031",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "CO2 là ký hiệu của khí gì?",
+  "o": [
+   "Khí cacbonic",
+   "Khí oxy",
+   "Hơi nước",
+   "Khí nitơ"
+  ],
+  "w": "CO2 là khí cacbonic, ta thở ra và cây hút vào."
+ },
+ {
+  "id": "rc-kh-032",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Bị bỏng nhẹ do nước nóng, nên làm gì trước tiên?",
+  "o": [
+   "Xả nước mát",
+   "Bôi kem đánh răng",
+   "Bôi nước mắm",
+   "Chườm đá trực tiếp"
+  ],
+  "w": "Xả nước mát sạch 15–20 phút; kem đánh răng, nước mắm dễ gây nhiễm trùng."
+ },
+ {
+  "id": "rc-kh-033",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 14,
+  "q": "Viên đá nổi trong cốc nước đầy tới miệng. Đá tan hết thì nước có tràn không?",
+  "o": [
+   "Không tràn",
+   "Tràn ra nhiều",
+   "Tràn ra ít",
+   "Cạn bớt đi"
+  ],
+  "w": "Đá nổi đã chiếm chỗ đúng bằng lượng nước nó tan ra, nên mực nước giữ nguyên."
+ },
+ {
+  "id": "rc-kh-034",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 13,
+  "q": "So với nước ngọt, nước biển đóng băng ở nhiệt độ thế nào?",
+  "o": [
+   "Thấp hơn 0°C",
+   "Đúng 0°C",
+   "Cao hơn 0°C",
+   "Không đóng băng"
+  ],
+  "w": "Muối làm nước khó đông hơn; nước biển đóng băng ở khoảng -2°C."
+ },
+ {
+  "id": "rc-kh-035",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 13,
+  "q": "Trên đỉnh núi cao, nước sôi ở nhiệt độ thế nào so với 100°C?",
+  "o": [
+   "Thấp hơn 100°C",
+   "Cao hơn 100°C",
+   "Đúng 100°C",
+   "Không sôi được"
+  ],
+  "w": "Lên cao áp suất không khí giảm nên nước sôi sớm hơn, dưới 100°C."
+ },
+ {
+  "id": "rc-kh-036",
+  "t": "khoa-hoc",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Máu trong tĩnh mạch người thật ra có màu gì?",
+  "o": [
+   "Đỏ sẫm",
+   "Xanh dương",
+   "Tím",
+   "Vàng"
+  ],
+  "w": "Máu luôn màu đỏ; gân trông xanh là do ánh sáng đi qua da."
+ }
+]
