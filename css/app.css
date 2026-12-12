@@ -329,3 +329,29 @@ body[data-screen="home"] #panel, body[data-screen="room"] #panel { max-height: 4
 .kk-pad::before { content: '▲'; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); color: #c9a467; font-size: 13px; }
 .kk-knob { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a6e, #d8452f); box-shadow: 0 3px 0 #8f2a1c; pointer-events: none; }
 #kk-m { white-space: nowrap; }
+
+/* ---------- KHỔ NGANG (12/12): cảnh rộng bên trái, bảng điều khiển dọc bên phải ----------
+   Máy ngang thấp (≤520px cao): bỏ khung 560px, xếp hàng ngang. Trận đấu: cần gạt bịt mắt sang trái → 2 tay 2 bên. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app { max-width: none; flex-direction: row; }
+  #view { min-height: 0; }
+  #panel, body[data-screen] #panel { flex: 0 0 clamp(270px, 38vw, 360px); max-height: none; height: 100%; border-radius: 18px 0 0 18px; box-shadow: -6px 0 18px rgba(60, 35, 15, .14);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) 12px; padding-right: calc(12px + env(safe-area-inset-right)); overflow-y: auto; display: flex; flex-direction: column; justify-content: center; }
+  #panel > * { flex: none; }
+  .home h1 { font-size: 20px; }
+  .glist { grid-template-columns: 1fr 1fr; }
+  #hud-hint { right: 12px; max-height: calc(100% - 70px); overflow-y: auto; }
+  #hud-count { font-size: 72px; }
+  /* bịt mắt: cần gạt nổi bên trái màn, nút hành động ở bảng phải */
+  .bm-ctl { grid-template-columns: 1fr; justify-items: center; }
+  .bm-ctl .joy { position: fixed; left: calc(18px + env(safe-area-inset-left)); bottom: 18px; z-index: 5; width: 150px; height: 150px; }
+  .bm-act { width: 132px; height: 132px; }
+  .big-btn { height: 96px; }
+  .rc-fool { inset: 40px auto auto 50%; transform: translateX(-50%); }
+}
+/* nhắc xoay ngang cho iPhone */
+.xoay-tip { position: fixed; left: 50%; top: 64px; z-index: 60; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; transition: .3s; display: flex; align-items: center; gap: 10px;
+  background: rgba(58, 38, 24, .92); color: #fff; font-weight: 800; font-size: 15px; padding: 10px 16px; border-radius: 99px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; }
+.xoay-tip.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.xoay-tip i { width: 18px; height: 28px; border: 3px solid #fff; border-radius: 5px; animation: xoayDt 1.6s ease-in-out infinite; }
+@keyframes xoayDt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
