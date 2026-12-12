@@ -6,9 +6,10 @@
 // - Mỗi màn: về nhất 3 điểm, nhì 2, ba 1. Hết 3 màn đội nhiều điểm nhất thắng (bằng điểm thì đội ít giây hơn).
 // - Người DẺO (anh Long dặn): thân lắc lư theo đà, đầu lúc lắc, tay co giãn bám đòn khiêng, rơi thì lộn nhào.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, nameTag } from '../scene.js?v=351c70cb';
+import { makeToHe, mat, confetti, nameTag, GFX } from '../scene.js?v=7feaad5a';
+import { buildSea, bridgeDress } from './khieng-canh.js?v=7feaad5a';
 
-const CD = 3000, T_M = 100000, T_MV = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3;
+const CD = 12000, CD_MAN = 3000, T_M = 100000, T_MV = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3;
 const LANEW = 3.4, Y0 = 0.3, ORIGIN_Z = -16, FALL_MS = 2300, BAD_MS = 220, PEN_DISH = 4000;
 
 // ---- 3 màn: đường đi (toạ độ trong làn), bề rộng từng đoạn, độ cao bậc ----
@@ -56,10 +57,10 @@ export default {
   id: 'khieng', name: 'Khiêng kiệu qua cầu', sub: '2 người một đội · đi cùng nhịp', minP: 2,
   hint: 'Hai người khiêng chung một kiệu. Kéo nút để đi, hô bạn đi cùng nhịp. Xa quá, sát quá hay bước khỏi cầu là rơi xuống nước!',
   guide: [
-    'Hai người một đội, cùng khiêng một kiệu qua cầu tre. Mỗi người kéo nút tròn trên máy mình để đi.',
-    'Giữ khoảng cách vừa phải (vạch xanh). Lệch nhau thì tay giãn ra, bạn bị kéo theo.',
-    'Xa quá, sát quá hoặc bước ra khỏi cầu là rơi xuống nước, cả đội làm lại từ cột mốc gần nhất.',
-    '3 màn: cầu thẳng, cầu gấp khúc, mâm cỗ lên xuống bậc. Về nhất mỗi màn 3 điểm, nhì 2, ba 1.',
+    'Hai người khiêng một kiệu. Kéo nút tròn để đi.',
+    'Giữ khoảng cách ở vạch XANH, đừng xa quá hay sát quá.',
+    'Lệch quá hoặc bước ra ngoài cầu là rơi xuống nước, làm lại từ cột mốc.',
+    '3 màn. Về nhất mỗi màn được 3 điểm.',
   ],
   init(players) {
     const ids = players.map(p => p.id);
@@ -122,7 +123,7 @@ export default {
       return null;
     }
     if (g.st === 'mv') {
-      if (g.t <= 0) { if (g.m >= MAN.length - 1) { g.st = 'end'; g.endT = 1800; } else { startMan(g, g.m + 1); g.st = 'cd'; g.t = CD; } }
+      if (g.t <= 0) { if (g.m >= MAN.length - 1) { g.st = 'end'; g.endT = 1800; } else { startMan(g, g.m + 1); g.st = 'cd'; g.t = CD_MAN; } }
       return null;
     }
     if (g.st === 'end') {
@@ -153,12 +154,13 @@ export default {
     const nameOf = (id) => id.startsWith('bot') ? 'Bạn máy' : (ctx.player(id) || {}).name || '?';
 
     // ---------- cầu tre của màn hiện tại (dựng lại khi đổi màn) ----------
-    let course = null, builtM = -1;
+    let course = null, builtM = -1, sea = null;
     const plankA = mat('#c9a35c', 0.9, true), plankB = mat('#b48a45', 0.9, true), postM = mat('#7a5a2e'), landM = mat('#e9d6a8', 0.9, true), flagM = mat('#d8452f');
     const buildCourse = (mi) => {
       if (course) root.remove(course);
       course = new Group(); root.add(course); builtM = mi;
       const P = PATHS[mi];
+      sea = buildSea(course, { T, laneX, P, q: GFX.q }); // biển rộng: ghe, thúng chai, đá, hoa đăng, cù lao, hải âu, bến đích có chòi + dân làng
       for (let ti = 0; ti < T; ti++) {
         const lane = new Group(); lane.position.x = laneX(ti); course.add(lane);
         P.segs.forEach((g, si) => {
@@ -175,10 +177,7 @@ export default {
         });
         // cột mốc mỗi 4 m: cờ nhỏ bên cầu
         for (let s = 4; s < P.end - 2.5; s += 4) { const [x, z] = pointAt(P, s); const f = new Mesh(new BoxGeometry(0.03, 0.5, 0.03), postM); f.position.set(x + 0.62, Y0 + yAt(P, s) + 0.25, z); lane.add(f); const fl = new Mesh(new BoxGeometry(0.02, 0.16, 0.24), flagM); fl.position.set(x + 0.62, Y0 + yAt(P, s) + 0.42, z - 0.12); lane.add(fl); }
-        // cổng đích
-        const [ex, ez] = pointAt(P, P.end - 1.0);
-        for (const sd of [-1, 1]) { const p = new Mesh(new CylinderGeometry(0.07, 0.08, 1.9, 8), mat('#c9ad5c')); p.position.set(ex + sd * 1.15, Y0 + 0.95, ez); lane.add(p); }
-        const bar = new Mesh(new BoxGeometry(2.5, 0.3, 0.08), flagM); bar.position.set(ex, Y0 + 1.85, ez); lane.add(bar);
+        bridgeDress(lane, P, Y0, yAt); // tay vịn dây thừng, cọc, đèn lồng (khieng-canh.js)
       }
     };
 
@@ -279,6 +278,7 @@ export default {
     const frame = (dt, tt) => {
       const s = snap, P = PATHS[s.m], now = performance.now();
       if (builtM !== s.m) buildCourse(s.m);
+      if (sea) sea.tick(dt, tt);
       // --- tự đi (máy mình) ---
       if (iAmIn) {
         const tm = s.teams[myTi];
@@ -370,7 +370,7 @@ export default {
         const mx = (cA.root.position.x + cB.root.position.x) / 2, mz = (cA.root.position.z + cB.root.position.z) / 2 + ORIGIN_Z;
         const want = new Vector3(mx * 0.6, 0.55, Math.min(mz - 1.4, ORIGIN_Z - 1.2));
         camT = camT ? camT.lerp(want, Math.min(1, dt * 3)) : want;
-        stage.fit(camT, 2.2, 2.0, MAN[snap.m].item === 'mam' ? 0.9 : 0.75, laneX(fti) <= 0 && T > 1 ? -0.5 : 0.5);
+        stage.fit(camT, 3.1, 2.6, MAN[snap.m].item === 'mam' ? 0.9 : 0.75, laneX(fti) <= 0 && T > 1 ? -0.5 : 0.5);
       }
       // bảng: vạch khoảng cách với bạn
       if (iAmIn) {
@@ -417,6 +417,7 @@ export default {
           const w = s.mres[0], tm = s.teams[w.ti];
           if (s.teams.length > 1) hud.banner(`${tm.ids.map(nameOf).join(' + ')} nhất màn ${s.m + 1}!`);
           else hud.banner(w.fin != null ? `Qua màn ${s.m + 1}: ${Math.round(w.fin / 1000)} giây` : 'Hết giờ!');
+          if (sea) sea.cheer(1.4);
           for (const id of tm.ids) { const c = chars.get(id); if (c) confetti(stage, c.root.getWorldPosition(new Vector3()).setY(2), 40, 0.8); }
           if (iAmIn && w.ti === myTi) ctx.sound.win();
         }
