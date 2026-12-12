@@ -3,7 +3,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Fog, Color, Group, Mesh,
   MeshStandardMaterial, MeshBasicMaterial, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry,
   PlaneGeometry, TorusGeometry, IcosahedronGeometry, CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace,
-  DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute
+  DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial
 } from '../vendor/three.min.js';
 
 export const COLORS = [
@@ -20,6 +20,11 @@ export const COLORS = [
 const QK = 'hl-dohoa';
 const QP = new URLSearchParams(location.search).get('dh');
 export const GFX = { q: QP || localStorage.getItem(QK) || 'cao', forced: !!QP };
+// CHỦ ĐỀ MÙA (anh Long 12/12): Noel tự bật 1/12–6/1, ngoài mùa tự tắt. Ép bằng ?tm=noel hoặc ?tm=thuong.
+const TM = new URLSearchParams(location.search).get('tm');
+const _d = new Date(), _md = (_d.getMonth() + 1) * 100 + _d.getDate();
+export const NOEL = TM ? TM === 'noel' : (_md >= 1201 || _md <= 106);
+if (NOEL) document.documentElement.classList.add('noel');
 
 // Vân đất sét: vết miết ngón tay (vòng cung mảnh) + lốm đốm, dùng chung mọi vật liệu.
 // Cùng một tấm vẽ làm cả màu (map) lẫn vân nổi (bumpMap) → nhìn như nặn tay, không trơn như nhựa.
@@ -150,6 +155,9 @@ export class Stage {
     const tags = [];
     this.layer.traverseVisible(o => { if (o.userData.tag) tags.push(o); });
     if (!tags.length) return;
+    // nhãn cố định theo tỉ lệ chiều cao khung: khung thấp (phòng chờ ~230px) thì nhãn bé xíu → phóng theo chiều cao thật
+    const tk = Math.max(1, Math.min(2.6, 470 / (this.el.clientHeight || 470)));
+    for (const s of tags) { const b = s.userData.base || (s.userData.base = [s.scale.x, s.scale.y]); s.scale.set(b[0] * tk, b[1] * tk, 1); }
     this.cam.updateMatrixWorld();
     const P = this.cam.projectionMatrix.elements, sx = P[0], sy = P[5];
     const v = this._v || (this._v = new Vector3());
@@ -173,8 +181,8 @@ export class Stage {
       s.center.x += (cx - s.center.x) * k; s.center.y += (cy - s.center.y) * k;
     }
   }
-  // GÃ“C MÃY NHÆ¯ PHIM (12/12): Ã¡p táº¡m lÃªn mÃ¡y quay ngay trÆ°á»›c khi váº½ rá»“i tráº£ láº¡i, nÃªn cÃ¡c trÃ² váº«n Ä‘áº·t mÃ¡y nhÆ° cÅ©.
-  // intro: mÃ¡y lÆ°á»£n tá»« trÃªn cao xa sÃ  vÃ o sÃ¢n; focus: Ä‘áº©y cáº­n vÃ o ngÆ°á»i tháº¯ng rá»“i lÃ¹i ra; shake: rung mÃ¡y khi ngÃ£/vá»“.
+  // GÓC MÁY NHƯ PHIM (12/12): áp tạm lên máy quay ngay trước khi vẽ rồi trả lại, nên các trò vẫn đặt máy như cũ.
+  // intro: máy lượn từ trên cao xa sà vào sân; focus: đẩy cận vào người thắng rồi lùi ra; shake: rung máy khi ngã/vồ.
   intro(dur = 1.5) { this._in = { t: 0, d: dur }; }
   focus(pos, hold = 1.6, zoom = 0.5, delay = 0) { this._fo = { p: pos.clone(), t: -delay, h: hold, z: zoom }; }
   shake(a = 0.6) { this._sk = Math.max(this._sk || 0, a); }
@@ -224,6 +232,42 @@ export function palm(s = 1, lean = 0.15) {
   top.add(m(G.sph, '#6d4a2a', 0.13 * s, [-0.08 * s, -0.14 * s, 0.1 * s]));
   return t;
 }
+// CÂY THÔNG NOEL nặn đất sét: 4 tầng lá, quả châu, đèn nháy, ngôi sao vàng
+const bulbCols = ['#ff4a3a', '#ffd23a', '#4ad0ff', '#7dff6a', '#ff8ad8'];
+const bulbMats = bulbCols.map(c => new MeshBasicMaterial({ color: c })), bulbOff = new MeshBasicMaterial({ color: '#5a4a40' });
+export function xmasTree(s = 1) {
+  const t = new Group(), lights = [];
+  t.add(m(G.cyl, '#7a4a2a', [0.16 * s, 0.5 * s, 0.16 * s], [0, 0.25 * s, 0]));
+  [[1.0, 1.0, 0.75], [0.82, 0.9, 1.35], [0.62, 0.8, 1.9], [0.4, 0.7, 2.4]].forEach(([r, h, y], k) => {
+    t.add(m(G.cone, k % 2 ? '#2f8a3e' : '#277a36', [r * s, h * s, r * s], [0, y * s, 0], 0.9));
+    const n = 4 + (3 - k) * 2;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + k * 0.6, rr = r * s * 0.78, yy = (y - h * 0.32) * s;
+      if (i % 2) t.add(m(G.sph, ['#d8452f', '#f2c14e', '#2f6fb8', '#f4f4f4'][(i + k) % 4], 0.07 * s, [Math.cos(a) * rr, yy, Math.sin(a) * rr], 0.35));
+      else { const b = new Mesh(G.sphLo, bulbMats[(i + k) % 5]); b.scale.setScalar(0.045 * s); b.position.set(Math.cos(a + 0.3) * rr * 1.02, yy + 0.08 * s, Math.sin(a + 0.3) * rr * 1.02); b.userData.on = bulbMats[(i + k) % 5]; t.add(b); lights.push(b); }
+    }
+  });
+  const star = new Mesh(new IcosahedronGeometry(0.17 * s, 0), new MeshBasicMaterial({ color: '#ffd84a' })); star.position.y = 2.85 * s; t.add(star);
+  t.userData.tick = (tt) => { star.rotation.y = tt * 1.2; const sc = 1 + Math.sin(tt * 4) * 0.08; star.scale.setScalar(sc); lights.forEach((b, i) => { b.material = Math.sin(tt * 3 + i * 1.7) > -0.3 ? b.userData.on : bulbOff; }); };
+  return t;
+}
+export function giftBox(hex = '#d8452f', rib = '#f2c14e', s = 0.35) {
+  const g = new Group();
+  g.add(m(G.box, hex, [s, s * 0.8, s], [0, s * 0.4, 0], 0.7));
+  g.add(m(G.box, rib, [s * 1.02, s * 0.82, s * 0.18], [0, s * 0.4, 0], 0.5));
+  g.add(m(G.box, rib, [s * 0.18, s * 0.82, s * 1.02], [0, s * 0.4, 0], 0.5));
+  const bow = new Mesh(new TorusGeometry(s * 0.14, s * 0.05, 6, 12), mat(rib, 0.5)); bow.position.y = s * 0.85; g.add(bow);
+  return g;
+}
+// cây thông nhỏ + quà đặt cạnh nhân vật ở màn chào / phòng chờ (tự nháy đèn)
+export function xmasCorner(stage, x, z, s = 0.55) {
+  const g = new Group(); g.position.set(x, 0, z);
+  const tr = xmasTree(s); g.add(tr);
+  [['#d8452f', '#f2c14e', 0.3, 0.5, 0.35], ['#2f6fb8', '#ffffff', -0.45, 0.35, 0.28], ['#4f9d3a', '#d8452f', 0.1, 0.6, 0.24]].forEach(([c, r, gx, gz, sz]) => { const b = giftBox(c, r, sz); b.position.set(gx, 0, gz); b.rotation.y = gx * 2; g.add(b); });
+  stage.layer.add(g);
+  stage.frameFns.add((dt, t) => tr.userData.tick(t));
+  return g;
+}
 function stiltHouse(roof = '#b07a45', wall = '#c9925b') {
   const h = new Group();
   for (const x of [-0.8, 0.8]) for (const z of [-0.55, 0.55]) h.add(m(G.cyl, '#6b4528', [0.08, 0.9, 0.08], [x, 0.45, z]));
@@ -233,6 +277,7 @@ function stiltHouse(roof = '#b07a45', wall = '#c9925b') {
   const r1 = m(G.box, roof, [2.1, 0.12, 0.95], [0, 2.05, 0.36]); r1.rotation.x = 0.62; h.add(r1);
   const r2 = m(G.box, roof, [2.1, 0.12, 0.95], [0, 2.05, -0.36]); r2.rotation.x = -0.62; h.add(r2);
   const st = m(G.box, '#8a5a33', [0.3, 0.06, 0.8], [0, 0.48, 0.95]); st.rotation.x = 0.75; h.add(st);
+  if (NOEL) { const s1 = m(G.box, '#fbf9f4', [2.14, 0.06, 0.8], [0, 2.13, 0.32], 0.95); s1.rotation.x = 0.62; h.add(s1); const s2 = m(G.box, '#fbf9f4', [2.14, 0.06, 0.8], [0, 2.13, -0.32], 0.95); s2.rotation.x = -0.62; h.add(s2); }
   return h;
 }
 function buildIsland() {
@@ -295,6 +340,23 @@ function buildIsland() {
     g.add(m(G.cyl, '#7a5a3a', [0.07, 4.2, 0.07], [x, 2.1, -8.2]));
     flagCols.forEach((c, i) => { const fl = new Group(); fl.position.set(x, 3.95 - i * 0.22, -8.2); fl.add(m(G.box, c, [0.04, 0.22, 0.9], [0, 0, 0.45])); g.add(fl); flags.push(fl); });
   }
+  let bigTree = null, snow = null, garland = [];
+  if (NOEL) {
+    rong.add(m(G.cone, '#fbf9f4', [0.85, 1.6, 0.85], [0, 5.1, 0], 0.95));
+    bigTree = xmasTree(1.25); bigTree.position.set(-4.8, 0, -9.3); g.add(bigTree);
+    const t2 = xmasTree(0.8); t2.position.set(6.2, 0, -9.0); g.add(t2); bigTree.userData.t2 = t2;
+    [['#d8452f', '#f2c14e', -3.7, -8.6, 0.45], ['#2f6fb8', '#ffffff', -5.9, -8.4, 0.38], ['#f0a92e', '#d8452f', -4.5, -8.0, 0.32], ['#4f9d3a', '#f2c14e', 5.4, -8.3, 0.36], ['#8b5bb5', '#ffffff', 6.9, -8.2, 0.3]]
+      .forEach(([c, r, x, z, s]) => { const b = giftBox(c, r, s); b.position.set(x, 0, z); b.rotation.y = x; g.add(b); });
+    // dây đèn võng giữa 2 cột cờ
+    for (let i = 0; i <= 34; i++) { const u = i / 34, x = -8.6 + u * 17.2, y = 4.05 - Math.sin(u * Math.PI) * 1.3; const b = new Mesh(G.sphLo, bulbMats[i % 5]); b.scale.setScalar(0.07); b.position.set(x, y, -8.2); b.userData.on = bulbMats[i % 5]; g.add(b); garland.push(b); }
+    // tuyết rơi
+    const N = GFX.q === 'cao' ? 700 : 350, pos = new Float32Array(N * 3), spd = new Float32Array(N);
+    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = Math.random() * 16; pos[i * 3 + 2] = (Math.random() - 0.5) * 40; spd[i] = 0.5 + Math.random() * 0.7; }
+    const sg = new BufferGeometry(); sg.setAttribute('position', new Float32BufferAttribute(pos, 3));
+    const fc = document.createElement('canvas'); fc.width = fc.height = 32; const fx = fc.getContext('2d'); const fg = fx.createRadialGradient(16, 16, 1, 16, 16, 15); fg.addColorStop(0, 'rgba(255,255,255,1)'); fg.addColorStop(0.5, 'rgba(255,255,255,0.8)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); fx.fillStyle = fg; fx.fillRect(0, 0, 32, 32);
+    snow = new Points(sg, new PointsMaterial({ size: 0.18, map: new CanvasTexture(fc), transparent: true, depthWrite: false }));
+    snow.userData.spd = spd; g.add(snow);
+  }
   if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim; } });
   // mây bông nặn đất (trôi chậm)
   const clouds = [];
@@ -303,12 +365,12 @@ function buildIsland() {
     [[0, 0, 0, 1], [1.1, -0.2, 0.2, 0.75], [-1.1, -0.25, 0.1, 0.7], [0.4, 0.45, -0.1, 0.7]].forEach(([a, b, d, k]) => c.add(m(G.sphLo, '#ffffff', [s * k * 1.3, s * k, s * k], [a * s, b * s, d * s], 0.95)));
     g.add(c); clouds.push(c);
   });
-  // sÃ³ng xÃ´ bá»: vÃ²ng bá»t thá»© hai loang ra rá»“i tan
+  // sóng xô bờ: vòng bọt thứ hai loang ra rồi tan
   const wave = new Mesh(new TorusGeometry(1, 0.02, 6, 64), mat('#ffffff', 0.9)); wave.rotation.x = Math.PI / 2; wave.position.y = -0.36; g.add(wave);
-  // láº¥p lÃ¡nh máº·t biá»ƒn
+  // lấp lánh mặt biển
   const glint = []; const gm = new MeshBasicMaterial({ color: '#ffffff' }), gg = new PlaneGeometry(0.5, 0.08);
   for (let i = 0; i < 18; i++) { const s = new Mesh(gg, gm); const a = Math.random() * 6.3, d = 19 + Math.random() * 16; s.position.set(Math.cos(a) * d, -0.4, Math.sin(a) * d); s.rotation.x = -Math.PI / 2; s.rotation.z = Math.random() * 3; s.userData.ph = Math.random() * 6.3; g.add(s); glint.push(s); }
-  // chim háº£i Ã¢u lÆ°á»£n vÃ²ng trÃªn trá»i
+  // chim hải âu lượn vòng trên trời
   const birds = [];
   for (let i = 0; i < 4; i++) {
     const b = new Group(), wl = new Group(), wr = new Group();
@@ -319,15 +381,17 @@ function buildIsland() {
     b.userData = { wl, wr, r: 13 + i * 3.5, h: 7 + (i % 2) * 2.5, sp: (i % 2 ? -1 : 1) * (0.16 + i * 0.03), a: i * 1.7 };
     g.add(b); birds.push(b);
   }
-  // khÃ³i báº¿p lá»­a bay lÃªn
+  // khói bếp lửa bay lên
   const smoke = []; const smG = new SphereGeometry(1, 8, 6);
   for (let i = 0; i < 6; i++) { const s = new Mesh(smG, new MeshBasicMaterial({ color: '#e9e4dc', transparent: true, opacity: 0, depthWrite: false })); s.userData.ph = i / 6; fire.add(s); smoke.push(s); }
-  // cÃ¡ nháº£y khá»i máº·t nÆ°á»›c + vÃ²ng nÆ°á»›c toÃ©
+  // cá nhảy khỏi mặt nước + vòng nước toé
   const fish = new Group(); fish.add(m(G.sphLo, '#f08a3a', [0.28, 0.13, 0.1])); const tail = m(G.cone, '#e0702a', [0.12, 0.16, 0.05], [-0.3, 0, 0]); tail.rotation.z = Math.PI / 2; fish.add(tail); fish.visible = false; g.add(fish);
   const splash = new Mesh(new TorusGeometry(1, 0.03, 6, 24), new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); splash.rotation.x = Math.PI / 2; splash.position.y = -0.38; g.add(splash);
   let fishT = 3, fishA = 0, fishD = 18, sp0 = 0, tPrev = 0;
   g.userData.water = (t) => {
     const dt = Math.min(0.05, Math.max(0, t - tPrev)); tPrev = t;
+    if (bigTree) { bigTree.userData.tick(t); bigTree.userData.t2.userData.tick(t + 1); garland.forEach((b, i) => { b.material = Math.sin(t * 2.5 + i * 0.9) > -0.2 ? b.userData.on : bulbOff; }); }
+    if (snow) { const a = snow.geometry.attributes.position, p = a.array, sp = snow.userData.spd; for (let i = 0; i < sp.length; i++) { p[i * 3 + 1] -= sp[i] * dt; p[i * 3] += Math.sin(t * 0.8 + i) * 0.15 * dt; if (p[i * 3 + 1] < 0) p[i * 3 + 1] += 16; } a.needsUpdate = true; }
     tops.forEach((tp, i) => { tp.rotation.z = Math.sin(t * 1.1 + i * 1.3) * 0.07; tp.rotation.x = Math.sin(t * 0.8 + i) * 0.04; });
     flags.forEach((fl, i) => { fl.rotation.y = Math.sin(t * 4.5 - i * 0.6) * 0.32 + 0.1; });
     const wp = (t * 0.28) % 1; wave.scale.set(rx + 0.3 + wp * 1.8, rz + 0.3 + wp * 1.8, 1 + (1 - wp) * 2); wave.visible = wp < 0.85;
@@ -403,8 +467,14 @@ export function makeToHe(colorId, name) {
   const face = makeFace(); head.add(face.g);
   // tóc
   const hair = m(G.sph, '#24170f', [0.285, 0.27, 0.285], [0, 0.04, -0.03], 0.6); head.add(hair);
-  const kieu = colorId % 6;
-  if (kieu === 0 || kieu === 3) { // nón lá
+  const kieu = NOEL ? -1 : colorId % 6;
+  if (kieu === -1) { // mũ ông già Noel: chóp đỏ cong + vành trắng + quả bông
+    const hat = new Group(); hat.position.set(0, 0.17, -0.02); hat.rotation.x = -0.18; head.add(hat);
+    hat.add(m(G.cone, '#d23a2c', [0.25, 0.42, 0.25], [0, 0.22, 0], 0.7));
+    const tip = m(G.cone, '#d23a2c', [0.1, 0.2, 0.1], [0.07, 0.45, -0.02], 0.7); tip.rotation.z = -0.9; hat.add(tip);
+    const brim = new Mesh(new TorusGeometry(0.25, 0.065, 8, 22), mat('#fbf7f0', 0.95)); brim.rotation.x = Math.PI / 2; hat.add(brim);
+    hat.add(m(G.sph, '#fbf7f0', 0.075, [0.2, 0.47, -0.03], 0.95));
+  } else if (kieu === 0 || kieu === 3) { // nón lá
     const non = new Mesh(new ConeGeometry(0.5, 0.3, 18), mat('#e9d39a', 0.8)); non.position.y = 0.3; head.add(non);
   } else if (kieu === 1 || kieu === 4) { // khăn vấn
     const khan = new Mesh(new TorusGeometry(0.25, 0.075, 8, 20), mat(kieu === 1 ? '#7a2c1f' : '#2f4f8a', 0.6));
