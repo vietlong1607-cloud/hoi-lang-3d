@@ -1,0 +1,612 @@
+[
+ {
+  "id": "rc-cv-001",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con chó có mấy chân?",
+  "o": [
+   "4 chân",
+   "2 chân",
+   "6 chân",
+   "8 chân"
+  ],
+  "w": "Chó là thú, đi bằng 4 chân.",
+  "c": "cv-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-cv-002",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con mèo có mấy chân?",
+  "o": [
+   "4 chân",
+   "2 chân",
+   "3 chân",
+   "6 chân"
+  ],
+  "w": "Mèo đi bằng 4 chân.",
+  "c": "cv-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-cv-003",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con trâu có mấy chân?",
+  "o": [
+   "4 chân",
+   "2 chân",
+   "6 chân",
+   "8 chân"
+  ],
+  "w": "Trâu có 4 chân.",
+  "c": "cv-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-cv-004",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Con gà có mấy chân?",
+  "o": [
+   "2 chân",
+   "4 chân",
+   "3 chân",
+   "6 chân"
+  ],
+  "w": "Gà là chim, chỉ có 2 chân. Quen tay bấm 4 là trượt!",
+  "c": "cv-c01",
+  "ci": 3
+ },
+ {
+  "id": "rc-cv-005",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con gà mái đẻ ra gì?",
+  "o": [
+   "Trứng",
+   "Sữa",
+   "Lông",
+   "Hạt thóc"
+  ],
+  "w": "Gà đẻ trứng rồi ấp nở thành gà con.",
+  "c": "cv-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-cv-006",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con vịt đẻ ra gì?",
+  "o": [
+   "Trứng",
+   "Sữa",
+   "Lông",
+   "Cá con"
+  ],
+  "w": "Vịt đẻ trứng.",
+  "c": "cv-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-cv-007",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con ngỗng đẻ ra gì?",
+  "o": [
+   "Trứng",
+   "Sữa",
+   "Lông",
+   "Hạt thóc"
+  ],
+  "w": "Ngỗng đẻ trứng.",
+  "c": "cv-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-cv-008",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Con bò đẻ ra gì?",
+  "o": [
+   "Con bê",
+   "Trứng",
+   "Sữa",
+   "Con nghé"
+  ],
+  "w": "Bò là thú, đẻ ra bê con. Nghé là con của trâu.",
+  "c": "cv-c02",
+  "ci": 3
+ },
+ {
+  "id": "rc-cv-009",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con gì sống dưới nước, thở bằng mang, bơi bằng vây?",
+  "o": [
+   "Cá",
+   "Ếch",
+   "Rắn nước",
+   "Vịt"
+  ],
+  "w": "Cá thở bằng mang, bơi bằng vây.",
+  "c": "cv-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-cv-010",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Cá chép, cá rô, cá trắm đều là loài gì?",
+  "o": [
+   "Cá",
+   "Ếch",
+   "Tôm",
+   "Cua"
+  ],
+  "w": "Đều là cá nước ngọt.",
+  "c": "cv-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-cv-011",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ngư dân thả lưới ra biển chủ yếu để bắt gì?",
+  "o": [
+   "Cá",
+   "Chim",
+   "Thỏ",
+   "Gà"
+  ],
+  "w": "Lưới biển chủ yếu để bắt cá.",
+  "c": "cv-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-cv-012",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Cá sấu thuộc loài gì?",
+  "o": [
+   "Bò sát",
+   "Cá",
+   "Lưỡng cư",
+   "Thú"
+  ],
+  "w": "Cá sấu là bò sát như rùa, thằn lằn; tên có chữ 'cá' nhưng không phải cá.",
+  "c": "cv-c03",
+  "ci": 3
+ },
+ {
+  "id": "rc-cv-013",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con gì làm ra mật ong?",
+  "o": [
+   "Con ong",
+   "Con bướm",
+   "Con kiến",
+   "Con ruồi"
+  ],
+  "w": "Ong hút mật hoa về tổ làm mật.",
+  "c": "cv-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-cv-014",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Con gì có ngòi đốt, bay vo ve quanh hoa?",
+  "o": [
+   "Con ong",
+   "Con bướm",
+   "Con chuồn chuồn",
+   "Con ruồi"
+  ],
+  "w": "Ong có ngòi đốt ở đuôi.",
+  "c": "cv-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-cv-015",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Tổ có các ô lục giác bằng sáp là tổ của con gì?",
+  "o": [
+   "Con ong",
+   "Con kiến",
+   "Con mối",
+   "Con chim"
+  ],
+  "w": "Tổ ong gồm các ô sáp hình lục giác.",
+  "c": "cv-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-cv-016",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Con gì nhả tơ để làm ra lụa?",
+  "o": [
+   "Con tằm",
+   "Con ong",
+   "Con nhện",
+   "Con sâu róm"
+  ],
+  "w": "Kén tằm cho tơ dệt lụa; nhện nhả tơ giăng lưới chứ không làm lụa.",
+  "c": "cv-c04",
+  "ci": 3
+ },
+ {
+  "id": "rc-cv-017",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Mèo con mới đẻ bú gì?",
+  "o": [
+   "Sữa mẹ",
+   "Nước lọc",
+   "Mật ong",
+   "Nước cháo"
+  ],
+  "w": "Mèo là thú, nuôi con bằng sữa.",
+  "c": "cv-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-cv-018",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chó con mới đẻ bú gì?",
+  "o": [
+   "Sữa mẹ",
+   "Nước lọc",
+   "Mật ong",
+   "Nước cháo"
+  ],
+  "w": "Chó là thú, nuôi con bằng sữa.",
+  "c": "cv-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-cv-019",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Lợn con mới đẻ bú gì?",
+  "o": [
+   "Sữa mẹ",
+   "Nước lọc",
+   "Mật ong",
+   "Nước cháo"
+  ],
+  "w": "Lợn là thú, nuôi con bằng sữa.",
+  "c": "cv-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-cv-020",
+  "t": "con-vat",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Vịt con mới nở bú gì?",
+  "o": [
+   "Vịt không bú",
+   "Sữa mẹ",
+   "Sữa bò",
+   "Nước đường"
+  ],
+  "w": "Vịt là chim, không có sữa; vịt con tự mổ thức ăn.",
+  "c": "cv-c05",
+  "ci": 3
+ },
+ {
+  "id": "rc-cv-021",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Một con nhện có 8 chân. Ba con nhện có tất cả bao nhiêu cái cánh?",
+  "o": [
+   "0 cánh",
+   "24 cánh",
+   "8 cánh",
+   "6 cánh"
+  ],
+  "w": "Nhện không có cánh. Thấy số 8 là dễ nhân vội ra 24."
+ },
+ {
+  "id": "rc-cv-022",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Bốn góc phòng có 4 con mèo, mỗi con thấy 3 con mèo. Phòng có mấy con mèo?",
+  "o": [
+   "4 con",
+   "12 con",
+   "16 con",
+   "7 con"
+  ],
+  "w": "Mỗi con nhìn thấy 3 con còn lại, tổng vẫn là 4."
+ },
+ {
+  "id": "rc-cv-023",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Con gà nặng 2 kg. Khi nó co một chân, đứng một chân thì nặng bao nhiêu?",
+  "o": [
+   "2 kg",
+   "1 kg",
+   "4 kg",
+   "1,5 kg"
+  ],
+  "w": "Co chân không làm gà nhẹ đi, vẫn 2 kg."
+ },
+ {
+  "id": "rc-cv-024",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Con nào dưới đây KHÔNG biết bay?",
+  "o": [
+   "Chim cánh cụt",
+   "Chim sẻ",
+   "Con dơi",
+   "Chim én"
+  ],
+  "w": "Cánh cụt có cánh nhưng chỉ để bơi; dơi là thú nhưng bay được."
+ },
+ {
+  "id": "rc-cv-025",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Con nào dưới đây KHÔNG đẻ trứng?",
+  "o": [
+   "Con mèo",
+   "Con rùa",
+   "Con cá sấu",
+   "Con gà"
+  ],
+  "w": "Mèo là thú, đẻ con; rùa, cá sấu, gà đều đẻ trứng."
+ },
+ {
+  "id": "rc-cv-026",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Đàn bò có 17 con, bị lạc hết chỉ trừ 9 con. Còn lại mấy con?",
+  "o": [
+   "9 con",
+   "8 con",
+   "17 con",
+   "0 con"
+  ],
+  "w": "'Lạc hết trừ 9 con' nghĩa là còn đúng 9 con."
+ },
+ {
+  "id": "rc-cv-027",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Mèo mẹ đẻ được 3 mèo con. Cả nhà mèo có tất cả bao nhiêu cái chân?",
+  "o": [
+   "16 chân",
+   "12 chân",
+   "4 chân",
+   "15 chân"
+  ],
+  "w": "3 mèo con có 12 chân, thêm 4 chân của mèo mẹ là 16."
+ },
+ {
+  "id": "rc-cv-028",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Trang trại có 10 con cừu và 5 con bò. Bác chủ trại có mấy cái chân?",
+  "o": [
+   "2 chân",
+   "60 chân",
+   "62 chân",
+   "4 chân"
+  ],
+  "w": "Hỏi chân của bác chủ trại chứ không hỏi chân cừu, bò."
+ },
+ {
+  "id": "rc-cv-029",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Đàn vịt 5 con đi qua, có 2 con gà chạy theo sau. Đàn vịt có mấy con?",
+  "o": [
+   "5 con",
+   "7 con",
+   "3 con",
+   "2 con"
+  ],
+  "w": "Gà không phải vịt, đàn vịt vẫn 5 con."
+ },
+ {
+  "id": "rc-cv-030",
+  "t": "con-vat",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Con bướm có 2 đôi cánh. Ba con bướm có tất cả mấy ĐÔI cánh?",
+  "o": [
+   "6 đôi",
+   "12 đôi",
+   "3 đôi",
+   "4 đôi"
+  ],
+  "w": "Mỗi con 2 đôi, 3 con là 6 đôi (tức 12 cánh)."
+ },
+ {
+  "id": "rc-cv-031",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Con vật nào được gọi là 'chúa sơn lâm'?",
+  "o": [
+   "Con hổ",
+   "Con báo",
+   "Con voi",
+   "Con gấu"
+  ],
+  "w": "Người Việt gọi hổ là chúa sơn lâm, tức chúa của núi rừng."
+ },
+ {
+  "id": "rc-cv-032",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Con nòng nọc lớn lên thành con gì?",
+  "o": [
+   "Con ếch",
+   "Con cá",
+   "Con thằn lằn",
+   "Con rắn"
+  ],
+  "w": "Nòng nọc rụng đuôi, mọc chân thành ếch (hoặc cóc)."
+ },
+ {
+  "id": "rc-cv-033",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Loài vật nào có cái cổ dài nhất?",
+  "o": [
+   "Hươu cao cổ",
+   "Đà điểu",
+   "Lạc đà",
+   "Con ngỗng"
+  ],
+  "w": "Cổ hươu cao cổ dài tới khoảng 2 m."
+ },
+ {
+  "id": "rc-cv-034",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Chuột túi (kangaroo) mẹ mang con nhỏ ở đâu?",
+  "o": [
+   "Túi trước bụng",
+   "Trên lưng",
+   "Trong miệng",
+   "Trong tổ"
+  ],
+  "w": "Kangaroo mẹ có túi da trước bụng để nuôi con."
+ },
+ {
+  "id": "rc-cv-035",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Bướu trên lưng lạc đà chủ yếu chứa gì?",
+  "o": [
+   "Mỡ",
+   "Nước",
+   "Sữa",
+   "Máu"
+  ],
+  "w": "Bướu trữ mỡ làm năng lượng; nhiều người tưởng là chứa nước."
+ },
+ {
+  "id": "rc-cv-036",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Chim cánh cụt KHÔNG sống tự nhiên ở vùng nào?",
+  "o": [
+   "Bắc Cực",
+   "Nam Cực",
+   "Nam Phi",
+   "New Zealand"
+  ],
+  "w": "Cánh cụt sống ở Nam bán cầu; Bắc Cực có gấu trắng chứ không có cánh cụt."
+ },
+ {
+  "id": "rc-cv-037",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Con vật nào dưới đây KHÔNG có xương sống?",
+  "o": [
+   "Con giun đất",
+   "Con rắn",
+   "Con ếch",
+   "Con cá rô"
+  ],
+  "w": "Giun đất thân mềm, không có xương; rắn, ếch, cá đều có xương sống."
+ },
+ {
+  "id": "rc-cv-038",
+  "t": "con-vat",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 13,
+  "q": "Voi châu Phi và voi châu Á, loài nào có tai to hơn?",
+  "o": [
+   "Voi châu Phi",
+   "Voi châu Á",
+   "Bằng nhau",
+   "Tùy con đực, cái"
+  ],
+  "w": "Voi châu Phi tai to như cái quạt lớn; voi châu Á tai nhỏ hơn hẳn."
+ }
+]
