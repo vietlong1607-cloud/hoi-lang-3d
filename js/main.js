@@ -8,12 +8,13 @@ import cotmo from './games/cot-mo.js';
 import bitmat from './games/bit-mat.js';
 import duoihinh from './games/duoi-hinh.js';
 import rungchuong from './games/rung-chuong.js';
+import khieng from './games/khieng.js';
 import { Group, Mesh, BoxGeometry, Vector3 } from '../vendor/three.min.js';
 import { loadBank, getSeen } from './bo-cau.js';
 loadBank(); // kho câu đố ở data/bo-cau (thêm bộ mới không sửa mã)
 
 // Bầu cua (12/12) và Đua ghe (đợt chốt 3, anh Long thấy không hay) giữ mã, ẩn khỏi danh sách
-const GAME_LIST = [keoco, baobo, cotmo, bitmat, rungchuong]; // anh Long 12/12 tối: BỎ Đuổi hình bắt chữ (mã giữ lại, không hiện)
+const GAME_LIST = [keoco, baobo, khieng, cotmo, bitmat, rungchuong]; // anh Long 12/12 tối: BỎ Đuổi hình bắt chữ (mã giữ lại, không hiện)
 const GAMES = Object.fromEntries(GAME_LIST.map(g => [g.id, g]));
 const ICONS = {
   keoco: '<svg viewBox="0 0 48 48"><path d="M4 26h40" stroke="#8f6a3c" stroke-width="4" stroke-linecap="round"/><rect x="22" y="22" width="4" height="12" rx="1" fill="#e0302a"/><circle cx="9" cy="17" r="5" fill="#d8452f"/><circle cx="39" cy="17" r="5" fill="#2f6fb8"/></svg>',
@@ -24,6 +25,7 @@ const ICONS = {
 };
 ICONS.duoihinh = '<svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="24" rx="3" fill="#fff2c2" stroke="#8a5a33" stroke-width="3"/><circle cx="16" cy="18" r="5" fill="#fff" stroke="#3a2618" stroke-width="1.5"/><path d="M27 22l4-8 4 8z" fill="#d0574b"/><rect x="5" y="34" width="8" height="9" rx="2" fill="#fff" stroke="#c9b48f" stroke-width="2"/><rect x="15" y="34" width="8" height="9" rx="2" fill="#dff3d6" stroke="#5aa64a" stroke-width="2"/><rect x="25" y="34" width="8" height="9" rx="2" fill="#fff" stroke="#c9b48f" stroke-width="2"/><rect x="35" y="34" width="8" height="9" rx="2" fill="#fff" stroke="#c9b48f" stroke-width="2"/></svg>';
 ICONS.rungchuong = '<svg viewBox="0 0 48 48"><path d="M24 7c-8 0-12 7-12 15v8l-4 5h32l-4-5v-8c0-8-4-15-12-15z" fill="#e8b03a" stroke="#a87a20" stroke-width="2"/><circle cx="24" cy="39" r="4" fill="#a87a20"/><circle cx="24" cy="6" r="2.5" fill="#a87a20"/><path d="M8 16c-2 3-2 7 0 10M40 16c2 3 2 7 0 10" stroke="#d8452f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+ICONS.khieng = '<svg viewBox="0 0 48 48"><path d="M2 38h44" stroke="#2fb7c0" stroke-width="4"/><path d="M4 33h40" stroke="#c9a35c" stroke-width="4" stroke-linecap="round"/><path d="M6 22h36" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><path d="M17 20V12h14v8z" fill="#c23a2c"/><path d="M14 12l10-7 10 7z" fill="#e8b03a"/><circle cx="8" cy="18" r="4" fill="#f4d2ad"/><circle cx="40" cy="18" r="4" fill="#f4d2ad"/><path d="M8 22v9M40 22v9" stroke="#2f6fb8" stroke-width="4" stroke-linecap="round"/></svg>';
 const PTS = [3, 2, 1];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
