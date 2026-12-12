@@ -7,7 +7,7 @@
 // - Còn đúng 1 dê thì dê đó thắng. Hết giờ còn từ 2 dê trở lên thì đội dê thắng.
 // - Chơi lại: bốc ngẫu nhiên người bịt mắt đầu, ưu tiên người chưa bị lần nào.
 import { Group, Mesh, CylinderGeometry, TorusGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js';
+import { makeToHe, mat, dust } from '../scene.js';
 
 const R0 = 4.2, RMIN = 2.0, DUR = 90000, CD = 8000, FREEZE = 1500, STUN = 700, LUNGE_CD = 1100, LUNGE_R = 1.05,
   IDLE = 5000, TEASE_R = 1.9, TEASE_CD = 5000, TEASE_MAX = 3, V_GOAT = 2.0, V_BLIND = 2.3;
@@ -246,6 +246,10 @@ export default {
         if (ch.lunge > 0) { ch.lunge -= dt * 3; ch.armL.rotation.set(-1.9, 0, -0.1); ch.armR.rotation.set(-1.9, 0, 0.1); ch.body.rotation.x = 0.35 * Math.max(0, ch.lunge); }
         else if (isBlind) { ch.body.rotation.x = 0; ch.armL.rotation.set(-1.3 + s * 0.25, 0, -0.25); ch.armR.rotation.set(-1.3 - s * 0.25, 0, 0.25); }
         else { ch.body.rotation.x = 0; ch.armL.rotation.set(s * 0.6, 0, -0.25); ch.armR.rotation.set(-s * 0.6, 0, 0.25); }
+        // biểu cảm: bị vồ → há hốc; vồ trúng → cười toe; dê chạy trêu → cười; người bịt mắt → mặt thường
+        if (ch.shockT > 0) ch.shockT -= dt; if (ch.joyT > 0) ch.joyT -= dt;
+        const mood = ch.shockT > 0 ? 'ngac' : ch.joyT > 0 ? 'vui' : isBlind ? 'thuong' : 'cuoi';
+        if (ch.mood !== mood) ch.face(mood);
         // bong bóng "be!"
         if (ch.beT > 0) {
           ch.beT -= dt; const [sx, sy] = screenOf(ch.root.position.x, 2.3, ch.root.position.z);
@@ -305,6 +309,8 @@ export default {
           if (e && e.miss) { if (e.a === me.id) hud.banner('Vồ hụt!'); }
           else if (e) {
             ctx.sound.catch();
+            const ca = e.a && chars.get(e.a), cb = chars.get(e.b);
+            if (ca) ca.joyT = 1.8; if (cb) { cb.shockT = 1.8; dust(stage, cb.root.getWorldPosition(new Vector3()), 9, 1); }
             const a = e.a && ctx.player(e.a), b = ctx.player(e.b);
             hud.banner(a && b ? `${a.name} vồ được ${b.name}!` : `${b ? b.name : '?'} bịt mắt thay`);
             if (e.b === me.id) ctx.vibrate([80, 60, 160]);
