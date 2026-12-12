@@ -1,4 +1,10 @@
-﻿Nhân vật 3D: Kenney "Mini Characters" 2.0 (www.kenney.nl), giấy phép CC0 1.0 (public domain).
-Nguồn: https://kenney.nl/assets/mini-characters, tải 12/12/2026.
-SHA256 gói zip: ADD348E98AB9E23D9973C4740EF2C5CCEB229C742106ACA2D56B30A8F1241BB7. Windows Defender quét không thấy mối nguy.
-Các file .glb và Textures/colormap.png giữ nguyên bản gốc. Màu áo, nón lá và mũ Noel được đổi bằng code lúc chạy.
+﻿Nguon: Tripo Studio (studio.tripo3d.ai), goi FREE, model H2.5, 12/12/2026. Anh nguon: anh-thu\mau-dreamina (Dreamina).
+Ban quyen: model goi free la CONG KHAI, KHONG dung thuong mai (anh Long dong y). Chua co xuong (rig).
+Defender: da quet thu muc tai-ve\tripo-glb.
+SHA256:
+ba-cu.glb  628KB  BA204EC6453D35D44087D7DF6C4FCB723DFB137E221593F7BAF50F3104B5CC1E
+chu-be.glb  643KB  10E8F888A026128ACD999A17C107D5B1A8FE2119D070167D9F3E4F7A4BEA23BF
+co-thon-nu.glb  652KB  0B9F8902599864884268D4B67A3ADE212D54234ED0AE6625C98A268AE3219B3C
+linh.glb  569KB  D105389C08AB6F59DF367CFAB2D677AD3738CAFA98BEACCD0C382995C1DADE89
+nong-dan.glb  631KB  14FF16D2656095F72AE66E67C1281EE6271427EDD82D3DCF49875E5A7CF5928F
+ong-do.glb  618KB  A2AABF1F3B510C3A3C7A1AF67F78AF53ACDD83F92617AACCAB29D388F71FC4C0
