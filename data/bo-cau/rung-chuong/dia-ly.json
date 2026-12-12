@@ -1,0 +1,595 @@
+[
+ {
+  "id": "rc-dl-001",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hồ Gươm nằm ở thành phố nào?",
+  "o": [
+   "Hà Nội",
+   "Huế",
+   "Đà Nẵng",
+   "Hải Phòng"
+  ],
+  "w": "Hồ Gươm ở trung tâm Hà Nội.",
+  "c": "dl-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-dl-002",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Phố cổ '36 phố phường' nằm ở thành phố nào?",
+  "o": [
+   "Hà Nội",
+   "Huế",
+   "Đà Nẵng",
+   "Hải Phòng"
+  ],
+  "w": "36 phố phường là khu phố cổ Hà Nội.",
+  "c": "dl-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-dl-003",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Cầu Thê Húc sơn đỏ nằm ở thành phố nào?",
+  "o": [
+   "Hà Nội",
+   "Huế",
+   "Đà Nẵng",
+   "Hải Phòng"
+  ],
+  "w": "Cầu Thê Húc dẫn vào đền Ngọc Sơn, hồ Gươm.",
+  "c": "dl-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-dl-004",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 7,
+  "q": "Thành phố đông dân nhất Việt Nam là thành phố nào?",
+  "o": [
+   "TP Hồ Chí Minh",
+   "Hà Nội",
+   "Hải Phòng",
+   "Đà Nẵng"
+  ],
+  "w": "Hà Nội là thủ đô, nhưng TP Hồ Chí Minh mới đông dân nhất cả nước.",
+  "c": "dl-c01",
+  "ci": 3
+ },
+ {
+  "id": "rc-dl-005",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Mặt Trời mọc ở hướng nào?",
+  "o": [
+   "Đông",
+   "Tây",
+   "Nam",
+   "Bắc"
+  ],
+  "w": "Mặt Trời mọc đằng Đông.",
+  "c": "dl-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-dl-006",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hướng ngược với hướng Tây là hướng nào?",
+  "o": [
+   "Đông",
+   "Nam",
+   "Bắc",
+   "Tây Bắc"
+  ],
+  "w": "Đông và Tây là hai hướng ngược nhau.",
+  "c": "dl-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-dl-007",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Quay mặt về hướng Bắc thì tay phải chỉ hướng nào?",
+  "o": [
+   "Đông",
+   "Tây",
+   "Nam",
+   "Bắc"
+  ],
+  "w": "Mặt hướng Bắc: phải là Đông, trái là Tây.",
+  "c": "dl-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-dl-008",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Mặt Trời lặn ở hướng nào?",
+  "o": [
+   "Tây",
+   "Đông",
+   "Nam",
+   "Bắc"
+  ],
+  "w": "Mọc đằng Đông, lặn đằng Tây; quen tay bấm Đông là trượt.",
+  "c": "dl-c02",
+  "ci": 3
+ },
+ {
+  "id": "rc-dl-009",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Sông nào chảy qua Hà Nội, nước đỏ nặng phù sa?",
+  "o": [
+   "Sông Hồng",
+   "Sông Hương",
+   "Sông Hàn",
+   "Sông Lam"
+  ],
+  "w": "Sông Hồng mang nhiều phù sa đỏ.",
+  "c": "dl-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-dl-010",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Cầu Chương Dương ở Hà Nội bắc qua sông nào?",
+  "o": [
+   "Sông Hồng",
+   "Sông Hương",
+   "Sông Hàn",
+   "Sông Lam"
+  ],
+  "w": "Cầu Chương Dương bắc qua sông Hồng.",
+  "c": "dl-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-dl-011",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Đồng bằng Bắc Bộ do sông nào bồi đắp nhiều nhất?",
+  "o": [
+   "Sông Hồng",
+   "Sông Hương",
+   "Sông Đồng Nai",
+   "Sông Lam"
+  ],
+  "w": "Phù sa sông Hồng bồi nên đồng bằng Bắc Bộ.",
+  "c": "dl-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-dl-012",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Đồng bằng sông Cửu Long do sông nào bồi đắp?",
+  "o": [
+   "Sông Mê Kông",
+   "Sông Hồng",
+   "Sông Đồng Nai",
+   "Sông Sài Gòn"
+  ],
+  "w": "Cửu Long là chín cửa của sông Mê Kông đổ ra biển.",
+  "c": "dl-c03",
+  "ci": 3
+ },
+ {
+  "id": "rc-dl-013",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hồ Xuân Hương nằm ở thành phố nào?",
+  "o": [
+   "Đà Lạt",
+   "Nha Trang",
+   "Huế",
+   "Vũng Tàu"
+  ],
+  "w": "Hồ Xuân Hương nằm giữa trung tâm Đà Lạt.",
+  "c": "dl-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-dl-014",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Thung lũng Tình Yêu nổi tiếng ở đâu?",
+  "o": [
+   "Đà Lạt",
+   "Sa Pa",
+   "Nha Trang",
+   "Huế"
+  ],
+  "w": "Thung lũng Tình Yêu là điểm du lịch Đà Lạt.",
+  "c": "dl-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-dl-015",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Thành phố sương mù trên cao nguyên Lâm Viên là?",
+  "o": [
+   "Đà Lạt",
+   "Sa Pa",
+   "Pleiku",
+   "Mộc Châu"
+  ],
+  "w": "Đà Lạt nằm trên cao nguyên Lâm Viên.",
+  "c": "dl-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-dl-016",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Cầu Vàng có đôi bàn tay khổng lồ nằm ở đâu?",
+  "o": [
+   "Bà Nà, Đà Nẵng",
+   "Đà Lạt",
+   "Sa Pa",
+   "Hạ Long"
+  ],
+  "w": "Cầu Vàng ở Bà Nà, Đà Nẵng; dễ nhầm Đà Lạt vì cùng chữ 'Đà'.",
+  "c": "dl-c04",
+  "ci": 3
+ },
+ {
+  "id": "rc-dl-017",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Mù Cang Chải nổi tiếng với cảnh gì?",
+  "o": [
+   "Ruộng bậc thang",
+   "Biển xanh",
+   "Hang động",
+   "Đồi cát"
+  ],
+  "w": "Mù Cang Chải có ruộng bậc thang mùa lúa chín.",
+  "c": "dl-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-dl-018",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hoàng Su Phì nổi tiếng với cảnh gì?",
+  "o": [
+   "Ruộng bậc thang",
+   "Biển xanh",
+   "Hang động",
+   "Đồi cát"
+  ],
+  "w": "Hoàng Su Phì có ruộng bậc thang trên núi.",
+  "c": "dl-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-dl-019",
+  "t": "dia-ly",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Mộc Châu nổi tiếng với gì?",
+  "o": [
+   "Đồi chè, sữa bò",
+   "Ruộng bậc thang",
+   "Biển xanh",
+   "Hang động"
+  ],
+  "w": "Mộc Châu là cao nguyên đồi chè, sữa bò, mùa hoa mận.",
+  "c": "dl-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-dl-020",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Hồ Tây nằm ở vùng nào?",
+  "o": [
+   "Hà Nội",
+   "Tây Nguyên",
+   "Tây Bắc",
+   "Miền Tây"
+  ],
+  "w": "Hồ Tây là hồ lớn nhất Hà Nội; chữ 'Tây' dễ làm nghĩ tới miền Tây."
+ },
+ {
+  "id": "rc-dl-021",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Miền Tây Nam Bộ nằm ở phía nào của Việt Nam?",
+  "o": [
+   "Phía Nam",
+   "Phía Tây",
+   "Phía Bắc",
+   "Phía Đông"
+  ],
+  "w": "Miền Tây là vùng đồng bằng sông Cửu Long ở cực Nam đất nước."
+ },
+ {
+  "id": "rc-dl-022",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Hồ nào dưới đây KHÔNG nằm ở Hà Nội?",
+  "o": [
+   "Hồ Than Thở",
+   "Hồ Gươm",
+   "Hồ Trúc Bạch",
+   "Hồ Thiền Quang"
+  ],
+  "w": "Hồ Than Thở ở Đà Lạt; ba hồ còn lại đều ở Hà Nội."
+ },
+ {
+  "id": "rc-dl-023",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Nơi nào dưới đây KHÔNG phải là bãi biển?",
+  "o": [
+   "Sa Pa",
+   "Mỹ Khê",
+   "Sầm Sơn",
+   "Cửa Lò"
+  ],
+  "w": "Sa Pa ở vùng núi cao; Mỹ Khê, Sầm Sơn, Cửa Lò là biển."
+ },
+ {
+  "id": "rc-dl-024",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Tên nào dưới đây KHÔNG phải là một con đèo?",
+  "o": [
+   "Phong Nha",
+   "Hải Vân",
+   "Mã Pí Lèng",
+   "Ô Quy Hồ"
+  ],
+  "w": "Phong Nha nổi tiếng hang động; Hải Vân, Mã Pí Lèng, Ô Quy Hồ là đèo."
+ },
+ {
+  "id": "rc-dl-025",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Thành phố nào dưới đây KHÔNG giáp biển?",
+  "o": [
+   "Hà Nội",
+   "Đà Nẵng",
+   "Hải Phòng",
+   "TP Hồ Chí Minh"
+  ],
+  "w": "Hà Nội nằm sâu trong đất liền; ba thành phố kia đều có bờ biển."
+ },
+ {
+  "id": "rc-dl-026",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Nơi nào dưới đây KHÔNG thuộc miền Trung?",
+  "o": [
+   "Cần Thơ",
+   "Huế",
+   "Đà Nẵng",
+   "Quy Nhơn"
+  ],
+  "w": "Cần Thơ ở đồng bằng sông Cửu Long, thuộc Nam Bộ."
+ },
+ {
+  "id": "rc-dl-027",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Nơi nào dưới đây KHÔNG phải là cao nguyên?",
+  "o": [
+   "Đồng Tháp Mười",
+   "Lâm Viên",
+   "Mộc Châu",
+   "Đồng Văn"
+  ],
+  "w": "Đồng Tháp Mười là vùng trũng đồng bằng; ba nơi kia là cao nguyên."
+ },
+ {
+  "id": "rc-dl-028",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Nơi nào dưới đây KHÔNG phải là vịnh biển?",
+  "o": [
+   "Vịnh Mốc",
+   "Vịnh Hạ Long",
+   "Vịnh Cam Ranh",
+   "Vịnh Lan Hạ"
+  ],
+  "w": "Vịnh Mốc là địa đạo (làng hầm dưới đất) ở miền Trung, không phải vịnh biển."
+ },
+ {
+  "id": "rc-dl-029",
+  "t": "dia-ly",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Ngọn núi nào dưới đây KHÔNG nằm ở miền Bắc?",
+  "o": [
+   "Núi Bà Đen",
+   "Fansipan",
+   "Pu Ta Leng",
+   "Tây Côn Lĩnh"
+  ],
+  "w": "Núi Bà Đen ở Nam Bộ; ba ngọn kia ở vùng núi phía Bắc."
+ },
+ {
+  "id": "rc-dl-030",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Phần đất liền Việt Nam có hình dáng giống chữ gì?",
+  "o": [
+   "Chữ S",
+   "Chữ C",
+   "Chữ L",
+   "Chữ V"
+  ],
+  "w": "Dải đất cong hình chữ S bên bờ Biển Đông."
+ },
+ {
+  "id": "rc-dl-031",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Việt Nam nằm ở khu vực nào của châu Á?",
+  "o": [
+   "Đông Nam Á",
+   "Nam Á",
+   "Đông Á",
+   "Tây Á"
+  ],
+  "w": "Việt Nam thuộc Đông Nam Á, cùng Lào, Campuchia, Thái Lan..."
+ },
+ {
+  "id": "rc-dl-032",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Khí hậu Nam Bộ chia làm hai mùa nào?",
+  "o": [
+   "Mùa mưa và mùa khô",
+   "Nóng và lạnh",
+   "Xuân và thu",
+   "Hè và đông"
+  ],
+  "w": "Nam Bộ nóng quanh năm, chỉ có mùa mưa và mùa khô."
+ },
+ {
+  "id": "rc-dl-033",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Vùng nào được gọi là 'vựa lúa' lớn nhất nước ta?",
+  "o": [
+   "Đồng bằng Cửu Long",
+   "Đồng bằng sông Hồng",
+   "Tây Nguyên",
+   "Duyên hải miền Trung"
+  ],
+  "w": "Đồng bằng sông Cửu Long làm ra nhiều lúa gạo nhất cả nước."
+ },
+ {
+  "id": "rc-dl-034",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Tên 'Hà Nội' (đặt năm 1831) có nghĩa là gì?",
+  "o": [
+   "Phía trong sông",
+   "Sông lớn",
+   "Thành bên trong",
+   "Đất phía Bắc"
+  ],
+  "w": "'Hà' là sông, 'Nội' là bên trong: vùng đất nằm trong các con sông."
+ },
+ {
+  "id": "rc-dl-035",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Hồ nước ngọt tự nhiên lớn nhất Việt Nam là hồ nào?",
+  "o": [
+   "Hồ Ba Bể",
+   "Hồ Gươm",
+   "Hồ Thác Bà",
+   "Hồ Trị An"
+  ],
+  "w": "Ba Bể là hồ tự nhiên lớn nhất; Thác Bà, Trị An rộng hơn nhưng là hồ nhân tạo."
+ },
+ {
+  "id": "rc-dl-036",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Chữ 'Hạ' trong tên vịnh Hạ Long nghĩa là gì?",
+  "o": [
+   "Đáp xuống",
+   "Mùa hè",
+   "Con sông",
+   "Hòa bình"
+  ],
+  "w": "Hạ Long là 'rồng đáp xuống': tương truyền rồng xuống nhả ngọc thành đảo đá."
+ },
+ {
+  "id": "rc-dl-037",
+  "t": "dia-ly",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Hồ Hòa Bình, hồ Thác Bà là loại hồ gì?",
+  "o": [
+   "Hồ nhân tạo",
+   "Hồ núi lửa",
+   "Đầm phá",
+   "Hồ tự nhiên"
+  ],
+  "w": "Cả hai là hồ chứa do đắp đập làm thủy điện."
+ }
+]
