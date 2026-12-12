@@ -83,7 +83,7 @@ input.shake { animation: shake .4s; border-color: var(--son); }
 .plist li i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
 .plist li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .plist li em { font-style: normal; color: var(--muc2); font-weight: 400; }
-.plist .crown { font-size: 11px; background: var(--nghe); color: var(--muc); padding: 1px 6px; border-radius: 99px; flex: none; }
+.plist .crown { font-size: 10px; background: var(--nghe); color: var(--muc); padding: 1px 4px; border-radius: 99px; flex: none; }
 .plist strong { font-size: 14px; color: var(--muc2); flex: none; }
 .plist .empty { background: transparent; border: 2px dashed var(--vien); color: var(--muc2); justify-content: center; font-size: 13px; }
 .glist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
