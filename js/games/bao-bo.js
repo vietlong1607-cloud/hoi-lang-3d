@@ -2,7 +2,7 @@
 // Con trỏ chạy qua lại; bấm khi trỏ nằm trong khoảng XANH = nhảy 1 bước, ô VÀNG giữa = nhảy 2 bước,
 // bấm ngoài khoảng = vấp ngã. Đường đua chạy LÊN phía trên màn hình. Chủ phòng chọn quãng đường.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, addSack, mat, nameTag } from '../scene.js';
+import { makeToHe, addSack, mat, nameTag, confetti, dust } from '../scene.js';
 
 const SL = 0.5, LANE = 0.85, FALL = 0.9, DUR = 90000, CD = 3000;
 const AIR1 = 0.34, AIR2 = 0.5; // thời gian bay khi nhảy 1 / 2 bước
@@ -161,6 +161,13 @@ export default {
         ch.body.position.y = hop;
         ch.body.rotation.x += ((fallen ? -1.25 : 0) - ch.body.rotation.x) * Math.min(1, dt * 12);
         ch.shadow.scale.setScalar(1 - hop * 0.5);
+        // biểu cảm: ngã → há hốc + bụi; về đích → cười toe + pháo giấy; đang nhảy → gồng sức
+        const fin = snap.fin.includes(id) || (id === me.id && mine.done);
+        if (fallen && !ch.wasFall) dust(stage, ch.root.getWorldPosition(new Vector3()), 9, 1);
+        if (fin && !ch.wasFin) confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(1.8), 50, 0.8);
+        ch.wasFall = fallen; ch.wasFin = fin;
+        const mood = fin ? 'vui' : fallen ? 'ngac' : snap.st === 'go' ? (hop > 0.05 ? 'gang' : 'thuong') : snap.st === 'end' ? 'buon' : 'thuong';
+        if (ch.mood !== mood) ch.face(mood);
       }
       // camera sau lưng cả đoàn, nhìn về phía đích (đích ở phía trên màn hình)
       const zs = [...chars.values()].map(c => c.root.position.z);
