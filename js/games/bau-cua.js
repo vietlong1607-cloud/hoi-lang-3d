@@ -1,7 +1,7 @@
 // BẦU CUA TÔM CÁ (xu ảo, chơi vui): 5 ván, mỗi người 20 xu. Đặt xu → chủ phòng lắc 3 xúc xắc → mở bát.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, PlaneGeometry, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js';
-import { SYMS, symCanvas } from './icons.js';
+import { makeToHe, mat } from '../scene.js?v=351c70cb';
+import { SYMS, symCanvas } from './icons.js?v=351c70cb';
 
 const ROUNDS = 5, START = 20, T_BET = 12000, T_ROLL = 2200, T_SHOW = 3800, CD = 2500;
 
