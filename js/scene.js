@@ -108,10 +108,12 @@ export class Stage {
       if (document.hidden) return;
       const dt = Math.min(0.05, (t - this.last) / 1000); this.last = t;
       for (const f of this.frameFns) f(dt, t / 1000);
+      const cs = this.cine(dt, t / 1000);
       this.declutter(dt);
       if (this.water) this.water(t / 1000);
       if (this.sun.castShadow && t - (this._sh || 0) > 400) { this._sh = t; this.shadowAll(); }
       this.r.render(this.scene, this.cam);
+      if (cs) { this.cam.position.copy(cs[0]); this.cam.quaternion.copy(cs[1]); }
       this._fc++; if (t - this._ft > 1000) { this.fps = this._fc; this._fc = 0; this._ft = t; this.watchFps(t); }
     };
     requestAnimationFrame(loop);
@@ -171,7 +173,26 @@ export class Stage {
       s.center.x += (cx - s.center.x) * k; s.center.y += (cy - s.center.y) * k;
     }
   }
-  clear() { this.frameFns.clear(); while (this.layer.children.length) this.layer.remove(this.layer.children[0]); this.onResize = null; }
+  // GÃ“C MÃY NHÆ¯ PHIM (12/12): Ã¡p táº¡m lÃªn mÃ¡y quay ngay trÆ°á»›c khi váº½ rá»“i tráº£ láº¡i, nÃªn cÃ¡c trÃ² váº«n Ä‘áº·t mÃ¡y nhÆ° cÅ©.
+  // intro: mÃ¡y lÆ°á»£n tá»« trÃªn cao xa sÃ  vÃ o sÃ¢n; focus: Ä‘áº©y cáº­n vÃ o ngÆ°á»i tháº¯ng rá»“i lÃ¹i ra; shake: rung mÃ¡y khi ngÃ£/vá»“.
+  intro(dur = 1.5) { this._in = { t: 0, d: dur }; }
+  focus(pos, hold = 1.6, zoom = 0.5, delay = 0) { this._fo = { p: pos.clone(), t: -delay, h: hold, z: zoom }; }
+  shake(a = 0.6) { this._sk = Math.max(this._sk || 0, a); }
+  cine(dt, ts) {
+    const T = this._tgt; if (!T) return null;
+    let mul = 1, yaw = Math.sin(ts * 0.23) * 0.018, el = Math.sin(ts * 0.31) * 0.01, k = 0;
+    if (this._in) { const p = Math.min(1, (this._in.t += dt) / this._in.d), e = 1 - Math.pow(1 - p, 3); mul *= 1 + 1.1 * (1 - e); yaw += 0.75 * (1 - e); el += 0.38 * (1 - e); if (p >= 1) this._in = null; }
+    if (this._fo) { const f = this._fo; f.t += dt; const a = f.t < 0 ? 0 : f.t < 0.6 ? f.t / 0.6 : f.t < 0.6 + f.h ? 1 : 1 - (f.t - 0.6 - f.h) / 0.9; k = Math.max(0, a); k = k * k * (3 - 2 * k); mul *= 1 - f.z * k; if (f.t > 1.5 + f.h) this._fo = null; }
+    const sk = this._sk || 0;
+    const c = this.cam, save = [c.position.clone(), c.quaternion.clone()];
+    const tg = this._tg2 || (this._tg2 = new Vector3()); tg.copy(T); if (this._fo) tg.lerp(this._fo.p, 0.8 * k);
+    const rel = c.position.clone().sub(T), r0 = rel.length() || 1, r = r0 * mul;
+    const y0 = Math.atan2(rel.x, rel.z) + yaw, e0 = Math.min(1.35, Math.asin(Math.max(-1, Math.min(1, rel.y / r0))) + el);
+    c.position.set(Math.sin(y0) * Math.cos(e0) * r, Math.sin(e0) * r, Math.cos(y0) * Math.cos(e0) * r).add(tg);
+    if (sk) { const s = sk * r * 0.012; c.position.x += (Math.random() - 0.5) * s; c.position.y += (Math.random() - 0.5) * s; this._sk = sk < 0.02 ? 0 : sk * Math.pow(0.02, dt); }
+    c.lookAt(tg); return save;
+  }
+  clear() { this._in = null; this._fo = null; this._sk = 0; this._tgt = null; this.frameFns.clear(); while (this.layer.children.length) this.layer.remove(this.layer.children[0]); this.onResize = null; }
   // Đặt camera sao cho bề ngang halfW (tại điểm nhìn) vừa khung, nhìn từ hướng dir (đã chuẩn hoá phần y riêng)
   fit(target, halfW, halfH, elev = 0.35, yaw = 0) {
     const vf = this.cam.fov * Math.PI / 180;
@@ -179,7 +200,7 @@ export class Stage {
     const d = Math.max(halfW / Math.tan(hf / 2), halfH / Math.tan(vf / 2)) * 1.08;
     const dir = new Vector3(Math.sin(yaw) * Math.cos(elev), Math.sin(elev), Math.cos(yaw) * Math.cos(elev));
     this.cam.position.copy(target).addScaledVector(dir, d);
-    this.cam.lookAt(target);
+    this.cam.lookAt(target); this._tgt = (this._tgt || new Vector3()).copy(target);
   }
 }
 
@@ -193,7 +214,7 @@ export function palm(s = 1, lean = 0.15) {
     const seg = m(G.cyl, i % 2 ? '#9a6b43' : '#8a5d38', [0.16 * s * (1 - i * 0.08), 0.5 * s, 0.16 * s * (1 - i * 0.08)], [Math.sin(lean * i) * i * 0.18 * s, (0.25 + i * 0.48) * s, 0]);
     seg.rotation.z = -lean * i * 0.5; t.add(seg);
   }
-  const top = new Group(); top.position.set(Math.sin(lean * segs) * segs * 0.18 * s, segs * 0.48 * s + 0.1 * s, 0); t.add(top);
+  const top = new Group(); top.position.set(Math.sin(lean * segs) * segs * 0.18 * s, segs * 0.48 * s + 0.1 * s, 0); t.add(top); t.userData.top = top;
   for (let k = 0; k < 7; k++) {
     const leaf = m(G.sphLo, k % 2 ? '#4fae45' : '#3d9a3c', [0.9 * s, 0.07 * s, 0.24 * s]);
     const a = (k / 7) * Math.PI * 2; leaf.position.set(Math.cos(a) * 0.62 * s, -0.12 * s, Math.sin(a) * 0.62 * s);
@@ -254,7 +275,8 @@ function buildIsland() {
   // hàng dừa quanh mép + bụi cây
   const palms = [[-12.5, 2, 1.1, 0.2], [-13.2, -1.5, 1.2, -0.15], [12.6, 1.5, 1.05, 0.22], [13, 4.8, 1.2, -0.2], [-11, 7.5, 1, 0.25],
     [10.8, 8.2, 1.1, -0.2], [-7.8, -10.4, 1.25, 0.1], [9.5, -9.6, 1.2, -0.1], [-13.5, -5.5, 1.05, 0.15], [5.5, 11.8, 0.95, 0.25], [-4.5, 12, 1.0, -0.2]];
-  palms.forEach(([x, z, s, l]) => { const p = palm(s, l); p.position.set(x, 0, z); p.rotation.y = Math.atan2(x, z); g.add(p); });
+  const tops = [];
+  palms.forEach(([x, z, s, l]) => { const p = palm(s, l); p.position.set(x, 0, z); p.rotation.y = Math.atan2(x, z); g.add(p); tops.push(p.userData.top); });
   [[-12, 5, 0.6], [12.5, -1.5, 0.55], [-9.5, 9.8, 0.5], [8, 10.6, 0.55], [-13.4, -3, 0.45]].forEach(([x, z, s]) => {
     g.add(m(G.sphLo, '#4fa847', [s * 1.4, s, s * 1.3], [x, s * 0.6, z])); g.add(m(G.sphLo, '#5bb84f', [s, s * 0.8, s], [x + s, s * 0.5, z + 0.3]));
   });
@@ -268,10 +290,10 @@ function buildIsland() {
     g.add(b); boats.push(b);
   });
   // cờ hội ngũ sắc ở hai góc sân cát
-  const flagCols = ['#d8452f', '#f0a92e', '#2f6fb8', '#ffffff', '#4f9d3a'];
+  const flagCols = ['#d8452f', '#f0a92e', '#2f6fb8', '#ffffff', '#4f9d3a'], flags = [];
   for (const x of [-8.6, 8.6]) {
     g.add(m(G.cyl, '#7a5a3a', [0.07, 4.2, 0.07], [x, 2.1, -8.2]));
-    flagCols.forEach((c, i) => g.add(m(G.box, c, [0.04, 0.22, 0.9], [x, 3.95 - i * 0.22, -7.7])));
+    flagCols.forEach((c, i) => { const fl = new Group(); fl.position.set(x, 3.95 - i * 0.22, -8.2); fl.add(m(G.box, c, [0.04, 0.22, 0.9], [0, 0, 0.45])); g.add(fl); flags.push(fl); });
   }
   if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim; } });
   // mây bông nặn đất (trôi chậm)
@@ -281,7 +303,45 @@ function buildIsland() {
     [[0, 0, 0, 1], [1.1, -0.2, 0.2, 0.75], [-1.1, -0.25, 0.1, 0.7], [0.4, 0.45, -0.1, 0.7]].forEach(([a, b, d, k]) => c.add(m(G.sphLo, '#ffffff', [s * k * 1.3, s * k, s * k], [a * s, b * s, d * s], 0.95)));
     g.add(c); clouds.push(c);
   });
+  // sÃ³ng xÃ´ bá»: vÃ²ng bá»t thá»© hai loang ra rá»“i tan
+  const wave = new Mesh(new TorusGeometry(1, 0.02, 6, 64), mat('#ffffff', 0.9)); wave.rotation.x = Math.PI / 2; wave.position.y = -0.36; g.add(wave);
+  // láº¥p lÃ¡nh máº·t biá»ƒn
+  const glint = []; const gm = new MeshBasicMaterial({ color: '#ffffff' }), gg = new PlaneGeometry(0.5, 0.08);
+  for (let i = 0; i < 18; i++) { const s = new Mesh(gg, gm); const a = Math.random() * 6.3, d = 19 + Math.random() * 16; s.position.set(Math.cos(a) * d, -0.4, Math.sin(a) * d); s.rotation.x = -Math.PI / 2; s.rotation.z = Math.random() * 3; s.userData.ph = Math.random() * 6.3; g.add(s); glint.push(s); }
+  // chim háº£i Ã¢u lÆ°á»£n vÃ²ng trÃªn trá»i
+  const birds = [];
+  for (let i = 0; i < 4; i++) {
+    const b = new Group(), wl = new Group(), wr = new Group();
+    wl.add(m(G.box, '#ffffff', [0.5, 0.04, 0.16], [-0.25, 0, 0])); wr.add(m(G.box, '#ffffff', [0.5, 0.04, 0.16], [0.25, 0, 0]));
+    wl.add(m(G.box, '#3a3a3a', [0.15, 0.045, 0.16], [-0.55, 0, 0])); wr.add(m(G.box, '#3a3a3a', [0.15, 0.045, 0.16], [0.55, 0, 0]));
+    const beak = m(G.cone, '#f0a92e', [0.03, 0.1, 0.03], [0, 0, 0.27]); beak.rotation.x = Math.PI / 2;
+    b.add(wl, wr, m(G.sphLo, '#ffffff', [0.1, 0.09, 0.24]), beak);
+    b.userData = { wl, wr, r: 13 + i * 3.5, h: 7 + (i % 2) * 2.5, sp: (i % 2 ? -1 : 1) * (0.16 + i * 0.03), a: i * 1.7 };
+    g.add(b); birds.push(b);
+  }
+  // khÃ³i báº¿p lá»­a bay lÃªn
+  const smoke = []; const smG = new SphereGeometry(1, 8, 6);
+  for (let i = 0; i < 6; i++) { const s = new Mesh(smG, new MeshBasicMaterial({ color: '#e9e4dc', transparent: true, opacity: 0, depthWrite: false })); s.userData.ph = i / 6; fire.add(s); smoke.push(s); }
+  // cÃ¡ nháº£y khá»i máº·t nÆ°á»›c + vÃ²ng nÆ°á»›c toÃ©
+  const fish = new Group(); fish.add(m(G.sphLo, '#f08a3a', [0.28, 0.13, 0.1])); const tail = m(G.cone, '#e0702a', [0.12, 0.16, 0.05], [-0.3, 0, 0]); tail.rotation.z = Math.PI / 2; fish.add(tail); fish.visible = false; g.add(fish);
+  const splash = new Mesh(new TorusGeometry(1, 0.03, 6, 24), new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); splash.rotation.x = Math.PI / 2; splash.position.y = -0.38; g.add(splash);
+  let fishT = 3, fishA = 0, fishD = 18, sp0 = 0, tPrev = 0;
   g.userData.water = (t) => {
+    const dt = Math.min(0.05, Math.max(0, t - tPrev)); tPrev = t;
+    tops.forEach((tp, i) => { tp.rotation.z = Math.sin(t * 1.1 + i * 1.3) * 0.07; tp.rotation.x = Math.sin(t * 0.8 + i) * 0.04; });
+    flags.forEach((fl, i) => { fl.rotation.y = Math.sin(t * 4.5 - i * 0.6) * 0.32 + 0.1; });
+    const wp = (t * 0.28) % 1; wave.scale.set(rx + 0.3 + wp * 1.8, rz + 0.3 + wp * 1.8, 1 + (1 - wp) * 2); wave.visible = wp < 0.85;
+    glint.forEach(s => { const k = Math.max(0, Math.sin(t * 2.2 + s.userData.ph)); s.scale.set(k || 0.001, k || 0.001, 1); });
+    birds.forEach(b => { const u = b.userData; u.a += u.sp * dt; b.position.set(Math.cos(u.a) * u.r, u.h + Math.sin(t * 0.7 + u.r) * 0.4, Math.sin(u.a) * u.r); b.rotation.y = -u.a + (u.sp > 0 ? Math.PI : 0); const fl = Math.sin(t * 7 + u.r) * 0.5; u.wl.rotation.z = fl; u.wr.rotation.z = -fl; });
+    smoke.forEach(s => { const p = (t * 0.22 + s.userData.ph) % 1; s.position.set(Math.sin(p * 5 + s.userData.ph * 9) * 0.15, 0.5 + p * 3.2, 0); s.scale.setScalar(0.12 + p * 0.38); s.material.opacity = Math.sin(p * Math.PI) * 0.55; });
+    fishT -= dt;
+    if (fishT <= 0 && !fish.visible) { fish.visible = true; fishA = Math.random() * 6.3; fishD = 17 + Math.random() * 4; sp0 = t; }
+    if (fish.visible) {
+      const p = (t - sp0) / 0.9, x = Math.cos(fishA) * fishD, z = Math.sin(fishA) * fishD, dx = -Math.sin(fishA), dz = Math.cos(fishA);
+      fish.position.set(x + dx * (p - 0.5) * 1.6, -0.4 + Math.sin(Math.min(1, p) * Math.PI) * 1.3, z + dz * (p - 0.5) * 1.6); fish.rotation.set(0, -fishA - Math.PI / 2, (0.5 - p) * 2.2);
+      if (p > 1) { fish.visible = false; fishT = 4 + Math.random() * 5; splash.position.x = x + dx * 0.8; splash.position.z = z + dz * 0.8; splash.userData.t = 0; }
+    }
+    if (splash.userData.t != null) { const q = (splash.userData.t += dt) / 0.8; splash.scale.setScalar(0.2 + q * 0.9); splash.material.opacity = Math.max(0, 0.8 * (1 - q)); if (q >= 1) splash.userData.t = null; }
     clouds.forEach((c, i) => { c.position.x += 0.004 * (i % 2 ? 1 : 0.7); if (c.position.x > 34) c.position.x = -34; });
     foam.scale.set(rx + 0.55 + Math.sin(t * 1.3) * 0.12, rz + 0.55 + Math.sin(t * 1.3) * 0.12, 1);
     boats.forEach((b, i) => { b.position.y = -0.38 + Math.sin(t * 1.6 + i * 2) * 0.04; b.rotation.z = Math.sin(t * 1.2 + i) * 0.05; });
