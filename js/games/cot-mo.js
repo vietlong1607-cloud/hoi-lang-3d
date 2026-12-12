@@ -1,7 +1,7 @@
 // LEO CỘT MỠ: mỗi người 1 cột trơn. Vuốt LÊN để leo (chỉ tính phần vuốt lên, có trần tốc độ),
 // không vuốt là tụt dần vì mỡ trơn. Ai giật được cờ trên đỉnh trước thắng; hết giờ xếp theo độ cao.
 import { Group, Mesh, CylinderGeometry, BoxGeometry, SphereGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js';
+import { makeToHe, mat, confetti } from '../scene.js?v=351c70cb';
 
 // cột trơn: lúc nào cũng tụt 0,35 m/giây, nhấc tay thì tụt 1 m/giây; leo tối đa 1,4 m/giây
 const H = 8, DUR = 45000, CD = 3000, SLIP = 0.35, SLIP_IDLE = 1.0, PX_PER_M = 300, VMAX = 1.4, GAP = 1.15;
