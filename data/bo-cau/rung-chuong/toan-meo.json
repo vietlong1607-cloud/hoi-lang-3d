@@ -1,0 +1,595 @@
+[
+ {
+  "id": "rc-tm-001",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "2 + 2 = ?",
+  "o": [
+   "4",
+   "3",
+   "5",
+   "6"
+  ],
+  "w": "2 cộng 2 bằng 4.",
+  "c": "tm-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-tm-002",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "1 + 3 = ?",
+  "o": [
+   "4",
+   "3",
+   "5",
+   "2"
+  ],
+  "w": "1 cộng 3 bằng 4.",
+  "c": "tm-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-tm-003",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "8 : 2 = ?",
+  "o": [
+   "4",
+   "6",
+   "2",
+   "16"
+  ],
+  "w": "8 chia 2 bằng 4.",
+  "c": "tm-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-tm-004",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "2 + 2 x 2 = ?",
+  "o": [
+   "6",
+   "4",
+   "8",
+   "2"
+  ],
+  "w": "Nhân trước cộng sau: 2 x 2 = 4, cộng 2 là 6. Bấm 4 theo quán tính hoặc tính ra 8 đều sai.",
+  "c": "tm-c01",
+  "ci": 3
+ },
+ {
+  "id": "rc-tm-005",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "10 - 5 = ?",
+  "o": [
+   "5",
+   "4",
+   "6",
+   "15"
+  ],
+  "w": "10 trừ 5 bằng 5.",
+  "c": "tm-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-tm-006",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Một bàn tay có mấy ngón?",
+  "o": [
+   "5",
+   "4",
+   "6",
+   "10"
+  ],
+  "w": "Một bàn tay 5 ngón.",
+  "c": "tm-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-tm-007",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "15 : 3 = ?",
+  "o": [
+   "5",
+   "3",
+   "4",
+   "6"
+  ],
+  "w": "15 chia 3 bằng 5.",
+  "c": "tm-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-tm-008",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Hai bàn tay có tất cả mấy ngón?",
+  "o": [
+   "10",
+   "5",
+   "8",
+   "20"
+  ],
+  "w": "Mỗi tay 5 ngón, hai tay là 10 ngón.",
+  "c": "tm-c02",
+  "ci": 3
+ },
+ {
+  "id": "rc-tm-009",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Một năm có mấy tháng?",
+  "o": [
+   "12",
+   "10",
+   "24",
+   "30"
+  ],
+  "w": "Một năm 12 tháng.",
+  "c": "tm-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-tm-010",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Một tá là bao nhiêu cái?",
+  "o": [
+   "12",
+   "10",
+   "20",
+   "6"
+  ],
+  "w": "Một tá là 12 cái.",
+  "c": "tm-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-tm-011",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Mặt đồng hồ kim có số lớn nhất là số mấy?",
+  "o": [
+   "12",
+   "24",
+   "10",
+   "60"
+  ],
+  "w": "Mặt đồng hồ đánh số từ 1 đến 12.",
+  "c": "tm-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-tm-012",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Một ngày đêm có mấy giờ?",
+  "o": [
+   "24",
+   "12",
+   "60",
+   "10"
+  ],
+  "w": "Ngày đêm đủ 24 giờ; kim giờ phải quay 2 vòng.",
+  "c": "tm-c03",
+  "ci": 3
+ },
+ {
+  "id": "rc-tm-013",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Một giờ có bao nhiêu phút?",
+  "o": [
+   "60",
+   "100",
+   "30",
+   "24"
+  ],
+  "w": "1 giờ = 60 phút.",
+  "c": "tm-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-tm-014",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Một phút có bao nhiêu giây?",
+  "o": [
+   "60",
+   "100",
+   "30",
+   "24"
+  ],
+  "w": "1 phút = 60 giây.",
+  "c": "tm-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-tm-015",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Một giờ có bao nhiêu giây?",
+  "o": [
+   "3600",
+   "60",
+   "600",
+   "360"
+  ],
+  "w": "60 phút x 60 giây = 3600 giây.",
+  "c": "tm-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-tm-016",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hình vuông có mấy cạnh?",
+  "o": [
+   "4",
+   "3",
+   "5",
+   "6"
+  ],
+  "w": "Hình vuông có 4 cạnh bằng nhau.",
+  "c": "tm-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-tm-017",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hình chữ nhật có mấy góc?",
+  "o": [
+   "4",
+   "3",
+   "5",
+   "6"
+  ],
+  "w": "Hình chữ nhật có 4 góc vuông.",
+  "c": "tm-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-tm-018",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hình vuông có mấy góc?",
+  "o": [
+   "4",
+   "3",
+   "5",
+   "6"
+  ],
+  "w": "Hình vuông có 4 góc vuông.",
+  "c": "tm-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-tm-019",
+  "t": "toan-meo",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 7,
+  "q": "Tờ giấy hình vuông, cắt thẳng bỏ đi 1 góc nhỏ. Tờ giấy còn mấy góc?",
+  "o": [
+   "5",
+   "3",
+   "4",
+   "6"
+  ],
+  "w": "Mất 1 góc nhưng vết cắt tạo thêm 2 góc mới: 4 - 1 + 2 = 5.",
+  "c": "tm-c05",
+  "ci": 3
+ },
+ {
+  "id": "rc-tm-020",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Số nào lớn hơn: 0,5 hay 0,45?",
+  "o": [
+   "0,5",
+   "0,45",
+   "Bằng nhau",
+   "Không so được"
+  ],
+  "w": "0,5 = 0,50, lớn hơn 0,45. Thấy 45 dài hơn dễ tưởng lớn hơn."
+ },
+ {
+  "id": "rc-tm-021",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "1.000.000 nhân 0 rồi cộng 1 bằng bao nhiêu?",
+  "o": [
+   "1",
+   "1.000.001",
+   "0",
+   "1.000.000"
+  ],
+  "w": "Nhân 0 ra 0, cộng 1 là 1."
+ },
+ {
+  "id": "rc-tm-022",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Năm tôi 6 tuổi, em gái bằng nửa tuổi tôi. Nay tôi 20 tuổi, em mấy tuổi?",
+  "o": [
+   "17 tuổi",
+   "10 tuổi",
+   "14 tuổi",
+   "12 tuổi"
+  ],
+  "w": "Hồi đó em 3 tuổi, kém tôi 3 tuổi; nay tôi 20 thì em 17."
+ },
+ {
+  "id": "rc-tm-023",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Bố hơn con 30 tuổi. 10 năm nữa bố hơn con mấy tuổi?",
+  "o": [
+   "30 tuổi",
+   "40 tuổi",
+   "20 tuổi",
+   "10 tuổi"
+  ],
+  "w": "Hai người cùng thêm tuổi, khoảng cách luôn là 30."
+ },
+ {
+  "id": "rc-tm-024",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Xoay tờ giấy ghi số 86 lộn ngược đầu (nửa vòng). Ta đọc được số mấy?",
+  "o": [
+   "98",
+   "68",
+   "89",
+   "86"
+  ],
+  "w": "Xoay nửa vòng: 6 thành 9, 8 vẫn là 8, thứ tự đảo lại thành 98."
+ },
+ {
+  "id": "rc-tm-025",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Đi từ nhà tới trường mất 15 phút, đi về mất 1/4 giờ. Lượt nào lâu hơn?",
+  "o": [
+   "Bằng nhau",
+   "Lượt đi",
+   "Lượt về",
+   "Không biết được"
+  ],
+  "w": "1/4 giờ đúng bằng 15 phút."
+ },
+ {
+  "id": "rc-tm-026",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Nhẩm nhanh: 1000 + 40 + 1000 + 30 + 1000 + 20 + 1000 + 10 = ?",
+  "o": [
+   "4100",
+   "5000",
+   "4000",
+   "4110"
+  ],
+  "w": "Bốn nghìn cộng 100 là 4100; nhẩm vội hay ra 5000."
+ },
+ {
+  "id": "rc-tm-027",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Bạn lái xe buýt: bến 1 lên 10 khách, bến 2 xuống 3 khách. Tài xế tên là gì?",
+  "o": [
+   "Tên của bạn",
+   "Không biết được",
+   "Bác Ba",
+   "Chưa đủ dữ kiện"
+  ],
+  "w": "Câu đầu nói 'bạn lái xe buýt', vậy tài xế chính là bạn."
+ },
+ {
+  "id": "rc-tm-028",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Số tự nhiên nhỏ nhất có hai chữ số là số nào?",
+  "o": [
+   "10",
+   "11",
+   "01",
+   "99"
+  ],
+  "w": "10 là số nhỏ nhất có 2 chữ số; 01 thực chất là số 1."
+ },
+ {
+  "id": "rc-tm-029",
+  "t": "toan-meo",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Một tuần có 7 ngày. Hai tuần có mấy ngày Chủ nhật?",
+  "o": [
+   "2 ngày",
+   "14 ngày",
+   "7 ngày",
+   "1 ngày"
+  ],
+  "w": "Mỗi tuần có 1 Chủ nhật, hai tuần có 2."
+ },
+ {
+  "id": "rc-tm-030",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Số La Mã X là số mấy?",
+  "o": [
+   "10",
+   "5",
+   "100",
+   "50"
+  ],
+  "w": "I = 1, V = 5, X = 10, L = 50, C = 100."
+ },
+ {
+  "id": "rc-tm-031",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Một thế kỷ là bao nhiêu năm?",
+  "o": [
+   "100 năm",
+   "10 năm",
+   "1000 năm",
+   "50 năm"
+  ],
+  "w": "Thế kỷ 100 năm, thập kỷ 10 năm, thiên niên kỷ 1000 năm."
+ },
+ {
+  "id": "rc-tm-032",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Năm nhuận dương lịch có bao nhiêu ngày?",
+  "o": [
+   "366 ngày",
+   "365 ngày",
+   "364 ngày",
+   "360 ngày"
+  ],
+  "w": "Năm nhuận thêm ngày 29/2 nên có 366 ngày."
+ },
+ {
+  "id": "rc-tm-033",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Tổng ba góc trong một tam giác bằng bao nhiêu độ?",
+  "o": [
+   "180 độ",
+   "360 độ",
+   "90 độ",
+   "270 độ"
+  ],
+  "w": "Ba góc tam giác cộng lại luôn bằng 180 độ."
+ },
+ {
+  "id": "rc-tm-034",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Số La Mã nào dưới đây có giá trị là 50?",
+  "o": [
+   "L",
+   "C",
+   "D",
+   "V"
+  ],
+  "w": "L = 50; C = 100, D = 500, V = 5."
+ },
+ {
+  "id": "rc-tm-035",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Số nguyên tố nhỏ nhất là số mấy?",
+  "o": [
+   "2",
+   "1",
+   "0",
+   "3"
+  ],
+  "w": "Số 1 không phải số nguyên tố; 2 là số nguyên tố nhỏ nhất (và chẵn duy nhất)."
+ },
+ {
+  "id": "rc-tm-036",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 13,
+  "q": "Hình lập phương (như con xúc xắc) có bao nhiêu cạnh?",
+  "o": [
+   "12 cạnh",
+   "6 cạnh",
+   "8 cạnh",
+   "24 cạnh"
+  ],
+  "w": "Lập phương có 6 mặt, 8 đỉnh, 12 cạnh."
+ },
+ {
+  "id": "rc-tm-037",
+  "t": "toan-meo",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Số pi (π) xấp xỉ bằng bao nhiêu?",
+  "o": [
+   "3,14",
+   "3,41",
+   "2,72",
+   "1,41"
+  ],
+  "w": "Pi khoảng 3,14; 2,72 là số e, 1,41 là căn 2."
+ }
+]
