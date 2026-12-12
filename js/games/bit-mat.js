@@ -310,7 +310,7 @@ export default {
           else if (e) {
             ctx.sound.catch();
             const ca = e.a && chars.get(e.a), cb = chars.get(e.b);
-            if (ca) ca.joyT = 1.8; if (cb) { cb.shockT = 1.8; dust(stage, cb.root.getWorldPosition(new Vector3()), 9, 1); }
+            if (ca) ca.joyT = 1.8; if (cb) { cb.shockT = 1.8; dust(stage, cb.root.getWorldPosition(new Vector3()), 9, 1); stage.shake(0.6); }
             const a = e.a && ctx.player(e.a), b = ctx.player(e.b);
             hud.banner(a && b ? `${a.name} vồ được ${b.name}!` : `${b ? b.name : '?'} bịt mắt thay`);
             if (e.b === me.id) ctx.vibrate([80, 60, 160]);
