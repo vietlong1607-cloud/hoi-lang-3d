@@ -13,7 +13,7 @@ import { loadBank, getSeen } from './bo-cau.js';
 loadBank(); // kho câu đố ở data/bo-cau (thêm bộ mới không sửa mã)
 
 // Bầu cua (12/12) và Đua ghe (đợt chốt 3, anh Long thấy không hay) giữ mã, ẩn khỏi danh sách
-const GAME_LIST = [keoco, baobo, cotmo, bitmat, duoihinh, rungchuong];
+const GAME_LIST = [keoco, baobo, cotmo, bitmat, rungchuong]; // anh Long 12/12 tối: BỎ Đuổi hình bắt chữ (mã giữ lại, không hiện)
 const GAMES = Object.fromEntries(GAME_LIST.map(g => [g.id, g]));
 const ICONS = {
   keoco: '<svg viewBox="0 0 48 48"><path d="M4 26h40" stroke="#8f6a3c" stroke-width="4" stroke-linecap="round"/><rect x="22" y="22" width="4" height="12" rx="1" fill="#e0302a"/><circle cx="9" cy="17" r="5" fill="#d8452f"/><circle cx="39" cy="17" r="5" fill="#2f6fb8"/></svg>',
@@ -22,7 +22,7 @@ const ICONS = {
   cotmo: '<svg viewBox="0 0 48 48"><rect x="21" y="8" width="6" height="36" rx="3" fill="#c9925b"/><path d="M27 8h12l-4 4 4 4H27z" fill="#d8452f"/><circle cx="24" cy="30" r="5" fill="#f4d2ad"/><path d="M18 26l6-3 6 3" stroke="#4f9d3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
   bitmat: '<svg viewBox="0 0 48 48"><circle cx="17" cy="22" r="9" fill="#f4d2ad"/><rect x="7" y="18" width="20" height="6" rx="3" fill="#3a2618"/><circle cx="35" cy="28" r="6" fill="#f4d2ad"/><path d="M30 38l4-4 5 4" stroke="#2f6fb8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 42h34" stroke="#e6d2ab" stroke-width="3"/></svg>',
 };
-ICONS.duoihinh = '<svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="26" rx="2" fill="#2f5d46" stroke="#8a5a33" stroke-width="3"/><rect x="10" y="13" width="11" height="11" fill="#fff"/><rect x="27" y="13" width="11" height="11" fill="#fff"/><path d="M22 18.5h4M24 16.5v4" stroke="#fff" stroke-width="1.6"/><path d="M14 28h20" stroke="#ffe58a" stroke-width="2" stroke-dasharray="3 2"/><path d="M12 34l-4 10M36 34l4 10" stroke="#8a5a33" stroke-width="3"/></svg>';
+ICONS.duoihinh = '<svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="24" rx="3" fill="#fff2c2" stroke="#8a5a33" stroke-width="3"/><circle cx="16" cy="18" r="5" fill="#fff" stroke="#3a2618" stroke-width="1.5"/><path d="M27 22l4-8 4 8z" fill="#d0574b"/><rect x="5" y="34" width="8" height="9" rx="2" fill="#fff" stroke="#c9b48f" stroke-width="2"/><rect x="15" y="34" width="8" height="9" rx="2" fill="#dff3d6" stroke="#5aa64a" stroke-width="2"/><rect x="25" y="34" width="8" height="9" rx="2" fill="#fff" stroke="#c9b48f" stroke-width="2"/><rect x="35" y="34" width="8" height="9" rx="2" fill="#fff" stroke="#c9b48f" stroke-width="2"/></svg>';
 ICONS.rungchuong = '<svg viewBox="0 0 48 48"><path d="M24 7c-8 0-12 7-12 15v8l-4 5h32l-4-5v-8c0-8-4-15-12-15z" fill="#e8b03a" stroke="#a87a20" stroke-width="2"/><circle cx="24" cy="39" r="4" fill="#a87a20"/><circle cx="24" cy="6" r="2.5" fill="#a87a20"/><path d="M8 16c-2 3-2 7 0 10M40 16c2 3 2 7 0 10" stroke="#d8452f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
 const PTS = [3, 2, 1];
 const $ = (s, r = document) => r.querySelector(s);
