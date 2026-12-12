@@ -1,4 +1,4 @@
-import { Stage, COLORS, makeToHe, mat } from './scene.js';
+import { Stage, COLORS, makeToHe, mat, confetti } from './scene.js';
 import { hostRoom, joinRoom, newCode, cleanCode } from './net.js';
 import { sound } from './sound.js';
 import keoco from './games/keo-co.js';
@@ -115,7 +115,7 @@ function showHome(msg) {
 function homeChar() {
   stage.clear();
   const ch = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0, 0);
-  ch.armR.rotation.z = 2.4;
+  ch.armR.rotation.z = 2.4; ch.face('cuoi');
   stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18);
   stage.onResize();
   let t = 0; stage.frameFns.add(dt => { t += dt; ch.root.rotation.y = Math.sin(t * 0.8) * 0.5; ch.armR.rotation.z = 2.4 + Math.sin(t * 6) * 0.3; ch.body.position.y = Math.abs(Math.sin(t * 2)) * 0.05; });
@@ -361,7 +361,7 @@ function roomScene() {
     const ch = makeToHe(p.color, p.name + (p.id === me.id ? ' (bạn)' : ''));
     const x = (i - (n - 1) / 2) * 0.95;
     ch.root.position.set(x, 0, -Math.abs(x) * 0.25);
-    ch.tag.position.y = 1.55 + (n > 3 ? (i % 2) * 0.3 : 0);
+    ch.tag.position.y = 1.55 + (n > 3 ? (i % 2) * 0.3 : 0); ch.face('cuoi');
     stage.layer.add(ch.root); return ch;
   });
   stage.onResize = () => stage.fit(new Vector3(0, 0.85, 0), Math.max(1.2, (n - 1) / 2 * 0.95 + 0.7), 1.15, 0.2);
@@ -391,6 +391,10 @@ function renderResult() {
       ch.root.position.set(b.position.x + (i - (list.length - 1) / 2) * 0.68, H3[place], 0.05);
       ch.tag.position.y = 1.72 + (i % 2) * 0.3;
       if (place === 1) { ch.armL.rotation.z = -2.6; ch.armR.rotation.z = 2.6; }
+      // mặt theo hạng: nhất cười toe, giữa cười, bét (khi có từ 2 hạng) mếu; hoà thì cùng cười
+      const last = Math.max(...r.rows.map(x => x.place));
+      ch.face(r.draw ? 'cuoi' : place === 1 ? 'vui' : place === last ? 'buon' : 'cuoi');
+      if (!r.draw && place === last && last > 1) { ch.head.rotation.x = 0.25; ch.armL.rotation.z = -0.1; ch.armR.rotation.z = 0.1; }
       g.add(ch.root);
     });
   }
@@ -398,7 +402,11 @@ function renderResult() {
   g.children.forEach(c => { if (c.geometry) span = Math.max(span, Math.abs(c.position.x) + c.geometry.parameters.width / 2); });
   stage.onResize = () => stage.fit(new Vector3(0, 1.25, 0), span + 0.15, 1.25, 0.2);
   stage.onResize();
-  let t = 0; stage.frameFns.add(dt => { t += dt; g.children.forEach((c, i) => { if (c.type === 'Group') c.children[0].position.y = Math.abs(Math.sin(t * 4 + i)) * 0.08; }); });
+  let t = 0, boom = 0.3; stage.frameFns.add(dt => {
+    t += dt; g.children.forEach((c, i) => { if (c.type === 'Group') c.children[0].position.y = Math.abs(Math.sin(t * 4 + i)) * 0.08; });
+    // pháo giấy bắn lên trên bục nhất: phát đầu ngay, sau đó 3 giây một lần
+    boom -= dt; if (boom <= 0 && !r.draw) { boom = 3; confetti(stage, new Vector3(0, H3[1] + 1.1, 0.4), 80, 1.1); }
+  });
   sound.win();
   const myRow = r.rows.find(x => x.id === me.id);
   panel.innerHTML = `
