@@ -1,0 +1,595 @@
+[
+ {
+  "id": "rc-tv-001",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Điền vào: '... buộc ghét ... ăn' (cùng một con)",
+  "o": [
+   "Trâu",
+   "Bò",
+   "Ngựa",
+   "Dê"
+  ],
+  "w": "Trâu buộc ghét trâu ăn: ganh tị với người hơn mình.",
+  "c": "tv-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-tv-002",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Điền vào: 'Ruộng sâu ... nái'",
+  "o": [
+   "Trâu",
+   "Bò",
+   "Lợn",
+   "Ngựa"
+  ],
+  "w": "Ruộng sâu trâu nái: cơ ngơi nhà nông khá giả.",
+  "c": "tv-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-tv-003",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Điền vào: 'Đàn gảy tai ...'",
+  "o": [
+   "Trâu",
+   "Bò",
+   "Ngựa",
+   "Chó"
+  ],
+  "w": "Đàn gảy tai trâu: nói với người không hiểu.",
+  "c": "tv-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-tv-004",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Điền vào: 'Đầu trâu mặt ...'",
+  "o": [
+   "Ngựa",
+   "Trâu",
+   "Bò",
+   "Chó"
+  ],
+  "w": "Đầu trâu mặt ngựa: chỉ kẻ hung hãn. Ba câu trước đều là Trâu.",
+  "c": "tv-c01",
+  "ci": 3
+ },
+ {
+  "id": "rc-tv-005",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Điền vào: 'Ba chìm ... nổi chín lênh đênh'",
+  "o": [
+   "Bảy",
+   "Năm",
+   "Sáu",
+   "Tám"
+  ],
+  "w": "Ba chìm bảy nổi: long đong vất vả.",
+  "c": "tv-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-tv-006",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Điền vào: 'Năm lần ... lượt'",
+  "o": [
+   "Bảy",
+   "Ba",
+   "Mười",
+   "Chín"
+  ],
+  "w": "Năm lần bảy lượt: làm đi làm lại nhiều lần.",
+  "c": "tv-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-tv-007",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Điền vào: 'Chín người ... ý'",
+  "o": [
+   "Mười",
+   "Bảy",
+   "Chín",
+   "Trăm"
+  ],
+  "w": "Chín người mười ý: mỗi người một ý. Quen tay bấm Bảy là trượt.",
+  "c": "tv-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-tv-008",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Từ trái nghĩa với 'to' là gì?",
+  "o": [
+   "Nhỏ",
+   "Béo",
+   "Cao",
+   "Dài"
+  ],
+  "w": "To trái nghĩa với nhỏ.",
+  "c": "tv-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-tv-009",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Từ trái nghĩa với 'lớn' là gì?",
+  "o": [
+   "Nhỏ",
+   "Cao",
+   "Dài",
+   "Mập"
+  ],
+  "w": "Lớn trái nghĩa với nhỏ.",
+  "c": "tv-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-tv-010",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Từ trái nghĩa với 'bự' là gì?",
+  "o": [
+   "Nhỏ",
+   "Mập",
+   "Cao",
+   "Dài"
+  ],
+  "w": "Bự là to, trái nghĩa là nhỏ.",
+  "c": "tv-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-tv-011",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Từ trái nghĩa với 'nhỏ nhen' là gì?",
+  "o": [
+   "Rộng lượng",
+   "Nhỏ",
+   "To lớn",
+   "Lớn tiếng"
+  ],
+  "w": "Nhỏ nhen là hẹp hòi, tính toán; trái nghĩa là rộng lượng chứ không phải to lớn.",
+  "c": "tv-c03",
+  "ci": 3
+ },
+ {
+  "id": "rc-tv-012",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chữ 'MẸ' có mấy chữ cái?",
+  "o": [
+   "2",
+   "3",
+   "1",
+   "4"
+  ],
+  "w": "M và Ẹ: 2 chữ cái.",
+  "c": "tv-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-tv-013",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chữ 'BỐ' có mấy chữ cái?",
+  "o": [
+   "2",
+   "3",
+   "1",
+   "4"
+  ],
+  "w": "B và Ố: 2 chữ cái.",
+  "c": "tv-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-tv-014",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chữ 'BÀ' có mấy chữ cái?",
+  "o": [
+   "2",
+   "3",
+   "1",
+   "4"
+  ],
+  "w": "B và À: 2 chữ cái.",
+  "c": "tv-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-tv-015",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Chữ 'ÔNG' có mấy chữ cái?",
+  "o": [
+   "3",
+   "2",
+   "4",
+   "1"
+  ],
+  "w": "Ô, N, G là 3 chữ cái; ba câu trước đều là 2.",
+  "c": "tv-c04",
+  "ci": 3
+ },
+ {
+  "id": "rc-tv-016",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chữ 'bà' mang dấu thanh gì?",
+  "o": [
+   "Dấu huyền",
+   "Dấu sắc",
+   "Dấu hỏi",
+   "Dấu nặng"
+  ],
+  "w": "'Bà' có dấu huyền.",
+  "c": "tv-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-tv-017",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chữ 'gà' mang dấu thanh gì?",
+  "o": [
+   "Dấu huyền",
+   "Dấu sắc",
+   "Dấu hỏi",
+   "Dấu nặng"
+  ],
+  "w": "'Gà' có dấu huyền.",
+  "c": "tv-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-tv-018",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Chữ 'mèo' mang dấu thanh gì?",
+  "o": [
+   "Dấu huyền",
+   "Dấu sắc",
+   "Dấu hỏi",
+   "Dấu nặng"
+  ],
+  "w": "'Mèo' có dấu huyền.",
+  "c": "tv-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-tv-019",
+  "t": "tieng-viet",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Chữ 'mẹ' mang dấu thanh gì?",
+  "o": [
+   "Dấu nặng",
+   "Dấu huyền",
+   "Dấu ngã",
+   "Dấu hỏi"
+  ],
+  "w": "'Mẹ' có dấu chấm dưới chữ ê: dấu nặng.",
+  "c": "tv-c05",
+  "ci": 3
+ },
+ {
+  "id": "rc-tv-020",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Cụm từ 'bảng chữ cái' có bao nhiêu chữ cái?",
+  "o": [
+   "10",
+   "29",
+   "3",
+   "26"
+  ],
+  "w": "b-ả-n-g, c-h-ữ, c-á-i: 10 chữ cái. 29 là số chữ của cả bảng."
+ },
+ {
+  "id": "rc-tv-021",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Chú là em trai của bố. Vậy em trai của MẸ gọi là gì?",
+  "o": [
+   "Cậu",
+   "Chú",
+   "Bác",
+   "Dượng"
+  ],
+  "w": "Em trai của mẹ gọi là cậu; em trai của bố mới là chú."
+ },
+ {
+  "id": "rc-tv-022",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Chú là em trai bố tôi. Con của chú gọi bố tôi là gì?",
+  "o": [
+   "Bác",
+   "Chú",
+   "Cậu",
+   "Bố"
+  ],
+  "w": "Bố tôi là anh của chú, nên con chú gọi bố tôi là bác."
+ },
+ {
+  "id": "rc-tv-023",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Chữ cái cuối cùng của bảng chữ cái tiếng Việt là chữ nào?",
+  "o": [
+   "Y",
+   "Z",
+   "X",
+   "V"
+  ],
+  "w": "Tiếng Việt không có Z; bảng chữ cái kết thúc bằng X rồi Y."
+ },
+ {
+  "id": "rc-tv-024",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Chữ cái thứ hai của bảng chữ cái tiếng Việt là chữ nào?",
+  "o": [
+   "Ă",
+   "B",
+   "Â",
+   "C"
+  ],
+  "w": "Bảng chữ cái bắt đầu A, Ă, Â rồi mới tới B."
+ },
+ {
+  "id": "rc-tv-025",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "'Ruồi đậu mâm xôi đậu': chữ 'đậu' thứ hai chỉ gì?",
+  "o": [
+   "Hạt đậu",
+   "Hành động đậu",
+   "Thi đỗ",
+   "Đậu phụ"
+  ],
+  "w": "Con ruồi đậu xuống mâm xôi nấu với hạt đậu."
+ },
+ {
+  "id": "rc-tv-026",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Hành động 'đánh' nào dưới đây KHÔNG làm ai đau cả?",
+  "o": [
+   "Đánh răng",
+   "Đánh nhau",
+   "Đánh đòn",
+   "Đánh roi"
+  ],
+  "w": "Đánh răng là chải răng cho sạch; ba cái kia đều làm đau."
+ },
+ {
+  "id": "rc-tv-027",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Chữ 'chân' nào dưới đây KHÔNG phải bộ phận cơ thể?",
+  "o": [
+   "Chân núi",
+   "Chân trái",
+   "Bàn chân",
+   "Gót chân"
+  ],
+  "w": "Chân núi là phần dưới cùng của ngọn núi."
+ },
+ {
+  "id": "rc-tv-028",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Từ nào dưới đây có chữ 'con' KHÔNG chỉ con vật?",
+  "o": [
+   "Con đường",
+   "Con mèo",
+   "Con gà",
+   "Con cá"
+  ],
+  "w": "'Con đường' có chữ 'con' nhưng chẳng phải con vật."
+ },
+ {
+  "id": "rc-tv-029",
+  "t": "tieng-viet",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "'Hai bàn tay trắng' nghĩa là gì?",
+  "o": [
+   "Không có của cải",
+   "Tay rất sạch",
+   "Da tay trắng",
+   "Tay đeo găng"
+  ],
+  "w": "Hai bàn tay trắng là chẳng có vốn liếng, tài sản gì."
+ },
+ {
+  "id": "rc-tv-030",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "'Mẹ tròn con vuông' nghĩa là gì?",
+  "o": [
+   "Sinh nở bình an",
+   "Mẹ béo con gầy",
+   "Con giống mẹ",
+   "Nhà đông con"
+  ],
+  "w": "Lời chúc mẹ và bé đều khỏe mạnh sau khi sinh."
+ },
+ {
+  "id": "rc-tv-031",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Chữ 'nhà' trong 'nhà thơ' chỉ gì?",
+  "o": [
+   "Người làm nghề",
+   "Ngôi nhà",
+   "Gia đình",
+   "Mái nhà"
+  ],
+  "w": "'Nhà' đứng trước chỉ người làm một nghề: nhà thơ, nhà báo, nhà văn."
+ },
+ {
+  "id": "rc-tv-032",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "'Như cá gặp nước' nghĩa là gì?",
+  "o": [
+   "Gặp nơi thuận lợi",
+   "Bị ướt hết",
+   "Đang khát nước",
+   "Bơi rất giỏi"
+  ],
+  "w": "Gặp đúng môi trường hợp mình, tha hồ phát huy."
+ },
+ {
+  "id": "rc-tv-033",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Điền vào: 'Một con ngựa đau, cả tàu bỏ ...'",
+  "o": [
+   "Cỏ",
+   "Hát",
+   "Chạy",
+   "Ngủ"
+  ],
+  "w": "Một người gặp nạn, cả tập thể cùng thương xót."
+ },
+ {
+  "id": "rc-tv-034",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "'Bút sa gà chết' nghĩa là gì?",
+  "o": [
+   "Ký rồi khó rút lại",
+   "Viết chữ xấu",
+   "Gà bị bắt",
+   "Học hành chăm chỉ"
+  ],
+  "w": "Đã đặt bút ký giấy tờ thì phải chịu trách nhiệm, khó thay đổi."
+ },
+ {
+  "id": "rc-tv-035",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Chữ 'hải' trong 'hải sản' nghĩa là gì?",
+  "o": [
+   "Biển",
+   "Sông",
+   "Cá",
+   "Thuyền"
+  ],
+  "w": "Hải là biển: hải sản là sản vật từ biển."
+ },
+ {
+  "id": "rc-tv-036",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Chữ 'sơn' trong 'giang sơn' nghĩa là gì?",
+  "o": [
+   "Núi",
+   "Sông",
+   "Đất",
+   "Sơn màu"
+  ],
+  "w": "Giang là sông, sơn là núi: giang sơn là sông núi, đất nước."
+ },
+ {
+  "id": "rc-tv-037",
+  "t": "tieng-viet",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Chữ 'mắt' trong 'mắt bão' chỉ gì?",
+  "o": [
+   "Vùng giữa tâm bão",
+   "Mắt người",
+   "Gió mạnh nhất",
+   "Mây đen"
+  ],
+  "w": "Mắt bão là vùng tròn ở giữa cơn bão, trời khá lặng."
+ }
+]
