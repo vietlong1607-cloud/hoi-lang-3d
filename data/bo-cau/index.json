@@ -1,4 +1,4 @@
 {
   "rungchuong": { "moi": "Bộ câu mới: Chuỗi bẫy & câu đọc lướt (555 câu)", "packs": ["rung-chuong/co-ban.json", "rung-chuong/doi-song.json", "rung-chuong/an-uong.json", "rung-chuong/con-vat.json", "rung-chuong/dia-ly.json", "rung-chuong/tieng-viet.json", "rung-chuong/toan-meo.json", "rung-chuong/lich-su.json", "rung-chuong/khoa-hoc.json"] },
-  "duoihinh": { "moi": "Bộ câu mới: Cơ bản 150 câu", "packs": ["duoi-hinh/co-ban.json"] }
+  "duoihinh": { "moi": "Bộ mới: Tranh thành ngữ (22 câu)", "packs": ["duoi-hinh/thanh-ngu.json"] }
 }
