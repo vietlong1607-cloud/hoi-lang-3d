@@ -6,7 +6,7 @@ import {
   DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
   MeshToonMaterial, DataTexture, RedFormat, NearestFilter
 } from '../vendor/three.min.js';
-import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js';
+import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=351c70cb';
 export { loadNV, nvReady };
 
 export const COLORS = [
@@ -516,60 +516,10 @@ export function blobShadow(r = 0.55) {
   s.rotation.x = -Math.PI / 2; s.position.y = 0.015; return s;
 }
 
-// Nhân vật kiểu tò he (tượng bột màu): thân chuông, đầu tròn, má hồng, mỗi màu một kiểu đầu
-const SKIN = '#f4d2ad';
+// Nhân vật: CHỈ dùng chibi 3D (anh Long 12/12 "xoá nhân vật cũ"). Phải nạp xong loadNV() trước khi gọi (G71).
 export function makeToHe(colorId, name, opts = {}) {
-  const col = COLORS[colorId % 6].hex;
-  if (nvReady()) return nvChar(colorId, col, name, opts);
-  const root = new Group();
-  const body = new Group(); root.add(body);
-  // thân áo chuông + yếm + thắt lưng
-  const torso = new Mesh(new CylinderGeometry(0.2, 0.36, 0.62, 14), mat(col, 0.45)); torso.position.y = 0.43; body.add(torso);
-  body.add(m(G.cyl, '#f6e7c8', [0.205, 0.05, 0.205], [0, 0.75, 0], 0.5));
-  const belt = new Mesh(new TorusGeometry(0.3, 0.035, 6, 18), mat('#f2c14e', 0.4)); belt.rotation.x = Math.PI / 2; belt.position.y = 0.4; belt.scale.set(0.95, 0.95, 1); body.add(belt);
-  // chân
-  const feet = new Group(); body.add(feet);
-  feet.add(m(G.sph, '#3a2618', [0.09, 0.07, 0.13], [-0.12, 0.07, 0.03]));
-  feet.add(m(G.sph, '#3a2618', [0.09, 0.07, 0.13], [0.12, 0.07, 0.03]));
-  // đầu
-  const head = new Group(); head.position.y = 1.02; body.add(head);
-  head.add(m(G.sph, SKIN, 0.27, [0, 0, 0], 0.5));
-  head.add(m(G.sph, '#f08a8a', [0.05, 0.03, 0.02], [-0.155, -0.06, 0.215], 0.6));
-  head.add(m(G.sph, '#f08a8a', [0.05, 0.03, 0.02], [0.155, -0.06, 0.215], 0.6));
-  const face = makeFace(); head.add(face.g);
-  // tóc
-  const hair = m(G.sph, '#24170f', [0.285, 0.27, 0.285], [0, 0.04, -0.03], 0.6); head.add(hair);
-  const kieu = NOEL ? -1 : colorId % 6;
-  if (kieu === -1) { // mũ ông già Noel: chóp đỏ cong + vành trắng + quả bông
-    const hat = new Group(); hat.position.set(0, 0.17, -0.02); hat.rotation.x = -0.18; head.add(hat);
-    hat.add(m(G.cone, '#d23a2c', [0.25, 0.42, 0.25], [0, 0.22, 0], 0.7));
-    const tip = m(G.cone, '#d23a2c', [0.1, 0.2, 0.1], [0.07, 0.45, -0.02], 0.7); tip.rotation.z = -0.9; hat.add(tip);
-    const brim = new Mesh(new TorusGeometry(0.25, 0.065, 8, 22), mat('#fbf7f0', 0.95)); brim.rotation.x = Math.PI / 2; hat.add(brim);
-    hat.add(m(G.sph, '#fbf7f0', 0.075, [0.2, 0.47, -0.03], 0.95));
-  } else if (kieu === 0 || kieu === 3) { // nón lá
-    const non = new Mesh(new ConeGeometry(0.5, 0.3, 18), mat('#e9d39a', 0.8)); non.position.y = 0.3; head.add(non);
-  } else if (kieu === 1 || kieu === 4) { // khăn vấn
-    const khan = new Mesh(new TorusGeometry(0.25, 0.075, 8, 20), mat(kieu === 1 ? '#7a2c1f' : '#2f4f8a', 0.6));
-    khan.rotation.x = Math.PI / 2 - 0.25; khan.position.set(0, 0.14, -0.02); head.add(khan);
-  } else if (kieu === 2) { // tóc trái đào
-    head.add(m(G.sph, '#24170f', [0.09, 0.12, 0.09], [0, 0.31, 0.06], 0.6));
-  } else { // búi tó + trâm
-    head.add(m(G.sph, '#24170f', 0.11, [0, 0.2, -0.2], 0.6));
-    const tram = m(G.cyl, '#f2c14e', [0.012, 0.3, 0.012], [0, 0.22, -0.2]); tram.rotation.z = 1.2; head.add(tram);
-  }
-  // tay: khớp vai để xoay
-  const arm = (sx) => {
-    const piv = new Group(); piv.position.set(sx * 0.24, 0.68, 0);
-    const a = m(G.cyl, col, [0.06, 0.34, 0.06], [0, -0.17, 0], 0.45); piv.add(a);
-    piv.add(m(G.sph, SKIN, 0.065, [0, -0.36, 0]));
-    piv.rotation.z = sx * 0.25;
-    body.add(piv); return piv;
-  };
-  const armL = arm(-1), armR = arm(1);
-  const sh = blobShadow(0.5); root.add(sh);
-  let tag = null;
-  if (name) { tag = nameTag(name, col); tag.position.y = 1.72; root.add(tag); }
-  return { root, body, head, armL, armR, feet, torso, tag, shadow: sh, color: col, face: face.set, get mood() { return face.mood; } };
+  if (!nvReady()) throw new Error('makeToHe: nhân vật chưa nạp xong, phải await loadNV() trước');
+  return nvChar(colorId, COLORS[colorId % 6].hex, name, opts);
 }
 
 // MẶT BIỂU CẢM: 'thuong' (mắt tròn, tự chớp), 'vui' (mắt ^^ miệng cười há), 'cuoi' (mắt tròn miệng cười),
