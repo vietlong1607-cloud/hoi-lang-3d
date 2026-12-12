@@ -6,7 +6,7 @@
 // - Mỗi màn: về nhất 3 điểm, nhì 2, ba 1. Hết 3 màn đội nhiều điểm nhất thắng (bằng điểm thì đội ít giây hơn).
 // - Người DẺO (anh Long dặn): thân lắc lư theo đà, đầu lúc lắc, tay co giãn bám đòn khiêng, rơi thì lộn nhào.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, nameTag } from '../scene.js';
+import { makeToHe, mat, confetti, nameTag } from '../scene.js?v=351c70cb';
 
 const CD = 3000, T_M = 100000, T_MV = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3;
 const LANEW = 3.4, Y0 = 0.3, ORIGIN_Z = -16, FALL_MS = 2300, BAD_MS = 220, PEN_DISH = 4000;
