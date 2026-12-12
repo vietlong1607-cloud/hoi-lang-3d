@@ -2,8 +2,8 @@
 // Con trỏ chạy qua lại; bấm khi trỏ nằm trong khoảng XANH = nhảy 1 bước, ô VÀNG giữa = nhảy 2 bước,
 // bấm ngoài khoảng = vấp ngã. Đường đua chạy LÊN phía trên màn hình. Chủ phòng chọn quãng đường.
 import { Group, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, confetti, dust, GFX } from '../scene.js?v=7feaad5a';
-import { buildTrack, makeSack, poseJump, landed, landRing, sackPrint, makeStars, tickStars, makeWind } from './bao-bo-canh.js?v=7feaad5a';
+import { makeToHe, confetti, dust, GFX } from '../scene.js?v=dceed434';
+import { buildTrack, makeSack, poseJump, landed, landRing, sackPrint, makeStars, tickStars, makeWind } from './bao-bo-canh.js?v=dceed434';
 
 const SL = 0.5, LANE = 0.85, FALL = 0.9, DUR = 90000, CD = 12000; // chuẩn bị 12s (~2s nạp màn) = người chơi thấy hướng dẫn đủ 10s (Long 12/12)
 const AIR1 = 0.34, AIR2 = 0.5; // thời gian bay khi nhảy 1 / 2 bước
@@ -43,7 +43,7 @@ export default {
         const rest = g.ids.filter(id => !g.fin.includes(id)).sort((a, b) => (g.pos[b] || 0) - (g.pos[a] || 0));
         // chưa về đích mà cùng số bước thì đồng hạng (G26)
         const grp = []; for (const id of rest) { const last = grp[grp.length - 1]; if (last && (g.pos[last[0]] || 0) === (g.pos[id] || 0)) last.push(id); else grp.push([id]); }
-        return { places: [...g.fin.map(id => [id]), ...grp], note: g.fin.length ? 'Về đích!' : 'Hết giờ!' };
+        return { places: [...g.fin.map(id => [id]), ...grp], zero: rest.filter(id => !(g.pos[id] > 0)), note: g.fin.length ? 'Về đích!' : 'Hết giờ!' };
       }
     }
     return null;
@@ -191,14 +191,17 @@ export default {
       // vết bao mờ dần
       for (const pr of prints) { pr.userData.t += dt; pr.material.opacity = Math.max(0.15, 1 - pr.userData.t / 6); }      // camera sau lưng cả đoàn, nhìn về phía đích (đích ở phía trên màn hình)
       const zs = [...chars.values()].map(c => c.root.position.z);
-      const lead = Math.min(...zs), back = Math.max(...zs);
+      // V3-03 (13/12): người tụt quá xa không kéo máy lùi mãi (nhóm dẫn đầu còn 10px): chỉ ôm tối đa 5 m sau người đầu,
+      // riêng nhân vật của mình luôn nằm trong khung
+      const myCh = chars.get(me.id), lead = Math.min(...zs), back = Math.max(Math.min(Math.max(...zs), lead + 5), myCh ? myCh.root.position.z : lead);
       // khung cả đoàn: người cuối luôn lọt màn, phía trước người đầu chừa ~2 m để thấy đích tới gần
       const spread = (back - lead) / 2;
       const want = Math.max(zEnd + 1.6, (lead + back) / 2 - 0.3);
       camZ += (want - camZ) * Math.min(1, dt * 3);
       camH += (Math.max(1.9, spread * 0.9 + 1.6) - camH) * Math.min(1, dt * 3);
       // người cuối gần camera hơn nên bị xén ngang: nới bề ngang theo độ giãn đoàn (G12)
-      stage.fit(new Vector3(0, 0.5, camZ), half + 0.7 + spread * 0.35, camH, 0.62, 0);
+      // V2-08/V3-04: màn ngang kéo gần thì tâm nâng lên để biển VỀ ĐÍCH (cao 2 m) không lọt dưới đồng hồ
+      stage.fit(new Vector3(0, stage.cam.aspect > 1.2 ? 0.85 : 0.5, camZ), half + 0.7 + spread * 0.35, camH, 0.62, 0);
     };
     stage.frameFns.add(frame);
     let lastCall = false;
