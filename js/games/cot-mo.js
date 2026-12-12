@@ -63,7 +63,7 @@ export default {
       flagG.add(new Mesh(new SphereGeometry(0.07, 10, 8), mat('#f2c14e')));
       const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : ''));
       ch.root.position.set(px(i), 0, 0.2);
-      ch.tag.position.y = 1.6; // chống đè do Stage.declutter lo (G13)
+      ch.tag.position.y = 1.95; // cao hơn đỉnh mũ Noel (G42); chống đè do Stage.declutter lo (G13)
       ch.armL.rotation.set(-2.6, 0, -0.25); ch.armR.rotation.set(-2.6, 0, 0.25);
       ch.shown = 0; ch.phase = 0; ch.flag = flagG;
       root.add(ch.root); chars.set(id, ch);
