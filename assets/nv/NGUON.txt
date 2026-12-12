@@ -1,0 +1,4 @@
+﻿Nhân vật 3D: Kenney "Mini Characters" 2.0 (www.kenney.nl), giấy phép CC0 1.0 (public domain).
+Nguồn: https://kenney.nl/assets/mini-characters, tải 12/12/2026.
+SHA256 gói zip: ADD348E98AB9E23D9973C4740EF2C5CCEB229C742106ACA2D56B30A8F1241BB7. Windows Defender quét không thấy mối nguy.
+Các file .glb và Textures/colormap.png giữ nguyên bản gốc. Màu áo, nón lá và mũ Noel được đổi bằng code lúc chạy.
