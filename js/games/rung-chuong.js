@@ -4,18 +4,18 @@
 // - Còn 1 người: người đó rung chuông, thắng. Hết bộ câu mà vẫn còn nhiều người: cùng hạng nhất.
 // - Thứ tự câu: dễ trước để làm nóng, khó dần (xen kẽ để giữ nhịp).
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js?v=7feaad5a';
-import { tm, longDen, trongHoi } from '../hoi.js?v=7feaad5a';
+import { makeToHe, mat, confetti } from '../scene.js?v=dceed434';
+import { tm, longDen, trongHoi } from '../hoi.js?v=dceed434';
 import { MeshBasicMaterial, CanvasTexture, SRGBColorSpace } from '../../vendor/three.min.js';
 const cvTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; };
 let CHIEU = null; // chiếu cói kẻ sọc đỏ vàng + hoa văn giữa
 const chieuTex = () => CHIEU || (CHIEU = cvTex(128, 96, (x, w, h) => { x.fillStyle = '#e3c27a'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 6 ? 'rgba(150,110,50,0.25)' : 'rgba(255,245,210,0.3)'; x.fillRect(i, 0, 1.5, h); }
   x.fillStyle = '#b8322a'; for (const y of [8, h - 14]) x.fillRect(0, y, w, 6); x.fillStyle = '#2f6f5a'; for (const y of [16, h - 20]) x.fillRect(0, y, w, 3);
   x.strokeStyle = '#b8322a'; x.lineWidth = 3; x.beginPath(); x.moveTo(w / 2, 28); x.lineTo(w / 2 + 18, h / 2); x.lineTo(w / 2, h - 28); x.lineTo(w / 2 - 18, h / 2); x.closePath(); x.stroke(); }));
-import { QUIZ } from './rung-chuong-data.js?v=7feaad5a';
+import { QUIZ } from './rung-chuong-data.js?v=dceed434';
 
-import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js?v=7feaad5a';
-import { foolCard, saveCard } from '../the-bi-lua.js?v=7feaad5a';
+import { BANK, META, byFresh, shuffle, markSeen } from '../bo-cau.js?v=dceed434';
+import { foolCard, saveCard } from '../the-bi-lua.js?v=dceed434';
 
 const CD = 12000, T_RV = 4500, T_FOOL = 7500, MAXQ = 15;
 // Khung 1 ván (anh Long 12/12): dễ → khó; 'chuoi' = chuỗi bẫy 3–4 câu ra liền một mạch (câu cuối là câu lừa),
