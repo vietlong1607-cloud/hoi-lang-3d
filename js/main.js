@@ -86,15 +86,14 @@ function showHome(msg) {
     <div class="home">
       <h1>Hội Làng <span>3D</span></h1>
       <p class="sub">${NOEL ? 'Giáng sinh trên đảo tí hon · 2–6 người' : 'Lên đảo tí hon chơi trò dân gian · 2–6 người'}</p>
-      <label class="fld"><span>Tên của bạn</span><input id="h-name" maxlength="12" placeholder="Ví dụ: Long" value="${esc(me.name)}" autocomplete="off"></label>
+      <label class="fld"><input id="h-name" maxlength="12" placeholder="Tên của bạn" aria-label="Tên của bạn" value="${esc(me.name)}" autocomplete="off"></label>
       <div class="swatches">${COLORS.map(c => `<button class="sw ${c.id === me.color ? 'on' : ''}" data-c="${c.id}" style="--c:${c.hex}" aria-label="${c.ten}"></button>`).join('')}</div>
       ${code ? `
         <div class="invite">Bạn được mời vào phòng <b>${code}</b></div>
         <button class="btn primary" id="h-join-link">Vào phòng ${code}</button>
         <button class="btn ghost" id="h-create">Tạo phòng mới</button>` : `
         <button class="btn primary" id="h-create">Tạo phòng</button>
-        <div class="or"><span>hoặc vào phòng bạn bè</span></div>
-        <div class="row"><input id="h-code" maxlength="4" placeholder="MÃ" autocomplete="off" autocapitalize="characters"><button class="btn" id="h-join">Vào</button></div>`}
+        <div class="row"><input id="h-code" maxlength="4" placeholder="Mã phòng bạn" autocomplete="off" autocapitalize="characters"><button class="btn" id="h-join">Vào</button></div>`}
     </div>`;
   if (msg) toast(msg, 3500);
   const nameEl = $('#h-name');
@@ -331,16 +330,15 @@ function renderRoom(prev) {
   panel.innerHTML = `
     <div class="room">
       <div class="room-head">
-        <div><small>Mã phòng</small><div class="code">${S.code}</div></div>
-        <button class="btn invite-btn" id="r-share">Gửi link mời</button>
+        <div class="code"><small>Phòng</small>${S.code}<small class="cnt">${n}/6</small></div>
+        <button class="btn invite-btn" id="r-share">Mời bạn</button>
+        <button class="leave-x" id="r-leave" aria-label="Rời phòng">Rời</button>
       </div>
-      <ul class="plist">${S.players.map(p => `<li><i style="background:${COLORS[p.color % 6].hex}"></i><span>${esc(p.name)}${p.id === me.id ? ' <em>(bạn)</em>' : ''}</span>${p.id === S.hostId ? '<b class="crown" title="Chủ phòng">chủ</b>' : ''}${p.score ? `<strong>${p.score} đ</strong>` : ''}</li>`).join('')}
-        ${n < 6 ? `<li class="empty">Còn ${6 - n} chỗ trống</li>` : ''}</ul>
-      <div class="glist">${GAME_LIST.map(g => `<button class="gcard ${g.id === S.sel ? 'on' : ''}" data-g="${g.id}" ${isHost ? '' : 'disabled'}>${ICONS[g.id]}<b>${g.name}</b><small>Từ ${g.minP || 2} người</small></button>`).join('')}</div>
+      <ul class="plist">${S.players.map(p => `<li${p.id === S.hostId ? ' class="host" title="Chủ phòng"' : ''}><i style="background:${COLORS[p.color % 6].hex}"></i><span>${esc(p.name)}</span>${p.score ? `<strong>${p.score}đ</strong>` : ''}</li>`).join('')}<li class="empty">${n}/6</li></ul>
+      <div class="glist">${GAME_LIST.map(g => `<button class="gcard ${g.id === S.sel ? 'on' : ''}" data-g="${g.id}" ${isHost ? '' : 'disabled'}>${ICONS[g.id]}<span><b>${g.name}</b><small>Từ ${g.minP || 2} người</small></span></button>`).join('')}</div>
       ${optHtml}
-      ${isHost ? `<button class="btn primary" id="r-start" ${n < need ? 'disabled' : ''}>${n < need ? `${mod.name} cần ít nhất ${need} người` : 'Bắt đầu: ' + mod.name}</button>`
+      ${isHost ? `<button class="btn primary" id="r-start" ${n < need ? 'disabled' : ''}>${n < need ? `Cần ít nhất ${need} người` : 'Bắt đầu: ' + mod.name}</button>`
         : `<div class="waiting">Chờ chủ phòng bắt đầu <b>${mod.name}</b>…</div>`}
-      <button class="link-btn" id="r-leave">Rời phòng</button>
     </div>`;
   $('#r-share').addEventListener('click', share);
   $('#r-leave').addEventListener('click', () => leave());
