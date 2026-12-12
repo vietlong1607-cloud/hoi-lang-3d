@@ -1,0 +1,4 @@
+Mau A (thu): KayKit Character Pack Adventurers 1.0, Kay Lousberg - CC0 1.0
+Nguon chinh chu: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (zip nhanh main, tai 12/12/2026)
+SHA256 zip: E19176D799036452BC783C00DD1036E158C66C5A43B7285CCBFEA3466D6F57BF ; Windows Defender: sach
+Mau B, C: tu dung bang code (js/mau-nv.js), khong lay cua ai.
