@@ -6,7 +6,8 @@ import {
   DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
   MeshToonMaterial, DataTexture, RedFormat, NearestFilter
 } from '../vendor/three.min.js';
-import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=351c70cb';
+import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=7feaad5a';
+import { buildHoi, groundTex, tm } from './hoi.js?v=7feaad5a';
 export { loadNV, nvReady };
 
 export const COLORS = [
@@ -169,7 +170,8 @@ export class Stage {
   // intro: máy lượn từ trên cao xa sà vào sân; focus: đẩy cận vào người thắng rồi lùi ra; shake: rung máy khi ngã/vồ.
   intro(dur = 1.5) { this._in = { t: 0, d: dur }; }
   focus(pos, hold = 1.6, zoom = 0.5, delay = 0) { this._fo = { p: pos.clone(), t: -delay, h: hold, z: zoom }; }
-  shake(a = 0.6) { this._sk = Math.max(this._sk || 0, a); }
+  shake(a = 0.6) { this._sk = Math.max(this._sk || 0, a); this.cheer(a * 0.5); }
+  cheer(k = 1) { const h = this.world.userData.hoi; if (h) h.cheer(k); } // dân làng quanh sân hò reo
   cine(dt, ts) {
     const T = this._tgt; if (!T) return null;
     let mul = 1, yaw = Math.sin(ts * 0.23) * 0.018, el = Math.sin(ts * 0.31) * 0.01, k = 0;
@@ -363,7 +365,7 @@ function bakeStatic(S) {
   const sand = new Mesh(new CylinderGeometry(1, 1, 0.16, 48), mat('#7cc35a', 0.95, true)); sand.scale.set(rx, 1, rz); sand.position.y = -0.08; g.add(sand);
   const rim = new Mesh(new TorusGeometry(1, 0.08, 8, 64), mat('#7cc35a', 0.95, true)); rim.rotation.x = Math.PI / 2; rim.scale.set(rx, rz, 1); rim.position.y = -0.08; g.add(rim);
   // sân đất nện giữa làng (chỗ chơi) + viền cỏ quanh
-  const yard = new Mesh(new CylinderGeometry(1, 1, 0.04, 48), mat('#efd39b', 0.95, true)); yard.scale.set(rx - 4.2, 1, rz - 4.6); yard.position.y = 0.0; g.add(yard);
+  const yard = new Mesh(new CylinderGeometry(1, 1, 0.04, 64), tm('#ffffff', groundTex())); yard.scale.set(rx - 4.2, 1, rz - 4.6); yard.position.y = 0.0; g.add(yard); // đất nện có vân (12/12)
   // đồi cỏ phía sau + ruộng bậc thang
   const hill = new Group(); hill.position.set(1, 0, -12.2); S.add(hill);
   [[8.5, 2.6, 0.5, '#5fb246'], [6.6, 2.0, 1.0, '#6cc04f'], [4.8, 1.5, 1.5, '#5fb246'], [3.0, 1.0, 2.0, '#79c95a']].forEach(([w, d, y, c]) => {
@@ -427,8 +429,9 @@ function bakeStatic(S) {
     snow = new Points(sg, new PointsMaterial({ size: 0.18, map: new CanvasTexture(fc), transparent: true, depthWrite: false }));
     snow.userData.spd = spd; g.add(snow);
   }
+  const hoi = buildHoi(g, { rx, rz, yardX: rx - 4.2, yardZ: rz - 4.6, q: GFX.q }); g.userData.hoi = hoi; // không khí hội làng (12/12)
   g.add(bakeStatic(S));
-  if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim && o !== yard; } });
+  if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam && !o.isInstancedMesh) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim && o !== yard; } });
   // mây bông nặn đất (trôi chậm)
   const clouds = [];
   [[-14, 13, -34, 1.6], [6, 15, -38, 2.1], [20, 12, -30, 1.3], [-28, 11, -24, 1.4], [-4, 10, -30, 1.2], [14, 9, -26, 1.0], [-20, 15, -40, 1.9], [30, 14, -36, 1.7]].forEach(([x, y, z, s]) => {
@@ -461,6 +464,7 @@ function bakeStatic(S) {
   let fishT = 3, fishA = 0, fishD = 18, sp0 = 0, tPrev = 0;
   g.userData.water = (t) => {
     const dt = Math.min(0.05, Math.max(0, t - tPrev)); tPrev = t;
+    hoi.tick(dt, t);
     if (bigTree) { bigTree.userData.tick(t); bigTree.userData.t2.userData.tick(t + 1); garland.forEach((b, i) => { b.material = Math.sin(t * 2.5 + i * 0.9) > -0.2 ? b.userData.on : bulbOff; }); }
     if (snow) { const a = snow.geometry.attributes.position, p = a.array, sp = snow.userData.spd; for (let i = 0; i < sp.length; i++) { p[i * 3 + 1] -= sp[i] * dt; p[i * 3] += Math.sin(t * 0.8 + i) * 0.15 * dt; if (p[i * 3 + 1] < 0) p[i * 3 + 1] += 16; } a.needsUpdate = true; }
     tops.forEach((tp, i) => { tp.rotation.z = Math.sin(t * 1.1 + i * 1.3) * 0.07; tp.rotation.x = Math.sin(t * 0.8 + i) * 0.04; });
@@ -575,6 +579,7 @@ const fxGeo = { paper: new PlaneGeometry(0.09, 0.14), puff: new SphereGeometry(1
 const PAPER = ['#d8452f', '#f0a92e', '#4f9d3a', '#2f6fb8', '#e07aa0', '#ffe58a', '#ffffff'];
 const paperMats = PAPER.map(c => new MeshBasicMaterial({ color: c, side: DoubleSide }));
 export function confetti(stage, pos, n = 60, spread = 1) {
+  if (stage.cheer) stage.cheer(1.2); // pháo giấy nổ là dân làng quanh sân hò reo, nhảy cẫng
   const g = new Group(); g.position.copy(pos); stage.layer.add(g);
   const ps = [];
   for (let i = 0; i < n; i++) {
