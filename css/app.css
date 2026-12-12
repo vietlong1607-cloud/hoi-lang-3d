@@ -292,3 +292,28 @@ body[data-screen="home"] #panel, body[data-screen="room"] #panel { max-height: 4
 .home:has(.invite) .sub { display: none; }
 .room-head .code { font-size: 22px; letter-spacing: 2px; min-width: 0; }
 .room .invite-btn { padding: 6px 10px; }
+
+/* ĐỒNG HỒ TRÊN CÂU HỎI (anh Long 12/12): thanh rút dần ngay trên bộ câu, đỏ khi sắp hết */
+.q-time { position: relative; height: 22px; border-radius: 99px; background: #eadfc9; overflow: hidden; margin: 0 0 8px; }
+.q-time i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #f0b43a, #e8902a); border-radius: 99px; transition: width .25s linear; }
+.q-time b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #3a2618; }
+.q-time.low i { background: linear-gradient(90deg, #e2483c, #c2302a); }
+.q-time.low b { color: #fff; animation: qtNhay .5s ease-in-out infinite alternate; }
+@keyframes qtNhay { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+/* ĐUỔI HÌNH BẢN ĐIỀN CHỮ (12/12 tối): ô chữ theo từng tiếng + rổ chữ 7 cột, nút ≥36px */
+.dc-ans { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 2px 0 10px; }
+.dc-word { display: flex; gap: 3px; }
+.dc-box { width: 28px; height: 34px; padding: 0; border-radius: 7px; border: 2px solid #c9b48f; background: #fff; font-family: inherit; font-weight: 900; font-size: 18px; line-height: 1; color: var(--muc); box-shadow: inset 0 -3px 0 rgba(0,0,0,.06); }
+.dc-box:empty { background: #f6efe0; }
+.dc-box.hint { background: #fff2c2; border-color: #e8b03a; color: #8a5a10; }
+.dc-box.ok { background: #dff3d6; border-color: #5aa64a; color: #2f6d22; }
+.dc-box.reveal { background: #fde3df; border-color: #d0574b; color: #b8322a; }
+.dc-ans.shake { animation: dcLac .45s; }
+.dc-ans.shake .dc-box { border-color: #d0574b; }
+@keyframes dcLac { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.dc-bank { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 330px; margin: 0 auto; }
+.dc-tile { height: 40px; min-width: 36px; padding: 0; border-radius: 10px; border: 0; background: linear-gradient(#ffd37a, #f0a93a); color: #3a2618; font-family: inherit; font-weight: 900; font-size: 19px; box-shadow: 0 3px 0 #b97718; }
+.dc-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 #b97718; }
+.dc-tile.used { visibility: hidden; }
+.dc-tile:disabled:not(.used) { opacity: .55; }
