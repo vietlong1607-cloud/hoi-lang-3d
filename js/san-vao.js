@@ -7,7 +7,7 @@ import {
   MeshToonMaterial, MeshBasicMaterial, Color, DataTexture, RedFormat, NearestFilter, RepeatWrapping, PointLight,
   BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, AdditiveBlending, DoubleSide, CatmullRomCurve3, Vector3, Quaternion,
 } from '../vendor/three.min.js';
-import { mat } from './scene.js?v=351c70cb';
+import { mat } from './scene.js?v=7feaad5a';
 
 const grad = (() => { const t = new DataTexture(new Uint8Array([150, 215, 255]), 3, 1, RedFormat); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true; return t; })();
 const toonMap = (map, hex = '#ffffff') => new MeshToonMaterial({ color: new Color(hex), map, gradientMap: grad });
