@@ -1,6 +1,6 @@
 // KÉO CO: 2 đội Đỏ / Xanh, bấm nhanh. Luật lực ở keo-co-luat.js (giằng co theo hiệu số, đội thua hồi nhẹ, tối đa 60 giây).
 import { Group, Mesh, CylinderGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js';
+import { makeToHe, mat, confetti, dust } from '../scene.js';
 import { DUR, pullStep, judge } from './keo-co-luat.js';
 
 const CD = 3000, CAP = 14;
@@ -106,7 +106,7 @@ export default {
     btn.addEventListener('pointerdown', tap);
     const iv = setInterval(() => { if (pending) { ctx.send({ n: pending }); pending = 0; } }, 200);
 
-    let shownPos = 0, t = 0;
+    let shownPos = 0, t = 0, boomed = false;
     const frame = (dt) => {
       t += dt;
       shownPos += (snap.pos - shownPos) * Math.min(1, dt * 8);
@@ -116,8 +116,10 @@ export default {
         const rate = ch.side < 0 ? snap.ra : snap.rb;
         const lean = pull * Math.min(0.5, 0.18 + rate * 0.03);
         ch.body.rotation.x = -lean + Math.sin(t * 14 + ch.i) * 0.04 * pull;
+        const won = snap.st === 'end' && snap.win !== 'draw' && (snap.win === 'red') === (ch.side < 0);
+        const mood = snap.st === 'go' ? 'gang' : snap.st === 'end' ? (snap.win === 'draw' ? 'cuoi' : won ? 'vui' : 'buon') : 'thuong';
+        if (ch.mood !== mood) ch.face(mood);
         if (snap.st === 'end' && snap.win !== 'draw') {
-          const won = (snap.win === 'red') === (ch.side < 0);
           ch.body.position.y = won ? Math.abs(Math.sin(t * 9 + ch.i)) * 0.25 : 0;
           ch.body.rotation.x = won ? 0 : 0.5;
           if (won) { ch.armL.rotation.set(Math.PI, 0, -0.3); ch.armR.rotation.set(Math.PI, 0, 0.3); }
@@ -134,6 +136,11 @@ export default {
         hud.timer(s.st === 'cd' ? null : Math.max(0, s.left));
         hud.count(s.st === 'cd' ? s.t : null);
         btn.disabled = !myTeam || s.st !== 'go';
+        if (s.st === 'end' && !boomed) {
+          boomed = true;
+          if (s.win !== 'draw') { const sd = s.win === 'red' ? -1 : 1; confetti(stage, new Vector3(ropeG.position.x + sd * (1.35 + 0.85 * (maxN - 1) / 2), 1.8, 0), 80, 1.2); }
+          for (const ch of chars.values()) if (s.win !== 'draw' && (s.win === 'red') !== (ch.side < 0)) dust(stage, new Vector3(ropeG.position.x + ch.root.position.x, 0, ch.root.position.z), 7, 0.8);
+        }
         if (s.st === 'end') hud.banner(s.win === 'draw' ? 'Hoà!' : s.win === 'red' ? 'Đội Đỏ thắng!' : 'Đội Xanh thắng!');
       },
       dispose() { clearInterval(iv); stage.frameFns.delete(frame); stage.layer.remove(root); },
