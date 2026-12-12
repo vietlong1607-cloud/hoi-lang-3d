@@ -148,7 +148,7 @@ export default {
       const p = ctx.player(id); if (!p) return;
       const off = i - (n - 1) / 2, x = off * sp, z = 0.5 + Math.pow(off / Math.max(1, (n - 1) / 2), 2) * -0.45;
       const mt = new Mesh(new BoxGeometry(0.85, 0.03, 0.62), mat('#d9b56a')); mt.position.set(x, 0.015, z); root.add(mt);
-      const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : ''));
+      const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : '')); ch.noAir = true; // ăn mừng nhún nhanh: không tự đổi dáng nhảy/rơi (G67)
       ch.root.position.set(x, 0, z); ch.root.scale.setScalar(0.85);
       ch.tag.visible = false; ch.nm = p.name + (id === me.id ? ' (bạn)' : ''); // tên + trạng thái gộp 1 thẻ dưới chân (khỏi đè)
       ch.home = new Vector3(x, 0, z); ch.i = i; ch.jump = 0; ch.mat = mt;
