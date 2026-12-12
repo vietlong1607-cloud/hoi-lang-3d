@@ -7,8 +7,8 @@ import {
   Group, Mesh, InstancedMesh, Object3D, Color, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, PlaneGeometry,
   TorusGeometry, DodecahedronGeometry, MeshBasicMaterial, DoubleSide, CanvasTexture, SRGBColorSpace, Vector3,
 } from '../../vendor/three.min.js';
-import { tm, makeCrowd, longDen } from '../hoi.js?v=7feaad5a';
-import { palm } from '../scene.js?v=7feaad5a';
+import { tm, makeCrowd, longDen } from '../hoi.js?v=dceed434';
+import { palm } from '../scene.js?v=dceed434';
 
 const WY = -0.42; // mặt nước
 const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -94,7 +94,7 @@ function culao(n = 3, s = 1) { // cù lao xa: bãi cát + cỏ + dừa
   const foam = new Mesh(new TorusGeometry(1, 0.06, 4, 32), new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 })); foam.rotation.x = Math.PI / 2; foam.scale.set(2.65 * s, 1.85 * s, 1); foam.position.y = WY + 0.02; g.add(foam);
   return g;
 }
-function chua(s = 1) { // chòi bến mái ngói cong
+export function chua(s = 1) { // chòi bến mái ngói cong
   const g = new Group();
   const floor = new Mesh(new BoxGeometry(2.4 * s, 0.12, 1.8 * s), tm('#9a6b43')); floor.position.y = 0.06; g.add(floor);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const p = new Mesh(new CylinderGeometry(0.07 * s, 0.08 * s, 1.6 * s, 8), tm('#b8322a')); p.position.set(x * 1.05 * s, 0.8 * s, z * 0.75 * s); g.add(p); }
