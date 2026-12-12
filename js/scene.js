@@ -6,8 +6,8 @@ import {
   DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
   MeshToonMaterial, DataTexture, RedFormat, NearestFilter
 } from '../vendor/three.min.js';
-import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=7feaad5a';
-import { buildHoi, groundTex, tm } from './hoi.js?v=7feaad5a';
+import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=dceed434';
+import { buildHoi, groundTex, tm } from './hoi.js?v=dceed434';
 export { loadNV, nvReady };
 
 export const COLORS = [
@@ -137,36 +137,59 @@ export class Stage {
   // DÀN NHÃN TÊN (G13 tái phạm 3 lần, sửa tận gốc 12/12): mọi nhãn tên được chiếu lên màn,
   // nhãn nào đè nhãn khác thì đẩy lên trên, nhãn nào thò ra mép màn thì kéo vào trong. Áp cho MỌI trò.
   declutter(dt) {
+    // V3-02/V3-07 (13/12, G13/G29 tái phạm lần 4): sửa tận gốc cho MỌI trò và màn kết quả:
+    // (1) vùng đồng hồ/nút HUD là chỗ cấm, nhãn không chui xuống dưới; (2) thử nhiều chỗ (lên, sang trái/phải, lên chéo),
+    // chọn chỗ gần đầu nhất mà không đè; (3) người ra ngoài khung thì ẩn nhãn, không kéo nhãn rời xa người vào mép.
     const tags = [];
     this.layer.traverseVisible(o => { if (o.userData.tag) tags.push(o); });
     if (!tags.length) return;
-    // nhãn cố định theo tỉ lệ chiều cao khung: khung thấp (phòng chờ ~230px) thì nhãn bé xíu → phóng theo chiều cao thật
     const tk = Math.max(1, Math.min(2.6, 470 / (this.el.clientHeight || 470)));
     for (const s of tags) { const b = s.userData.base || (s.userData.base = [s.scale.x, s.scale.y]); s.scale.set(b[0] * tk, b[1] * tk, 1); }
     this.cam.updateMatrixWorld();
     const P = this.cam.projectionMatrix.elements, sx = P[0], sy = P[5];
     const v = this._v || (this._v = new Vector3());
-    const items = tags.map(s => {
+    // vùng HUD (đồng hồ, nút thoát/âm thanh, dòng báo) đổi sang toạ độ màn -1..1
+    const er = this.el.getBoundingClientRect(), W = er.width || 1, Hh = er.height || 1, block = [];
+    for (const id of ['hud-timer', 'quit', 'mute', 'hud-banner']) {
+      const d = document.getElementById(id); if (!d || d.hidden || !d.offsetParent) continue;
+      const r = d.getBoundingClientRect(); if (!r.width) continue;
+      const x0 = (r.left - er.left) / W * 2 - 1, x1 = (r.right - er.left) / W * 2 - 1, y0 = 1 - (r.bottom - er.top) / Hh * 2, y1 = 1 - (r.top - er.top) / Hh * 2;
+      block.push({ nx: (x0 + x1) / 2, ny: (y0 + y1) / 2, w: x1 - x0 + 0.02, h: y1 - y0 + 0.02 });
+    }
+    const items = [];
+    for (const s of tags) {
       s.getWorldPosition(v).project(this.cam);
-      const w = 0.21 * sx * (s.userData.wf || 1) * Math.abs(s.scale.x / 0.21), h = 0.0525 * sy * Math.abs(s.scale.y / 0.0525) * 0.8;
-      return { s, x: v.x, y: v.y, w, h, nx: v.x, ny: v.y, ok: v.z < 1 };
-    }).filter(i => i.ok).sort((a, b) => a.y - b.y);
-    const placed = [];
+      const w = sx * (s.userData.wf || 1) * Math.abs(s.scale.x), h = sy * Math.abs(s.scale.y) * 0.8;
+      const off = v.z >= 1 || v.x < -1.08 || v.x > 1.08 || v.y < -1.1 || v.y > 1.25;
+      s.material.opacity = off ? 0 : 1;
+      if (!off) items.push({ s, x: v.x, y: v.y, w, h, nx: v.x, ny: v.y });
+    }
+    items.sort((a, b) => a.y - b.y);
+    const placed = block.slice();
+    const hits = (x, y, it) => placed.some(p => Math.abs(p.nx - x) < (p.w + it.w) / 2 + 0.004 && Math.abs(p.ny - y) < (p.h + it.h) / 2 + 0.004);
     for (const it of items) {
-      // kéo vào trong mép trái/phải
-      it.nx = Math.max(-1 + it.w / 2 + 0.01, Math.min(1 - it.w / 2 - 0.01, it.x));
-      for (let guard = 0; guard < 12; guard++) {
-        const hit = placed.find(p => Math.abs(p.nx - it.nx) < (p.w + it.w) / 2 && Math.abs(p.ny - it.ny) < (p.h + it.h) / 2);
-        if (!hit) break;
-        it.ny = hit.ny + (hit.h + it.h) / 2 + 0.004;
+      const x0 = Math.max(-1 + it.w / 2 + 0.01, Math.min(1 - it.w / 2 - 0.01, it.x)), top = 1 - it.h / 2 - 0.01;
+      let best = null;
+      for (let k = 0; k <= 8 && !best; k++) {
+        const dy = k * it.h * 1.05;
+        for (const dx of [0, -it.w * 0.6, it.w * 0.6, -it.w * 1.05, it.w * 1.05]) {
+          const x = Math.max(-1 + it.w / 2 + 0.01, Math.min(1 - it.w / 2 - 0.01, x0 + dx));
+          const y = Math.min(top, it.y + dy);
+          if (!hits(x, y, it)) { best = [x, y]; break; }
+        }
+        // hết chỗ phía trên (sát đỉnh) thì thử phía dưới đầu
+        if (!best && k > 0) for (const dx of [0, -it.w * 0.6, it.w * 0.6]) {
+          const x = Math.max(-1 + it.w / 2 + 0.01, Math.min(1 - it.w / 2 - 0.01, x0 + dx)), y = it.y - dy;
+          if (y > -1 + it.h && !hits(x, y, it)) { best = [x, y]; break; }
+        }
       }
+      [it.nx, it.ny] = best || [x0, Math.min(top, it.y)];
       placed.push(it);
-      const s = it.s, k = Math.min(1, dt * 10);
-      const cx = 0.5 - (it.nx - it.x) / (0.21 * sx * Math.abs(s.scale.x / 0.21)), cy = 0.5 - (it.ny - it.y) / (0.0525 * sy * Math.abs(s.scale.y / 0.0525));
+      const s = it.s, k = Math.min(1, dt * 16);
+      const cx = 0.5 - (it.nx - it.x) / (sx * Math.abs(s.scale.x)), cy = 0.5 - (it.ny - it.y) / (sy * Math.abs(s.scale.y));
       s.center.x += (cx - s.center.x) * k; s.center.y += (cy - s.center.y) * k;
     }
-  }
-  // GÓC MÁY NHƯ PHIM (12/12): áp tạm lên máy quay ngay trước khi vẽ rồi trả lại, nên các trò vẫn đặt máy như cũ.
+  }  // GÓC MÁY NHƯ PHIM (12/12): áp tạm lên máy quay ngay trước khi vẽ rồi trả lại, nên các trò vẫn đặt máy như cũ.
   // intro: máy lượn từ trên cao xa sà vào sân; focus: đẩy cận vào người thắng rồi lùi ra; shake: rung máy khi ngã/vồ.
   intro(dur = 1.5) { this._in = { t: 0, d: dur }; }
   focus(pos, hold = 1.6, zoom = 0.5, delay = 0) { this._fo = { p: pos.clone(), t: -delay, h: hold, z: zoom }; }
@@ -189,7 +212,9 @@ export class Stage {
   clear() { this._in = null; this._fo = null; this._sk = 0; this._tgt = null; this.frameFns.clear(); while (this.layer.children.length) this.layer.remove(this.layer.children[0]); this.onResize = null; }
   // Đặt camera sao cho bề ngang halfW (tại điểm nhìn) vừa khung, nhìn từ hướng dir (đã chuẩn hoá phần y riêng)
   fit(target, halfW, halfH, elev = 0.35, yaw = 0) {
-    if (this.cam.aspect > 1.2) halfH *= 1.3; // khổ ngang: khung thấp, lùi máy cho thấy trọn cảnh
+    // KHỔ NGANG (V3-01, 13/12): trước đây lùi máy x1.3 → người chỉ cao ~14% màn. Nay kéo máy lại gần (x0.78):
+    // nhân vật phải cao ≥15% chiều cao màn khi 6 người (đo: tools/kiem trong tester ?ngang=1).
+    if (this.cam.aspect > 1.2) halfH *= 0.78; // bề ngang giữ nguyên: không xén người hai mép
     const vf = this.cam.fov * Math.PI / 180;
     const hf = 2 * Math.atan(Math.tan(vf / 2) * this.cam.aspect);
     const d = Math.max(halfW / Math.tan(hf / 2), halfH / Math.tan(vf / 2)) * 1.08;
