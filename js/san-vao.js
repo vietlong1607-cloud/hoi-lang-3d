@@ -7,7 +7,7 @@ import {
   MeshToonMaterial, MeshBasicMaterial, Color, DataTexture, RedFormat, NearestFilter, RepeatWrapping, PointLight,
   BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, AdditiveBlending, DoubleSide, CatmullRomCurve3, Vector3, Quaternion,
 } from '../vendor/three.min.js';
-import { mat } from './scene.js';
+import { mat } from './scene.js?v=351c70cb';
 
 const grad = (() => { const t = new DataTexture(new Uint8Array([150, 215, 255]), 3, 1, RedFormat); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true; return t; })();
 const toonMap = (map, hex = '#ffffff') => new MeshToonMaterial({ color: new Color(hex), map, gradientMap: grad });
@@ -183,5 +183,19 @@ function makeSan() {
     a.needsUpdate = true;
     lanterns.forEach((l, k) => { l.userData.L.rotation.z = Math.sin(t * 1.3 + k * 2) * 0.06; l.userData.halo.material.opacity = 0.08 + Math.sin(t * 3 + k) * 0.02; });
   };
+  return { root, tick };
+}
+
+// BÓNG MỜ chờ nhân vật (G71): lúc chibi chưa tải xong thì đứng tạm một dáng người trắng mờ thở nhẹ,
+// KHÔNG dựng nhân vật cũ. Trả về { root, tick }.
+export function makeBong() {
+  const root = new Group();
+  const m = new MeshBasicMaterial({ color: new Color('#fffaf0'), transparent: true, opacity: 0.32, depthWrite: false });
+  const add = (geo, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = new Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); root.add(o); return o; };
+  add(new SphereGeometry(0.34, 20, 14), 0, 1.02, 0);               // đầu to kiểu chibi
+  add(new CylinderGeometry(0.2, 0.33, 0.58, 18), 0, 0.42, 0);      // thân
+  add(new SphereGeometry(0.1, 12, 8), -0.12, 0.08, 0.03, 1, 0.7, 1.3);
+  add(new SphereGeometry(0.1, 12, 8), 0.12, 0.08, 0.03, 1, 0.7, 1.3);
+  const tick = (dt, t) => { m.opacity = 0.22 + Math.sin(t * 3) * 0.1; root.scale.y = 1 + Math.sin(t * 3) * 0.02; };
   return { root, tick };
 }
