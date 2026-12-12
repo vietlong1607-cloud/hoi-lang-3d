@@ -119,7 +119,7 @@ export default {
         if (won) { ch.flag.position.y += ((H + 1.7) - ch.flag.position.y) * Math.min(1, dt * 4); ch.flag.position.x = ch.root.position.x + 0.35; }
         ch.shadow.visible = ch.shown < 0.3;
         // biểu cảm: leo → gồng; tụt → há hốc; giật cờ → cười toe + pháo giấy; hết giờ chưa tới → mếu
-        if (won && !ch.wasWon) confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(H + 1.2), 60, 0.9);
+        if (won && !ch.wasWon) { confetti(stage, ch.root.getWorldPosition(new Vector3()).setY(H + 1.2), 60, 0.9); stage.focus(ch.root.getWorldPosition(new Vector3()).setY(H + 0.5), 1.8, 0.45); }
         ch.wasWon = won;
         ch.vs = (ch.vs || 0) + (v - (ch.vs || 0)) * Math.min(1, dt * 4);
         const mood = won ? 'vui' : snap.st === 'end' ? 'buon' : ch.vs < -0.08 ? 'ngac' : ch.vs > 0.08 ? 'gang' : 'thuong';
