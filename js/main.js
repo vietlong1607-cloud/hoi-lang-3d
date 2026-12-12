@@ -1,4 +1,4 @@
-import { Stage, COLORS, makeToHe, mat, confetti } from './scene.js';
+import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner } from './scene.js';
 import { hostRoom, joinRoom, newCode, cleanCode } from './net.js';
 import { sound } from './sound.js';
 import keoco from './games/keo-co.js';
@@ -85,7 +85,7 @@ function showHome(msg) {
   panel.innerHTML = `
     <div class="home">
       <h1>Hội Làng <span>3D</span></h1>
-      <p class="sub">Lên đảo tí hon chơi trò dân gian · 2–6 người</p>
+      <p class="sub">${NOEL ? 'Giáng sinh trên đảo tí hon · 2–6 người' : 'Lên đảo tí hon chơi trò dân gian · 2–6 người'}</p>
       <label class="fld"><span>Tên của bạn</span><input id="h-name" maxlength="12" placeholder="Ví dụ: Long" value="${esc(me.name)}" autocomplete="off"></label>
       <div class="swatches">${COLORS.map(c => `<button class="sw ${c.id === me.color ? 'on' : ''}" data-c="${c.id}" style="--c:${c.hex}" aria-label="${c.ten}"></button>`).join('')}</div>
       ${code ? `
@@ -116,6 +116,7 @@ function homeChar() {
   stage.clear();
   const ch = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0, 0);
   ch.armR.rotation.z = 2.4; ch.face('cuoi');
+  if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
   stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18);
   stage.onResize();
   let t = 0; stage.frameFns.add(dt => { t += dt; ch.root.rotation.y = Math.sin(t * 0.8) * 0.5; ch.armR.rotation.z = 2.4 + Math.sin(t * 6) * 0.3; ch.body.position.y = Math.abs(Math.sin(t * 2)) * 0.05; });
@@ -333,9 +334,9 @@ function renderRoom(prev) {
         <div><small>Mã phòng</small><div class="code">${S.code}</div></div>
         <button class="btn invite-btn" id="r-share">Gửi link mời</button>
       </div>
-      <ul class="plist">${S.players.map(p => `<li><i style="background:${COLORS[p.color % 6].hex}"></i><span>${esc(p.name)}${p.id === me.id ? ' <em>(bạn)</em>' : ''}</span>${p.id === S.hostId ? '<b class="crown" title="Chủ phòng">chủ</b>' : ''}<strong>${p.score} đ</strong></li>`).join('')}
+      <ul class="plist">${S.players.map(p => `<li><i style="background:${COLORS[p.color % 6].hex}"></i><span>${esc(p.name)}${p.id === me.id ? ' <em>(bạn)</em>' : ''}</span>${p.id === S.hostId ? '<b class="crown" title="Chủ phòng">chủ</b>' : ''}${p.score ? `<strong>${p.score} đ</strong>` : ''}</li>`).join('')}
         ${n < 6 ? `<li class="empty">Còn ${6 - n} chỗ trống</li>` : ''}</ul>
-      <div class="glist">${GAME_LIST.map(g => `<button class="gcard ${g.id === S.sel ? 'on' : ''}" data-g="${g.id}" ${isHost ? '' : 'disabled'}>${ICONS[g.id]}<b>${g.name}</b><small>${g.sub}</small></button>`).join('')}</div>
+      <div class="glist">${GAME_LIST.map(g => `<button class="gcard ${g.id === S.sel ? 'on' : ''}" data-g="${g.id}" ${isHost ? '' : 'disabled'}>${ICONS[g.id]}<b>${g.name}</b><small>Từ ${g.minP || 2} người</small></button>`).join('')}</div>
       ${optHtml}
       ${isHost ? `<button class="btn primary" id="r-start" ${n < need ? 'disabled' : ''}>${n < need ? `${mod.name} cần ít nhất ${need} người` : 'Bắt đầu: ' + mod.name}</button>`
         : `<div class="waiting">Chờ chủ phòng bắt đầu <b>${mod.name}</b>…</div>`}
@@ -368,7 +369,8 @@ function roomScene() {
     ch.tag.position.y = 1.55 + (n > 3 ? (i % 2) * 0.3 : 0); ch.face('cuoi');
     stage.layer.add(ch.root); return ch;
   });
-  stage.onResize = () => stage.fit(new Vector3(0, 0.85, 0), Math.max(1.2, (n - 1) / 2 * 0.95 + 0.7), 1.15, 0.2);
+  if (NOEL) xmasCorner(stage, (n - 1) / 2 * 0.95 + 1.0, -0.7, 0.42);
+  stage.onResize = () => stage.fit(new Vector3(NOEL ? 0.3 : 0, 0.85, 0), Math.max(1.2, (n - 1) / 2 * 0.95 + 0.7) + (NOEL ? 0.35 : 0), 1.15, 0.2);
   stage.onResize();
   let t = 0;
   stage.frameFns.add(dt => { t += dt; chars.forEach((ch, i) => { ch.armR.rotation.z = 2.3 + Math.sin(t * 5 + i) * 0.35; ch.body.rotation.y = Math.sin(t * 0.7 + i) * 0.25; }); });
