@@ -1,4 +1,5 @@
-import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner } from './scene.js';
+import './xoay.js';
+import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV } from './scene.js';
 import { hostRoom, joinRoom, newCode, cleanCode } from './net.js';
 import { sound } from './sound.js';
 import keoco from './games/keo-co.js';
@@ -43,6 +44,8 @@ if (qs.get('name')) me.name = qs.get('name').slice(0, 12);
 if (qs.get('color')) me.color = +qs.get('color') % 6;
 
 const stage = new Stage($('#view'));
+// nhân vật mới nạp xong (vài trăm KB) thì thay nhân vật đang đứng ở màn chào
+loadNV().then(() => { if (homeCh && homeCh.root.parent && !homeCh.nv) homeChar(); });
 const panel = $('#panel');
 const hud = makeHud();
 let link = null, role = null, S = null, view = null, viewKey = '', lastHostMsg = 0, screen = '';
@@ -113,9 +116,16 @@ function showHome(msg) {
   }
   homeChar();
 }
+let homeCh = null;
 function homeChar() {
   stage.clear();
-  const ch = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0, 0);
+  if (qs.get('mau')) return import('./mau-nv.js').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
+    const mm = makeMau(qs.get('mau'), COLORS[me.color].hex); stage.layer.add(mm.root);
+    if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
+    stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18); stage.onResize();
+    let t = 0; stage.frameFns.add(dt => { t += dt; mm.root.rotation.y = Math.sin(t * 0.8) * 0.4; mm.update(dt); });
+  });
+  const ch = homeCh = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0, 0);
   ch.armR.rotation.z = 2.4; ch.face('cuoi');
   if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
   stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18);
@@ -427,5 +437,5 @@ function renderResult() {
 }
 
 // Kiểm tra nhanh trong khung thử (tester/nhieu-nguoi.html)
-window.__hl = { me, get S() { return S; }, get role() { return role; }, get fps() { return stage.fps; }, createRoom, doJoin, hostStart, sendInput, leave, get H() { return H; } };
+window.__hl = { me, get S() { return S; }, get role() { return role; }, get fps() { return stage.fps; }, get stage() { return localStorage.__kkdbg ? stage : null; }, createRoom, doJoin, hostStart, sendInput, leave, get H() { return H; } };
 showHome();
