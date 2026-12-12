@@ -1,0 +1,612 @@
+[
+ {
+  "id": "rc-au-001",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Bánh cuốn được tráng từ bột gì?",
+  "o": [
+   "Bột gạo",
+   "Bột mì",
+   "Bột sắn",
+   "Bột ngô"
+  ],
+  "w": "Bánh cuốn tráng từ bột gạo.",
+  "c": "au-c01",
+  "ci": 0
+ },
+ {
+  "id": "rc-au-002",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Sợi bún làm từ bột gì?",
+  "o": [
+   "Bột gạo",
+   "Bột mì",
+   "Bột sắn",
+   "Bột ngô"
+  ],
+  "w": "Bún làm từ gạo.",
+  "c": "au-c01",
+  "ci": 1
+ },
+ {
+  "id": "rc-au-003",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Bánh phở làm từ bột gì?",
+  "o": [
+   "Bột gạo",
+   "Bột mì",
+   "Bột sắn",
+   "Bột ngô"
+  ],
+  "w": "Bánh phở tráng từ bột gạo.",
+  "c": "au-c01",
+  "ci": 2
+ },
+ {
+  "id": "rc-au-004",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Ổ bánh mì làm chủ yếu từ bột gì?",
+  "o": [
+   "Bột mì",
+   "Bột gạo",
+   "Bột sắn",
+   "Bột ngô"
+  ],
+  "w": "Bánh mì làm từ bột mì (lúa mì); bún, phở, bánh cuốn mới làm từ gạo.",
+  "c": "au-c01",
+  "ci": 3
+ },
+ {
+  "id": "rc-au-005",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Quả cà chua chín có màu gì?",
+  "o": [
+   "Đỏ",
+   "Tím",
+   "Đen",
+   "Trắng"
+  ],
+  "w": "Cà chua chín màu đỏ.",
+  "c": "au-c02",
+  "ci": 0
+ },
+ {
+  "id": "rc-au-006",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Quả ớt chín thường có màu gì?",
+  "o": [
+   "Đỏ",
+   "Tím",
+   "Đen",
+   "Trắng"
+  ],
+  "w": "Ớt chín thường đỏ.",
+  "c": "au-c02",
+  "ci": 1
+ },
+ {
+  "id": "rc-au-007",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Ruột dưa hấu thường có màu gì?",
+  "o": [
+   "Đỏ",
+   "Tím",
+   "Đen",
+   "Trắng"
+  ],
+  "w": "Ruột dưa hấu thường đỏ.",
+  "c": "au-c02",
+  "ci": 2
+ },
+ {
+  "id": "rc-au-008",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Vỏ quả dưa hấu có màu gì?",
+  "o": [
+   "Xanh",
+   "Đỏ",
+   "Tím",
+   "Trắng"
+  ],
+  "w": "Ruột dưa hấu đỏ nhưng vỏ màu xanh. Quen tay bấm Đỏ là trượt.",
+  "c": "au-c02",
+  "ci": 3
+ },
+ {
+  "id": "rc-au-009",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Kem que cất ở ngăn nào của tủ lạnh cho khỏi chảy?",
+  "o": [
+   "Ngăn đá",
+   "Ngăn mát",
+   "Cánh tủ",
+   "Nóc tủ"
+  ],
+  "w": "Ngăn đá giữ kem đông cứng.",
+  "c": "au-c03",
+  "ci": 0
+ },
+ {
+  "id": "rc-au-010",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Muốn làm đá viên thì để khay nước ở đâu?",
+  "o": [
+   "Ngăn đá",
+   "Ngăn mát",
+   "Cánh tủ",
+   "Nóc tủ"
+  ],
+  "w": "Nước để ngăn đá mới đông thành đá.",
+  "c": "au-c03",
+  "ci": 1
+ },
+ {
+  "id": "rc-au-011",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Thịt muốn giữ được cả tháng thì để ngăn nào?",
+  "o": [
+   "Ngăn đá",
+   "Ngăn mát",
+   "Cánh tủ",
+   "Nóc tủ"
+  ],
+  "w": "Cấp đông ở ngăn đá giữ thịt lâu.",
+  "c": "au-c03",
+  "ci": 2
+ },
+ {
+  "id": "rc-au-012",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Rau xanh mua về nên cất ở ngăn nào?",
+  "o": [
+   "Ngăn mát",
+   "Ngăn đá",
+   "Cánh tủ",
+   "Nóc tủ"
+  ],
+  "w": "Rau để ngăn đá sẽ đông cứng, dập nát; rau cất ngăn mát.",
+  "c": "au-c03",
+  "ci": 3
+ },
+ {
+  "id": "rc-au-013",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Nước mắm có vị gì?",
+  "o": [
+   "Mặn",
+   "Ngọt",
+   "Chua",
+   "Đắng"
+  ],
+  "w": "Nước mắm ủ từ cá và muối nên mặn.",
+  "c": "au-c04",
+  "ci": 0
+ },
+ {
+  "id": "rc-au-014",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Muối ăn có vị gì?",
+  "o": [
+   "Mặn",
+   "Ngọt",
+   "Chua",
+   "Đắng"
+  ],
+  "w": "Muối có vị mặn.",
+  "c": "au-c04",
+  "ci": 1
+ },
+ {
+  "id": "rc-au-015",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Nước biển có vị gì?",
+  "o": [
+   "Mặn",
+   "Ngọt",
+   "Chua",
+   "Đắng"
+  ],
+  "w": "Nước biển chứa nhiều muối.",
+  "c": "au-c04",
+  "ci": 2
+ },
+ {
+  "id": "rc-au-016",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Nước mưa (hơi nước bốc lên từ biển) có vị gì?",
+  "o": [
+   "Nhạt",
+   "Mặn",
+   "Đắng",
+   "Cay"
+  ],
+  "w": "Muối không bay hơi theo nước, nên mưa từ hơi nước biển vẫn nhạt.",
+  "c": "au-c04",
+  "ci": 3
+ },
+ {
+  "id": "rc-au-017",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Hạt gì rang xay, pha phin uống cho tỉnh ngủ?",
+  "o": [
+   "Cà phê",
+   "Ca cao",
+   "Đậu đen",
+   "Hạt sen"
+  ],
+  "w": "Cà phê pha phin là thức uống quen thuộc.",
+  "c": "au-c05",
+  "ci": 0
+ },
+ {
+  "id": "rc-au-018",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Bạc xỉu được pha từ sữa và gì?",
+  "o": [
+   "Cà phê",
+   "Trà xanh",
+   "Ca cao",
+   "Nước dừa"
+  ],
+  "w": "Bạc xỉu là nhiều sữa, ít cà phê.",
+  "c": "au-c05",
+  "ci": 1
+ },
+ {
+  "id": "rc-au-019",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 5,
+  "q": "Cà phê trứng Hà Nội pha từ lòng đỏ trứng và gì?",
+  "o": [
+   "Cà phê",
+   "Trà xanh",
+   "Sữa đậu",
+   "Nước dừa"
+  ],
+  "w": "Lòng đỏ đánh bông đặt lên cốc cà phê.",
+  "c": "au-c05",
+  "ci": 2
+ },
+ {
+  "id": "rc-au-020",
+  "t": "an-uong",
+  "k": "chuoi",
+  "lv": "de",
+  "s": 6,
+  "q": "Hạt ca cao rang xay làm ra món gì?",
+  "o": [
+   "Sô-cô-la",
+   "Cà phê",
+   "Trà sữa",
+   "Bánh quy"
+  ],
+  "w": "Ca cao là nguyên liệu làm sô-cô-la; cà phê là hạt khác hẳn.",
+  "c": "au-c05",
+  "ci": 3
+ },
+ {
+  "id": "rc-au-021",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Một ký đường và nửa ký muối, cái nào nặng hơn?",
+  "o": [
+   "Một ký đường",
+   "Nửa ký muối",
+   "Bằng nhau",
+   "Tùy loại muối"
+  ],
+  "w": "Một ký nặng hơn nửa ký. Quen câu 'sắt và bông' là bấm Bằng nhau."
+ },
+ {
+  "id": "rc-au-022",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Rổ có 5 quả trứng, chia cho 5 người mỗi người 1 quả mà rổ vẫn còn 1 quả. Vì sao?",
+  "o": [
+   "Người cuối lấy cả rổ",
+   "Có 6 quả trứng",
+   "Một người không lấy",
+   "Trứng nở thêm"
+  ],
+  "w": "Người thứ năm cầm luôn cả rổ, quả trứng vẫn nằm trong rổ."
+ },
+ {
+  "id": "rc-au-023",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Uống hết một cốc nước mất 10 giây. Uống hết một cốc RỖNG mất bao lâu?",
+  "o": [
+   "Không có gì để uống",
+   "10 giây",
+   "5 giây",
+   "20 giây"
+  ],
+  "w": "Cốc rỗng không có nước nên chẳng có gì để uống."
+ },
+ {
+  "id": "rc-au-024",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Bạn có 1 quả cam, cắt đôi rồi cắt đôi tiếp. Giờ bạn có mấy QUẢ cam?",
+  "o": [
+   "1 quả",
+   "4 quả",
+   "2 quả",
+   "8 quả"
+  ],
+  "w": "Hỏi số QUẢ: vẫn là 1 quả cam, chỉ bị chia thành 4 miếng."
+ },
+ {
+  "id": "rc-au-025",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Bánh da lợn làm từ nguyên liệu chính nào?",
+  "o": [
+   "Bột và đậu xanh",
+   "Da lợn",
+   "Thịt lợn",
+   "Mỡ lợn"
+  ],
+  "w": "Bánh hấp từ bột năng, đậu xanh, nước cốt dừa; tên gọi do các lớp dẻo như da lợn."
+ },
+ {
+  "id": "rc-au-026",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Bánh bò có nhân thịt gì?",
+  "o": [
+   "Không có thịt",
+   "Thịt bò",
+   "Thịt lợn",
+   "Thịt gà"
+  ],
+  "w": "Bánh bò làm từ bột gạo, men, đường, xốp rỗ như tổ ong; không có thịt bò."
+ },
+ {
+  "id": "rc-au-027",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Kẹo bông gòn làm từ gì?",
+  "o": [
+   "Đường",
+   "Bông gòn",
+   "Bột mì",
+   "Sữa bột"
+  ],
+  "w": "Đường nấu chảy được quay thành sợi mảnh, trông như bông."
+ },
+ {
+  "id": "rc-au-028",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Trứng gà hay trứng vịt có lòng đỏ màu TRẮNG?",
+  "o": [
+   "Không loại nào",
+   "Trứng gà",
+   "Trứng vịt",
+   "Cả hai"
+  ],
+  "w": "Lòng đỏ của cả hai đều vàng, cam; lòng trắng mới màu trắng."
+ },
+ {
+  "id": "rc-au-029",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 7,
+  "q": "Có 4 quả trứng: đập vỡ 2 quả, rán 2 quả, ăn 2 quả. Còn lại mấy quả?",
+  "o": [
+   "2 quả",
+   "0 quả",
+   "4 quả",
+   "1 quả"
+  ],
+  "w": "Đập, rán, ăn là cùng 2 quả đó; 2 quả kia còn nguyên."
+ },
+ {
+  "id": "rc-au-030",
+  "t": "an-uong",
+  "k": "luot",
+  "lv": "de",
+  "s": 6,
+  "q": "Quả nào dưới đây KHÔNG có gai trên vỏ?",
+  "o": [
+   "Dưa hấu",
+   "Sầu riêng",
+   "Mít",
+   "Mãng cầu xiêm"
+  ],
+  "w": "Sầu riêng, mít, mãng cầu xiêm có gai; vỏ dưa hấu trơn nhẵn."
+ },
+ {
+  "id": "rc-au-031",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "de",
+  "s": 7,
+  "q": "Bánh mì Việt Nam chịu ảnh hưởng ẩm thực của nước nào?",
+  "o": [
+   "Pháp",
+   "Mỹ",
+   "Nhật Bản",
+   "Ý"
+  ],
+  "w": "Bánh mì baguette theo người Pháp vào Việt Nam từ thế kỷ 19."
+ },
+ {
+  "id": "rc-au-032",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Xôi thường được nấu từ loại gạo nào?",
+  "o": [
+   "Gạo nếp",
+   "Gạo tẻ",
+   "Gạo lứt",
+   "Gạo tấm"
+  ],
+  "w": "Gạo nếp dẻo, dính nên dùng đồ xôi, gói bánh."
+ },
+ {
+  "id": "rc-au-033",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Đậu phụ làm từ hạt gì?",
+  "o": [
+   "Đậu tương",
+   "Đậu xanh",
+   "Đậu đen",
+   "Hạt lạc"
+  ],
+  "w": "Đậu phụ làm từ sữa đậu tương (đậu nành) cho đông lại."
+ },
+ {
+  "id": "rc-au-034",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "de",
+  "s": 6,
+  "q": "Nước mắm truyền thống được ủ từ cá và gì?",
+  "o": [
+   "Muối",
+   "Đường",
+   "Giấm",
+   "Nước dừa"
+  ],
+  "w": "Cá trộn muối ủ nhiều tháng mới ra nước mắm."
+ },
+ {
+  "id": "rc-au-035",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Cốm làng Vòng làm từ gì?",
+  "o": [
+   "Lúa nếp non",
+   "Lúa tẻ già",
+   "Hạt ngô non",
+   "Hạt kê"
+  ],
+  "w": "Cốm làm từ hạt nếp còn non, rang rồi giã dẹt."
+ },
+ {
+  "id": "rc-au-036",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Chất nào làm quả ớt có vị cay?",
+  "o": [
+   "Capsaicin",
+   "Caffeine",
+   "Axit citric",
+   "Tinh bột"
+  ],
+  "w": "Capsaicin tập trung nhiều ở gân trắng và hạt ớt."
+ },
+ {
+  "id": "rc-au-037",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 13,
+  "q": "Ngoài ngọt, chua, mặn, đắng, vị cơ bản thứ năm là gì?",
+  "o": [
+   "Umami (ngọt thịt)",
+   "Cay",
+   "Chát",
+   "Béo"
+  ],
+  "w": "Umami là vị ngọt thịt của nước dùng; cay là cảm giác nóng rát, không phải vị."
+ },
+ {
+  "id": "rc-au-038",
+  "t": "an-uong",
+  "k": "thuong",
+  "lv": "kho",
+  "s": 12,
+  "q": "Sữa chua được làm ra nhờ loại sinh vật nào?",
+  "o": [
+   "Vi khuẩn có lợi",
+   "Nấm mốc",
+   "Tảo biển",
+   "Giun đất"
+  ],
+  "w": "Vi khuẩn lactic lên men đường trong sữa, làm sữa đặc lại và chua."
+ }
+]
