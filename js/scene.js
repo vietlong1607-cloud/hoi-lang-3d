@@ -15,23 +15,50 @@ export const COLORS = [
   { id: 5, hex: '#e07aa0', ten: 'Hồng sen' },
 ];
 
-// Vân đất sét: lốm đốm vết ngón tay rất nhẹ, dùng chung mọi vật liệu (rẻ, không tốn máy)
-const clayTex = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 260; i++) {
-    const r = 1 + Math.random() * 4, a = Math.random() * 0.045;
-    x.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${a})`;
-    x.beginPath(); x.ellipse(Math.random() * 128, Math.random() * 128, r, r * (0.4 + Math.random() * 0.6), Math.random() * 3, 0, 7); x.fill();
+// CHẤT LƯỢNG ĐỒ HOẠ (12/12 nâng cấp): 'cao' = bóng đổ thật + vân nổi; máy yếu tự hạ 'vua' (lưu lại cho lần sau).
+// Thêm ?dh=vua vào link để ép bản nhẹ khi thử.
+const QK = 'hl-dohoa';
+const QP = new URLSearchParams(location.search).get('dh');
+export const GFX = { q: QP || localStorage.getItem(QK) || 'cao', forced: !!QP };
+
+// Vân đất sét: vết miết ngón tay (vòng cung mảnh) + lốm đốm, dùng chung mọi vật liệu.
+// Cùng một tấm vẽ làm cả màu (map) lẫn vân nổi (bumpMap) → nhìn như nặn tay, không trơn như nhựa.
+const clayCanvas = (() => {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, S, S);
+  const wrap = (fn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { x.save(); x.translate(dx, dy); fn(); x.restore(); } };
+  for (let i = 0; i < 420; i++) {
+    const cx = Math.random() * S, cy = Math.random() * S, r = 1.5 + Math.random() * 6, a = 0.03 + Math.random() * 0.07;
+    const dark = Math.random() < 0.55, rot = Math.random() * 3, k = 0.4 + Math.random() * 0.6;
+    wrap(() => { x.fillStyle = dark ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a * 1.4})`; x.beginPath(); x.ellipse(cx, cy, r, r * k, rot, 0, 7); x.fill(); });
   }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; return t; // 1000 = RepeatWrapping
+  // vết vân tay: chùm 4–7 cung tròn đồng tâm
+  for (let i = 0; i < 26; i++) {
+    const cx = Math.random() * S, cy = Math.random() * S, a0 = Math.random() * 6.3, span = 0.8 + Math.random() * 1.4, n = 4 + (Math.random() * 4 | 0);
+    wrap(() => { x.lineWidth = 1.1; for (let j = 0; j < n; j++) { x.strokeStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.04})`; x.beginPath(); x.arc(cx, cy, 5 + j * 2.6, a0, a0 + span); x.stroke(); } });
+  }
+  return c;
 })();
+const clayTex = (() => { const t = new CanvasTexture(clayCanvas); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; return t; })(); // 1000 = RepeatWrapping
+const clayBump = (() => { const t = new CanvasTexture(clayCanvas); t.wrapS = t.wrapT = 1000; return t; })();
 const mats = new Map();
 // plain = mặt rộng (biển, cát, đồi): không dán vân để khỏi loang lổ
 export function mat(hex, rough = 0.85, plain = false) {
   const k = hex + rough + plain;
-  if (!mats.has(k)) mats.set(k, new MeshStandardMaterial({ color: new Color(hex), roughness: Math.max(0.78, rough), metalness: 0, map: plain ? null : clayTex }));
+  if (!mats.has(k)) {
+    const o = { color: new Color(hex), roughness: Math.max(0.78, rough), metalness: 0, map: plain ? null : clayTex };
+    if (!plain && GFX.q === 'cao') { o.bumpMap = clayBump; o.bumpScale = 0.6; }
+    mats.set(k, new MeshStandardMaterial(o));
+  }
   return mats.get(k);
+}
+// Trời chiều: xanh ngọc trên đỉnh, vàng nắng sát chân trời
+function skyTex() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#5fc6d4'); g.addColorStop(0.55, '#a9e2dc'); g.addColorStop(0.82, '#ffe7bf'); g.addColorStop(1, '#ffd49a');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 const G = {
   sph: new SphereGeometry(1, 16, 12), sphLo: new SphereGeometry(1, 10, 8),
@@ -48,16 +75,26 @@ export class Stage {
   constructor(el) {
     this.el = el;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    this.r = new WebGLRenderer({ antialias: dpr < 1.5, powerPreference: 'low-power' });
+    try { this.r = new WebGLRenderer({ antialias: dpr < 1.5, powerPreference: 'low-power' }); }
+    catch (e) { el.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:600 18px sans-serif;color:#3a2a1a;background:#bfe6dc">Máy chưa mở được hình 3D.<br>Anh/chị tải lại trang giúp nhé.</div>'); throw e; }
     this.r.setPixelRatio(dpr);
     this.r.outputColorSpace = SRGBColorSpace;
     el.appendChild(this.r.domElement);
     this.scene = new Scene();
-    this.scene.background = new Color('#7fd3d6');
-    this.scene.fog = new Fog('#7fd3d6', 38, 90);
+    this.scene.background = skyTex();
+    this.scene.fog = new Fog('#bfe6dc', 38, 90);
     this.cam = new PerspectiveCamera(42, 1, 0.1, 160);
-    this.scene.add(new HemisphereLight('#fffaf0', '#7a9a6a', 1.9));
-    const sun = new DirectionalLight('#fff3dc', 1.5); sun.position.set(-5, 10, 7); this.scene.add(sun);
+    // Nắng chiều vàng ấm chiếu xiên + ánh trời xanh hắt từ sau lưng (viền sáng nhân vật)
+    this.scene.add(new HemisphereLight('#fff6e6', '#8a9a6a', 1.55));
+    const sun = new DirectionalLight('#ffe2b4', 2.0); sun.position.set(-7, 9, 8); this.scene.add(sun); this.scene.add(sun.target);
+    const rim = new DirectionalLight('#bfe9ff', 0.9); rim.position.set(4, 5, -9); this.scene.add(rim);
+    this.sun = sun;
+    if (GFX.q === 'cao') {
+      this.r.shadowMap.enabled = true; this.r.shadowMap.type = 1; // PCF
+      sun.castShadow = true;
+      const sc = sun.shadow.camera; sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16; sc.near = 1; sc.far = 40;
+      sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 3; sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
+    }
     this.world = buildIsland(); this.scene.add(this.world);
     this.water = this.world.userData.water;
     this.layer = new Group(); this.scene.add(this.layer);
@@ -73,10 +110,30 @@ export class Stage {
       for (const f of this.frameFns) f(dt, t / 1000);
       this.declutter(dt);
       if (this.water) this.water(t / 1000);
+      if (this.sun.castShadow && t - (this._sh || 0) > 400) { this._sh = t; this.shadowAll(); }
       this.r.render(this.scene, this.cam);
-      this._fc++; if (t - this._ft > 1000) { this.fps = this._fc; this._fc = 0; this._ft = t; }
+      this._fc++; if (t - this._ft > 1000) { this.fps = this._fc; this._fc = 0; this._ft = t; this.watchFps(t); }
     };
     requestAnimationFrame(loop);
+  }
+  // mọi khối đặc trong sân chơi đổ bóng + hứng bóng (bỏ qua nhãn tên, bóng giả, vật trong suốt)
+  shadowAll() {
+    this.layer.traverse(o => {
+      if (!o.isMesh || o.userData.sh) return; o.userData.sh = 1;
+      const mt = o.material; if (!mt || mt.transparent || !mt.isMeshStandardMaterial) return;
+      o.castShadow = true; o.receiveShadow = true;
+    });
+  }
+  // Máy yếu: 3 giây liền dưới 40 khung/giây (sau 4 giây đầu) → tắt bóng đổ, giảm độ nét, nhớ cho lần sau
+  watchFps(t) {
+    if (GFX.q !== 'cao' || GFX.forced || document.hidden || t < 4000) { this._low = 0; return; }
+    this._low = this.fps < 40 ? (this._low || 0) + 1 : 0;
+    if (this._low < 3) return;
+    GFX.q = 'vua'; try { localStorage.setItem(QK, 'vua'); } catch {}
+    this.sun.castShadow = false; this.r.shadowMap.enabled = false;
+    this.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25)); this.resize();
+    this.layer.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    this.world.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   }
   resize() {
     const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1;
@@ -216,7 +273,16 @@ function buildIsland() {
     g.add(m(G.cyl, '#7a5a3a', [0.07, 4.2, 0.07], [x, 2.1, -8.2]));
     flagCols.forEach((c, i) => g.add(m(G.box, c, [0.04, 0.22, 0.9], [x, 3.95 - i * 0.22, -7.7])));
   }
+  if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim; } });
+  // mây bông nặn đất (trôi chậm)
+  const clouds = [];
+  [[-14, 13, -34, 1.6], [6, 15, -38, 2.1], [20, 12, -30, 1.3], [-28, 11, -24, 1.4]].forEach(([x, y, z, s]) => {
+    const c = new Group(); c.position.set(x, y, z);
+    [[0, 0, 0, 1], [1.1, -0.2, 0.2, 0.75], [-1.1, -0.25, 0.1, 0.7], [0.4, 0.45, -0.1, 0.7]].forEach(([a, b, d, k]) => c.add(m(G.sphLo, '#ffffff', [s * k * 1.3, s * k, s * k], [a * s, b * s, d * s], 0.95)));
+    g.add(c); clouds.push(c);
+  });
   g.userData.water = (t) => {
+    clouds.forEach((c, i) => { c.position.x += 0.004 * (i % 2 ? 1 : 0.7); if (c.position.x > 34) c.position.x = -34; });
     foam.scale.set(rx + 0.55 + Math.sin(t * 1.3) * 0.12, rz + 0.55 + Math.sin(t * 1.3) * 0.12, 1);
     boats.forEach((b, i) => { b.position.y = -0.38 + Math.sin(t * 1.6 + i * 2) * 0.04; b.rotation.z = Math.sin(t * 1.2 + i) * 0.05; });
     flame.scale.set(0.16, 0.42 + Math.sin(t * 13) * 0.06, 0.16);
@@ -251,7 +317,7 @@ const shadowTex = (() => {
   x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new CanvasTexture(c);
 })();
 export function blobShadow(r = 0.55) {
-  const s = new Mesh(new PlaneGeometry(r * 2, r * 2), new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  const s = new Mesh(new PlaneGeometry(r * 2, r * 2), new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: GFX.q === 'cao' ? 0.6 : 1 }));
   s.rotation.x = -Math.PI / 2; s.position.y = 0.015; return s;
 }
 
@@ -272,11 +338,9 @@ export function makeToHe(colorId, name) {
   // đầu
   const head = new Group(); head.position.y = 1.02; body.add(head);
   head.add(m(G.sph, SKIN, 0.27, [0, 0, 0], 0.5));
-  head.add(m(G.sph, '#2a1a12', 0.032, [-0.09, 0.02, 0.245], 0.3));
-  head.add(m(G.sph, '#2a1a12', 0.032, [0.09, 0.02, 0.245], 0.3));
   head.add(m(G.sph, '#f08a8a', [0.05, 0.03, 0.02], [-0.155, -0.06, 0.215], 0.6));
   head.add(m(G.sph, '#f08a8a', [0.05, 0.03, 0.02], [0.155, -0.06, 0.215], 0.6));
-  head.add(m(G.sph, '#c8402f', [0.035, 0.018, 0.02], [0, -0.1, 0.25], 0.5));
+  const face = makeFace(); head.add(face.g);
   // tóc
   const hair = m(G.sph, '#24170f', [0.285, 0.27, 0.285], [0, 0.04, -0.03], 0.6); head.add(hair);
   const kieu = colorId % 6;
@@ -303,7 +367,101 @@ export function makeToHe(colorId, name) {
   const sh = blobShadow(0.5); root.add(sh);
   let tag = null;
   if (name) { tag = nameTag(name, col); tag.position.y = 1.72; root.add(tag); }
-  return { root, body, head, armL, armR, feet, torso, tag, shadow: sh, color: col };
+  return { root, body, head, armL, armR, feet, torso, tag, shadow: sh, color: col, face: face.set, get mood() { return face.mood; } };
+}
+
+// MẶT BIỂU CẢM: 'thuong' (mắt tròn, tự chớp), 'vui' (mắt ^^ miệng cười há), 'cuoi' (mắt tròn miệng cười),
+// 'buon' (mày chau, miệng mếu, giọt nước mắt), 'ngac' (mắt to, miệng chữ O), 'gang' (nhắm tịt, nghiến răng)
+const FG = {
+  arc: new TorusGeometry(1, 0.28, 6, 12, Math.PI), // nửa vòng: dùng cho mắt ^ và miệng cười/mếu
+};
+function makeFace() {
+  const g = new Group();
+  const dark = '#2a1a12';
+  const mk = (geo, hex, s, p, rz = 0, rx = 0) => { const o = m(geo, hex, s, p, 0.4); o.rotation.set(rx, 0, rz); g.add(o); return o; };
+  const eyes = [-0.09, 0.09].map(x => mk(G.sph, dark, 0.032, [x, 0.02, 0.245]));
+  const shine = [-0.09, 0.09].map(x => mk(G.sphLo, '#ffffff', 0.009, [x + 0.01, 0.033, 0.274]));
+  const happy = [-0.09, 0.09].map(x => mk(FG.arc, dark, [0.032, 0.032, 0.03], [x, 0.005, 0.25], 0, -0.15));
+  const squint = [-0.09, 0.09].map(x => { const o = mk(G.box, dark, [0.06, 0.012, 0.02], [x, 0.02, 0.25]); o.rotation.z = x < 0 ? -0.35 : 0.35; return o; });
+  const brows = [-0.09, 0.09].map(x => mk(G.box, dark, [0.055, 0.012, 0.02], [x, 0.085, 0.235]));
+  const mDot = mk(G.sph, '#c8402f', [0.035, 0.018, 0.02], [0, -0.1, 0.25]);
+  const mSmile = mk(FG.arc, '#a8301f', [0.055, 0.05, 0.04], [0, -0.085, 0.245], Math.PI, -0.3);
+  const mOpen = mk(G.sph, '#7a1f16', [0.05, 0.035, 0.02], [0, -0.105, 0.245]);
+  const mO = mk(G.sph, '#5a1610', [0.03, 0.04, 0.02], [0, -0.11, 0.245]);
+  const mFrown = mk(FG.arc, '#c0281c', [0.07, 0.055, 0.07], [0, -0.145, 0.24], 0, -0.55);
+  const mGrit = mk(G.box, '#ffffff', [0.08, 0.025, 0.02], [0, -0.1, 0.248]);
+  const tear = mk(G.sph, '#8fd3ff', [0.018, 0.026, 0.018], [-0.12, -0.04, 0.235]);
+  const all = [...eyes, ...shine, ...happy, ...squint, ...brows, mDot, mSmile, mOpen, mO, mFrown, mGrit, tear];
+  const st = { mood: 'thuong' };
+  const set = (mood = 'thuong') => {
+    st.mood = mood;
+    all.forEach(o => o.visible = false);
+    const on = (...a) => a.flat().forEach(o => o.visible = true);
+    const openEyes = (k) => { eyes.forEach(e => { e.scale.setScalar(0.032 * k); }); on(eyes, shine); };
+    brows.forEach((b, i) => { b.rotation.z = 0; b.position.y = 0.085; });
+    if (mood === 'vui') { on(happy, mSmile, mOpen); mOpen.scale.set(0.045, 0.03, 0.02); mOpen.position.y = -0.112; }
+    else if (mood === 'cuoi') { openEyes(1); on(mSmile); }
+    else if (mood === 'buon') { openEyes(0.9); on(brows, mFrown, tear); brows[0].rotation.z = 0.45; brows[1].rotation.z = -0.45; brows.forEach(b => b.position.y = 0.075); }
+    else if (mood === 'ngac') { openEyes(1.35); on(brows, mO); brows.forEach(b => b.position.y = 0.11); }
+    else if (mood === 'gang') { on(squint, brows, mGrit); brows[0].rotation.z = -0.4; brows[1].rotation.z = 0.4; brows.forEach(b => b.position.y = 0.07); }
+    else { openEyes(1); on(mDot); }
+  };
+  set('thuong');
+  // tự chớp mắt mỗi vài giây (chỉ khi mắt đang mở)
+  const seed = Math.random() * 10;
+  eyes[0].onBeforeRender = () => {
+    if (st.mood !== 'thuong' && st.mood !== 'cuoi') return;
+    const ph = (performance.now() / 1000 + seed) % 3.6;
+    const k = ph < 0.13 ? 0.15 : 1;
+    eyes.forEach(e => e.scale.y = 0.032 * k); shine.forEach(s => s.visible = k === 1);
+  };
+  return { g, set, get mood() { return st.mood; } };
+}
+
+// HIỆU ỨNG: pháo giấy tung lên (ăn mừng) và bụi đất phụt ra (ngã, tiếp đất). Tự dọn khi xong.
+const fxGeo = { paper: new PlaneGeometry(0.09, 0.14), puff: new SphereGeometry(1, 8, 6) };
+const PAPER = ['#d8452f', '#f0a92e', '#4f9d3a', '#2f6fb8', '#e07aa0', '#ffe58a', '#ffffff'];
+const paperMats = PAPER.map(c => new MeshBasicMaterial({ color: c, side: DoubleSide }));
+export function confetti(stage, pos, n = 60, spread = 1) {
+  const g = new Group(); g.position.copy(pos); stage.layer.add(g);
+  const ps = [];
+  for (let i = 0; i < n; i++) {
+    const p = new Mesh(fxGeo.paper, paperMats[i % paperMats.length]);
+    const a = Math.random() * Math.PI * 2, sp = (1.4 + Math.random() * 2.6) * spread;
+    p.userData.v = new Vector3(Math.cos(a) * sp, 3.2 + Math.random() * 2.6, Math.sin(a) * sp * 0.6);
+    p.userData.w = new Vector3(Math.random() * 9, Math.random() * 9, Math.random() * 9);
+    p.rotation.set(Math.random() * 6, Math.random() * 6, 0); g.add(p); ps.push(p);
+  }
+  let life = 0;
+  const f = (dt) => {
+    life += dt;
+    for (const p of ps) {
+      const v = p.userData.v; v.y -= 4.2 * dt; v.multiplyScalar(1 - 1.0 * dt); if (v.y < -0.9) v.y = -0.9;
+      p.position.addScaledVector(v, dt);
+      p.rotation.x += p.userData.w.x * dt; p.rotation.y += p.userData.w.y * dt;
+      p.position.x += Math.sin(life * 4 + p.userData.w.z) * 0.004;
+    }
+    if (life > 3.4) { stage.frameFns.delete(f); stage.layer.remove(g); }
+  };
+  stage.frameFns.add(f);
+}
+export function dust(stage, pos, n = 9, size = 1) {
+  const g = new Group(); g.position.copy(pos); stage.layer.add(g);
+  const mt = new MeshBasicMaterial({ color: '#eadbbf', transparent: true, opacity: 0.85, depthWrite: false });
+  const ps = [];
+  for (let i = 0; i < n; i++) {
+    const p = new Mesh(fxGeo.puff, mt); const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+    p.userData.v = new Vector3(Math.cos(a) * (0.8 + Math.random() * 0.6), 0.3 + Math.random() * 0.5, Math.sin(a) * (0.8 + Math.random() * 0.6)).multiplyScalar(size);
+    p.scale.setScalar(0.08 * size); p.position.y = 0.08; g.add(p); ps.push(p);
+  }
+  let life = 0;
+  const f = (dt) => {
+    life += dt;
+    for (const p of ps) { p.position.addScaledVector(p.userData.v, dt); p.userData.v.multiplyScalar(1 - 3 * dt); p.scale.setScalar((0.08 + life * 0.32) * size); }
+    mt.opacity = Math.max(0, 0.85 * (1 - life / 0.9));
+    if (life > 0.9) { stage.frameFns.delete(f); stage.layer.remove(g); mt.dispose(); }
+  };
+  stage.frameFns.add(f);
 }
 
 // Bao bố (bao tải gai) trùm thân dưới
