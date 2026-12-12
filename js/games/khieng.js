@@ -196,8 +196,8 @@ export default {
         const back = new Mesh(new BoxGeometry(0.56, 0.42, 0.05), redM); back.position.set(0, 0.27, 0.3); top.add(back);
         for (const [x, z] of [[-0.28, -0.32], [0.28, -0.32], [-0.28, 0.32], [0.28, 0.32]]) { const k = new Mesh(new SphereGeometry(0.05, 8, 6), goldM); k.position.set(x, 0.71, z); top.add(k); }
         const sack = new Mesh(new SphereGeometry(0.13, 10, 8), mat('#8a5a33', 0.9)); sack.scale.y = 1.2; sack.position.set(0.18, 0.17, 0.12); top.add(sack);
-        const ong = makeToHe(0, null); ong.root.scale.setScalar(0.46); ong.root.position.set(-0.06, 0.07, 0); ong.root.rotation.y = Math.PI; top.add(ong.root);
-        const beard = new Mesh(new SphereGeometry(0.17, 10, 8), mat('#fbf7f0', 0.95)); beard.scale.set(1, 1.15, 0.7); beard.position.set(0, 0.93, 0.15); ong.body.add(beard);
+        const ong = makeToHe(0, null, { santa: true }); ong.root.scale.setScalar(0.46); ong.root.position.set(-0.06, 0.07, 0); ong.root.rotation.y = Math.PI; top.add(ong.root);
+        const beard = new Mesh(new SphereGeometry(0.17, 10, 8), mat('#fbf7f0', 0.95)); beard.scale.set(1, 1.15, 0.7); beard.position.set(0, 0.93, 0.15); if (!ong.nv) ong.body.add(beard); // người mới: ông Noel đã có râu + mũ riêng (scene.js nvChar)
         ong.face('cuoi'); it.userData.ong = ong;
       } else {
         const tray = new Mesh(new CylinderGeometry(0.42, 0.38, 0.06, 20), redM); tray.position.y = 0.04; top.scale.setScalar(1.45); top.position.y += 0.12; top.add(tray);
@@ -370,7 +370,7 @@ export default {
         const mx = (cA.root.position.x + cB.root.position.x) / 2, mz = (cA.root.position.z + cB.root.position.z) / 2 + ORIGIN_Z;
         const want = new Vector3(mx * 0.6, 0.55, Math.min(mz - 1.4, ORIGIN_Z - 1.2));
         camT = camT ? camT.lerp(want, Math.min(1, dt * 3)) : want;
-        stage.fit(camT, 2.2, 2.0, MAN[snap.m].item === 'mam' ? 0.85 : 0.6, laneX(fti) <= 0 && T > 1 ? -0.5 : 0.5);
+        stage.fit(camT, 2.2, 2.0, MAN[snap.m].item === 'mam' ? 0.9 : 0.75, laneX(fti) <= 0 && T > 1 ? -0.5 : 0.5);
       }
       // bảng: vạch khoảng cách với bạn
       if (iAmIn) {
