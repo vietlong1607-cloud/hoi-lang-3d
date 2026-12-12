@@ -3,7 +3,7 @@
 // - Mỗi người chọn 1 lần trong 4 đáp án, 20 giây mỗi câu. Đúng thứ 1 được 5 điểm, thứ 2 được 3, thứ 3 trở đi 2; sai 0.
 // - 8 câu, tổng điểm cao nhất thắng (bằng điểm thì đồng hạng). Kiểu loại trừ nằm ở trò Rung chuông vàng.
 import { Group, Mesh, BoxGeometry, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Vector3, CylinderGeometry } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js';
+import { makeToHe, mat, confetti } from '../scene.js';
 import { PUZ } from './duoi-hinh-data.js';
 import { BANK, META, byFresh, shuffle as mix, markSeen } from '../bo-cau.js';
 
@@ -228,10 +228,11 @@ export default {
         if (key !== drawnKey) { drawnKey = key; draw(); }
         if (s.st === 'rv' && lastSt !== 'rv') {
           for (const [id, ch] of chars) if (s.ok[id]) ch.jump = 1.2;
+          for (const [id, ch] of chars) ch.face(s.ok[id] ? 'vui' : s.picked[id] != null ? 'buon' : 'ngac');
           const ok = myPick.q === s.qi && myPick.a === s.a;
           if (ok) ctx.sound.win(); else if (iAmIn && s.picked[me.id] != null) ctx.sound.bad();
         }
-        if (s.qi !== lastQ && s.st === 'q') { lastQ = s.qi; ctx.sound.count(1); }
+        if (s.qi !== lastQ && s.st === 'q') { lastQ = s.qi; ctx.sound.count(1); for (const ch of chars.values()) ch.face('thuong'); }
         lastSt = s.st;
         render();
       },
