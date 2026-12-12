@@ -8,7 +8,7 @@ import {
   Group, Mesh, LatheGeometry, Vector2, Vector3, CylinderGeometry, BoxGeometry, PlaneGeometry, SphereGeometry, TorusGeometry,
   DodecahedronGeometry, CanvasTexture, SRGBColorSpace, RepeatWrapping, MeshBasicMaterial, DoubleSide, InstancedMesh, Object3D,
 } from '../../vendor/three.min.js';
-import { tm, makeCrowd, longDen } from '../hoi.js?v=7feaad5a';
+import { tm, makeCrowd, longDen } from '../hoi.js?v=dceed434';
 
 // ---------- vân vải bao gai ----------
 let BURLAP = null;
