@@ -6,8 +6,10 @@
 // - Mỗi màn: về nhất 3 điểm, nhì 2, ba 1. Hết 3 màn đội nhiều điểm nhất thắng (bằng điểm thì đội ít giây hơn).
 // - Người DẺO (anh Long dặn): thân lắc lư theo đà, đầu lúc lắc, tay co giãn bám đòn khiêng, rơi thì lộn nhào.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, nameTag, GFX } from '../scene.js?v=7feaad5a';
-import { buildSea, bridgeDress } from './khieng-canh.js?v=7feaad5a';
+import { makeToHe, mat, confetti, nameTag, GFX } from '../scene.js?v=dceed434';
+import { buildSea, bridgeDress } from './khieng-canh.js?v=dceed434';
+import { BUN, bunPose, bunArm } from './khieng-bun.js?v=dceed434';
+const CLOSE = (() => { try { return localStorage.bunCam === '1'; } catch { return false; } })(); // chỉ để quay video mẫu
 
 const CD = 12000, CD_MAN = 3000, T_M = 100000, T_MV = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3;
 const LANEW = 3.4, Y0 = 0.3, ORIGIN_Z = -16, FALL_MS = 2300, BAD_MS = 220, PEN_DISH = 4000;
@@ -328,6 +330,13 @@ export default {
           ch.ph += dt * (4 + spd * 9);
           const bob = spd * Math.abs(Math.sin(ch.ph)) * 0.07;
           [ch.hw, ch.hwV] = spr(ch.hw, ch.hwV, Math.sin(ch.ph) * 0.22 * spd - ch.roll * 0.8, 120, 5);
+          const strain = Math.max(0, Math.min(1, (Math.abs(dist - L) - 0.12) / 0.55));
+          if (BUN) { // mẫu người mềm: thân/đầu/gối là lò xo yếu
+            const popped = ch.pop > 0 && !ch.popSeen; ch.popSeen = ch.pop > 0;
+            bunPose(ch, dt, { fwd, side, spd, strain, itRoll: it.roll, itPitch: it.pitch, falling, fk, k, popped });
+            if (ch.pop > 0) ch.pop -= dt; ch.root.scale.set(1, 1, 1);
+            ch.feet.children[0].position.z = 0.03 + Math.sin(ch.ph) * 0.09 * spd; ch.feet.children[1].position.z = 0.03 - Math.sin(ch.ph) * 0.09 * spd;
+          } else {
           if (falling) { ch.body.rotation.set(fk * 5.5 * (k ? -1 : 1), 0, fk * 2); }
           else { ch.body.rotation.set(ch.lean, 0, ch.roll + Math.sin(ch.ph) * 0.07 * spd); }
           ch.body.position.y = bob;
@@ -335,6 +344,7 @@ export default {
           const sq = 1 - bob * 0.9; ch.torso.scale.set(1 + bob * 0.5, sq, 1 + bob * 0.5);
           ch.feet.children[0].position.z = 0.03 + Math.sin(ch.ph) * 0.09 * spd; ch.feet.children[1].position.z = 0.03 - Math.sin(ch.ph) * 0.09 * spd;
           if (ch.pop > 0) { ch.pop -= dt; const b = 1 + Math.sin(ch.pop * 12) * ch.pop * 0.5; ch.root.scale.set(b, 2 - b, b); } else ch.root.scale.set(1, 1, 1);
+          }
           const mood = falling ? 'ngac' : tm.fin != null ? 'vui' : Math.abs(dist - L) > BAND + 0.25 ? 'gang' : 'thuong';
           if (ch.mood !== mood) ch.face(mood);
           if (falling && fk >= 1 && !ch.splashed) { ch.splashed = true; splash(new Vector3(tx, -0.4, tz + ORIGIN_Z)); if (id === me.id) { stage.shake(0.6); ctx.vibrate(80); } }
@@ -346,7 +356,10 @@ export default {
         const pitchT = -Math.atan2(A.y - B.y, dist), dv = chars.get(tm.ids[0]).vel.clone().sub(chars.get(tm.ids[1]).vel);
         const rollT = Math.max(-0.5, Math.min(0.5, (dv.x * Math.cos(yaw) - dv.z * Math.sin(yaw)) * 0.25)) + Math.sin(tt * 3 + ti) * 0.03;
         it.pitchV += ((pitchT + (dist - L) * 0.15 - it.pitch) * 60 - it.pitchV * 6) * dt; it.pitch += it.pitchV * dt;
-        it.rollV += ((rollT - it.roll) * 50 - it.rollV * 4) * dt; it.roll += it.rollV * dt;
+        if (BUN) { // kiệu lắc theo cả đội: lệch nhịp càng nhiều càng chao đảo
+          const sA = chars.get(tm.ids[0]).bun, sB = chars.get(tm.ids[1]).bun, body = sA && sB ? (sA.rx + sB.rx) * 0.35 : 0, st = Math.max(0, Math.abs(dist - L) - 0.12);
+          it.rollV += ((rollT * 1.6 + body - it.roll) * 22 - it.rollV * 2.2 + (Math.random() - 0.5) * st * 60) * dt; it.roll = Math.max(-0.7, Math.min(0.7, it.roll + it.rollV * dt));
+        } else { it.rollV += ((rollT - it.roll) * 50 - it.rollV * 4) * dt; it.roll += it.rollV * dt; }
         const tl = g.children[0]; tl.rotation.set(it.pitch, 0, it.roll);
         if (falling) { g.position.y -= 1.3 * fk * fk; tl.rotation.z += fk * 2.4; }
         if (it.g.userData.ong) { const o = it.g.userData.ong; o.body.rotation.z = -it.roll * 1.6; o.body.rotation.x = -it.pitch * 1.2; const m = falling ? 'ngac' : Math.abs(it.roll) > 0.18 ? 'gang' : 'cuoi'; if (o.mood !== m) o.face(m); }
@@ -357,7 +370,7 @@ export default {
           const along = (k === 0 ? 1 : -1) * (L / 2 - 0.27); // chỗ nắm cố định trên đòn: đi xa nhau thì tay phải giãn ra
           for (const [piv, sd] of [[ch.armL, -1], [ch.armR, 1]]) {
             tmp.set(sd * 0.3, 0, along).applyEuler(tl.rotation); tmp.applyEuler(g.rotation); tmp.add(g.position);
-            tmp.z += ORIGIN_Z; armTo(ch, piv, tmp.clone());
+            tmp.z += ORIGIN_Z; if (BUN) bunArm(ch, piv, tmp.clone(), sd, falling ? 0 : 1 - Math.max(0, (Math.abs(dist - L) - 0.5) * 2)); else armTo(ch, piv, tmp.clone());
           }
         }
       });
@@ -368,9 +381,11 @@ export default {
       const ft = snap.teams[fti], cA = chars.get(ft.ids[0]), cB = chars.get(ft.ids[1]);
       if (cA && cB) {
         const mx = (cA.root.position.x + cB.root.position.x) / 2, mz = (cA.root.position.z + cB.root.position.z) / 2 + ORIGIN_Z;
-        const want = new Vector3(mx * 0.6, 0.55, Math.min(mz - 1.4, ORIGIN_Z - 1.2));
+        // KHỔ NGANG (G88, 13/12): khung thấp nên nhìn bớt xa phía trước + bám sát làn mình, kẻo người khiêng bị cắt chân ở đáy màn
+        const NG = stage.cam.aspect > 1.2;
+        const want = new Vector3(mx * (NG ? 0.85 : 0.6), NG ? 0.7 : 0.55, Math.min(mz - (NG ? 0.15 : 1.4), ORIGIN_Z - (NG ? 0.1 : 1.2)));
         camT = camT ? camT.lerp(want, Math.min(1, dt * 3)) : want;
-        stage.fit(camT, 3.1, 2.6, MAN[snap.m].item === 'mam' ? 0.9 : 0.75, laneX(fti) <= 0 && T > 1 ? -0.5 : 0.5);
+        stage.fit(camT, CLOSE ? 2.3 : 3.1, CLOSE ? 2.0 : 2.6, CLOSE ? 0.5 : MAN[snap.m].item === 'mam' ? 0.9 : 0.75, laneX(fti) <= 0 && T > 1 ? -0.5 : 0.5);
       }
       // bảng: vạch khoảng cách với bạn
       if (iAmIn) {
