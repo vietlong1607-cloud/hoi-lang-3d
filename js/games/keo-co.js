@@ -70,7 +70,7 @@ export default {
       for (const c of chars.values()) ropeG.remove(c.root); chars.clear();
       const place = (ids, side) => ids.forEach((id, i) => {
         const p = ctx.player(id); if (!p) return;
-        const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : ''));
+        const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : '')); ch.noAir = true; // ăn mừng nhún nhanh: không tự đổi dáng nhảy/rơi (G67)
         ch.root.position.set(side * (1.35 + i * 0.85), 0, (i % 2 ? -0.18 : 0.18));
         ch.root.rotation.y = side < 0 ? Math.PI / 2 - 0.55 : -Math.PI / 2 + 0.55;
         ch.armL.rotation.set(-1.25, 0, -0.1); ch.armR.rotation.set(-1.25, 0, 0.1);
