@@ -206,8 +206,10 @@ function finishGame(res) {
 }
 function hostStart(replay) {
   replay = replay === true;
-  H.mod = GAMES[H.S.sel];
-  if (H.S.players.length < (H.mod.minP || 2)) { toast(`Cần ít nhất ${H.mod.minP || 2} người`); return; }
+  const mod = GAMES[H.S.sel];
+  // chưa đủ người thì KHÔNG đổi trò đang chạy (tránh máy chủ chạy luật trò mới trên ván cũ)
+  if (H.S.players.length < (mod.minP || 2)) { toast(`Cần ít nhất ${mod.minP || 2} người`); return; }
+  H.mod = mod;
   const seen = [getSeen(), ...H.S.players.filter(p => p.id !== me.id).map(p => H.qseen[p.id] || {})];
   H.g = H.mod.init(H.S.players, gameOpt(H.S, H.mod), H.S, { seen });
   // FR-016: 8 giây chuẩn bị + đọc hướng dẫn; Chơi lại thì bỏ hướng dẫn, chỉ đếm 3 giây
@@ -295,6 +297,8 @@ function applyState(ns) {
       // chỉ tự bật hướng dẫn khi vào lúc đang chuẩn bị; vào giữa trận thì không che sân (V2-07), vẫn có nút ?
       hud.hint(mod.name, mod.guide || [mod.hint], !S.replay && S.g.st === 'cd');
       view = mod.view({ stage, hud, panel, me, send: sendInput, player, sound, vibrate, colorHex: (c) => COLORS[c % 6].hex }, S.g);
+      // máy lượn sà vào sân: đợi bảng hướng dẫn đóng rồi mới lượn (G40), không thì người chơi không thấy
+      if (S.g.st === 'cd') { const w = () => { if ($('#hud-hint').hidden) { stage.intro(1.6); stage.frameFns.delete(w); } }; stage.frameFns.add(w); }
       requestWake();
     }
     view.update(S.g);
@@ -402,6 +406,7 @@ function renderResult() {
   g.children.forEach(c => { if (c.geometry) span = Math.max(span, Math.abs(c.position.x) + c.geometry.parameters.width / 2); });
   stage.onResize = () => stage.fit(new Vector3(0, 1.25, 0), span + 0.15, 1.25, 0.2);
   stage.onResize();
+  if (!r.draw) stage.focus(new Vector3(0, H3[1] + 0.75, 0), 1.6, 0.5); else stage.intro(1.2);
   let t = 0, boom = 0.3; stage.frameFns.add(dt => {
     t += dt; g.children.forEach((c, i) => { if (c.type === 'Group') c.children[0].position.y = Math.abs(Math.sin(t * 4 + i)) * 0.08; });
     // pháo giấy bắn lên trên bục nhất: phát đầu ngay, sau đó 3 giây một lần
