@@ -1,9 +1,9 @@
 // ĐUA GHE: 2 đội Đỏ / Xanh chèo ghe ngoài biển về phía đảo. Trống đánh nhịp đều;
 // bấm CHÈO đúng lúc vòng sáng khép vào mặt trống = cú chèo mạnh, lệch = yếu. Mỗi nhịp chỉ tính lần bấm đầu.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, nameTag } from '../scene.js?v=351c70cb';
+import { makeToHe, mat, nameTag } from '../scene.js?v=7feaad5a';
 
-const DUR = 45000, CD = 3000, LEN = 12.5, STROKE = 0.36, BEAT = 0.6;
+const DUR = 45000, CD = 12000, LEN = 12.5, STROKE = 0.36, BEAT = 0.6;
 const Z_START = 30, Z_FIN = Z_START - LEN; // ghe chạy từ ngoài khơi vào bờ (lên phía trên màn hình)
 const BOAT_X = 1.35;
 
