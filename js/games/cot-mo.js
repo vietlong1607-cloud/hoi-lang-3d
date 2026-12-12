@@ -1,8 +1,8 @@
 // LEO CỘT MỠ: mỗi người 1 cột trơn. Vuốt LÊN để leo (chỉ tính phần vuốt lên, có trần tốc độ),
 // không vuốt là tụt dần vì mỡ trơn. Ai giật được cờ trên đỉnh trước thắng; hết giờ xếp theo độ cao.
 import { Group, Mesh, CylinderGeometry, BoxGeometry, SphereGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js?v=7feaad5a';
-import { tm } from '../hoi.js?v=7feaad5a';
+import { makeToHe, mat, confetti } from '../scene.js?v=dceed434';
+import { tm } from '../hoi.js?v=dceed434';
 import { MeshBasicMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, TorusGeometry, ConeGeometry } from '../../vendor/three.min.js';
 // vân mỡ bóng chảy dọc cột (vẽ 1 lần)
 let GREASE = null;
@@ -45,7 +45,7 @@ export default {
         // cùng độ cao (làm tròn 0,1 m) thì đồng hạng (G26)
         const hh = (id) => Math.round((g.h[id] || 0) * 10);
         const grp = []; for (const id of rest) { const last = grp[grp.length - 1]; if (last && hh(last[0]) === hh(id)) last.push(id); else grp.push([id]); }
-        return { places: [...g.fin.map(id => [id]), ...grp], note: g.fin.length ? 'Giật được cờ!' : 'Hết giờ, không ai lên tới đỉnh' };
+        return { places: [...g.fin.map(id => [id]), ...grp], zero: rest.filter(id => hh(id) === 0), note: g.fin.length ? 'Giật được cờ!' : 'Hết giờ, không ai lên tới đỉnh' };
       }
     }
     return null;
@@ -156,7 +156,9 @@ export default {
       }
       // camera nhìn chính diện hàng cột; theo người cao nhất nhưng luôn thấy cả cờ đỉnh
       const ty = Math.min(H * 0.62, Math.max(H * 0.5, top * 0.7));
-      stage.fit(new Vector3(0, ty, 0), Math.max(2.2, (n - 1) / 2 * GAP + 0.9), H * 0.56 + 0.6, 0.12, 0);
+      // V3-01 (13/12): màn ngang thấp → không ôm cả cột (người còn 13%): ôm ~70% cột (6,3 m), máy trượt theo người cao nhất; chiều cao còn lại xem ở thước bên bảng
+      if (stage.cam.aspect > 1.2) { const hh = H * 0.3 + 0.55, ty2 = Math.max(hh - 0.35, Math.min(H + 1.0 - hh, top + 0.9)); stage.fit(new Vector3(0, ty2, 0), Math.max(1.9, (n - 1) / 2 * GAP + 0.5), hh / 0.78, 0.12, 0); }
+      else stage.fit(new Vector3(0, ty, 0), Math.max(2.2, (n - 1) / 2 * GAP + 0.9), H * 0.56 + 0.6, 0.12, 0);
     };
     stage.frameFns.add(frame);
     let lastCall = false;
