@@ -1,14 +1,22 @@
 // LEO CỘT MỠ: mỗi người 1 cột trơn. Vuốt LÊN để leo (chỉ tính phần vuốt lên, có trần tốc độ),
 // không vuốt là tụt dần vì mỡ trơn. Ai giật được cờ trên đỉnh trước thắng; hết giờ xếp theo độ cao.
 import { Group, Mesh, CylinderGeometry, BoxGeometry, SphereGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js?v=351c70cb';
+import { makeToHe, mat, confetti } from '../scene.js?v=7feaad5a';
+import { tm } from '../hoi.js?v=7feaad5a';
+import { MeshBasicMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, TorusGeometry, ConeGeometry } from '../../vendor/three.min.js';
+// vân mỡ bóng chảy dọc cột (vẽ 1 lần)
+let GREASE = null;
+const greaseTex = () => { if (GREASE) return GREASE; const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#c99a5c'; x.fillRect(0, 0, 64, 256);
+  for (let i = 0; i < 14; i++) { const px = Math.random() * 64, w = 2 + Math.random() * 5, len = 40 + Math.random() * 200, y0 = Math.random() * 256; x.fillStyle = 'rgba(110,70,25,0.35)'; x.fillRect(px, y0, w, len); x.fillStyle = 'rgba(255,240,200,0.45)'; x.fillRect(px + w * 0.3, y0, 1.2, len * 0.8); x.beginPath(); x.arc(px + w / 2, y0 + len, w * 0.7, 0, 7); x.fillStyle = 'rgba(110,70,25,0.4)'; x.fill(); }
+  GREASE = new CanvasTexture(c); GREASE.colorSpace = SRGBColorSpace; GREASE.wrapS = GREASE.wrapT = RepeatWrapping; GREASE.repeat.set(2, 6); return GREASE; };
+const QUA = [['#3f7f3a', 'box'], ['#d8452f', 'bag'], ['#f2c14e', 'ga'], ['#e8e0d0', 'nam']]; // bánh chưng, túi lì xì, gà, nậm rượu
 
 // cột trơn: lúc nào cũng tụt 0,35 m/giây, nhấc tay thì tụt 1 m/giây; leo tối đa 1,4 m/giây
-const H = 8, DUR = 45000, CD = 3000, SLIP = 0.35, SLIP_IDLE = 1.0, PX_PER_M = 300, VMAX = 1.4, GAP = 1.15;
+const H = 8, DUR = 45000, CD = 12000, SLIP = 0.35, SLIP_IDLE = 1.0, PX_PER_M = 300, VMAX = 1.4, GAP = 1.15;
 
 export default {
   id: 'cotmo', name: 'Leo cột mỡ', sub: 'Vuốt lên · đừng dừng tay', minP: 2,
-  guide: ['Mỗi người một cột tre cao 8 m, bôi mỡ trơn.', 'Vuốt ngón tay LÊN liên tục trong ô vuốt để leo.', 'Dừng tay là tụt nhanh. Ai giật được cờ trên đỉnh trước thì thắng.'],
+  guide: ['Vuốt ngón tay LÊN liên tục để leo cột mỡ.', 'Dừng tay là tụt xuống.', 'Ai giật được cờ trên đỉnh trước thì thắng.'],
   hint: 'Vuốt ngón tay LÊN liên tục để leo. Dừng tay là tụt vì cột trơn mỡ. Ai giật cờ trên đỉnh trước thì thắng.',
   init(players) {
     return { type: 'cotmo', k: Math.random().toString(36).slice(2, 7), st: 'cd', t: CD, left: DUR,
@@ -50,11 +58,26 @@ export default {
     const root = new Group(); stage.layer.add(root);
     const n = snap.ids.length;
     const px = (i) => (i - (n - 1) / 2) * GAP;
-    const chars = new Map();
+    const chars = new Map(), crowns = [], drops = [];
     snap.ids.forEach((id, i) => {
       const p = ctx.player(id); if (!p) return;
       // cột tre bôi mỡ bóng + chân đế đất + cờ đỏ trên đỉnh
-      const pole = new Mesh(new CylinderGeometry(0.11, 0.14, H + 0.6, 12), mat('#c99a5c'));
+      const pole = new Mesh(new CylinderGeometry(0.11, 0.14, H + 0.6, 16), tm('#ffffff', greaseTex()));
+      // vệt bóng mỡ phía trước + giọt mỡ đọng
+      const gl = new Mesh(new BoxGeometry(0.03, H + 0.4, 0.01), new MeshBasicMaterial({ color: '#fffbe8', transparent: true, opacity: 0.45 })); gl.position.set(px(i) - 0.04, (H + 0.6) / 2, 0.125); root.add(gl);
+      for (let k = 0; k < 7; k++) { const d = new Mesh(new SphereGeometry(0.03, 6, 5), tm('#8a5a22')); d.scale.y = 1.8; const a = k * 2.3; d.position.set(px(i) + Math.cos(a) * 0.13, 0.5 + k * 1.05, Math.sin(a) * 0.13); root.add(d); }
+      // vòng treo quà trên đỉnh: bánh chưng, túi lì xì, gà, nậm rượu đung đưa
+      const crown = new Group(); crown.position.set(px(i), H + 0.15, 0); root.add(crown);
+      const ring = new Mesh(new TorusGeometry(0.36, 0.025, 6, 20), tm('#c9b05a')); ring.rotation.x = Math.PI / 2; crown.add(ring);
+      const gifts = [];
+      QUA.forEach(([c, k], j) => { const a = j / 4 * Math.PI * 2 + 0.4, h = new Group(); h.position.set(Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36); crown.add(h);
+        const st = new Mesh(new CylinderGeometry(0.006, 0.006, 0.28, 3), tm('#8a6a3a')); st.position.y = -0.14; h.add(st);
+        const o = k === 'box' ? new Mesh(new BoxGeometry(0.17, 0.17, 0.06), tm(c)) : k === 'bag' ? new Mesh(new SphereGeometry(0.09, 10, 8), tm(c)) : k === 'ga' ? new Mesh(new SphereGeometry(0.1, 10, 8), tm(c)) : new Mesh(new CylinderGeometry(0.04, 0.08, 0.2, 10), tm(c));
+        o.position.y = -0.36; if (k === 'ga') { o.scale.set(1, 0.9, 1.3); const cm = new Mesh(new ConeGeometry(0.03, 0.06, 5), tm('#d8452f')); cm.position.set(0, -0.26, 0.08); h.add(cm); } if (k === 'bag') o.scale.y = 1.2; h.add(o); gifts.push(h); });
+      crown.userData.gifts = gifts; crowns.push(crown);
+      // chân cột: ụ rơm + thùng mỡ
+      const straw = new Mesh(new CylinderGeometry(0.55, 0.7, 0.22, 14), tm('#e8c35c')); straw.position.set(px(i), 0.11, 0); root.add(straw);
+      if (i === 0 || i === n - 1) { const b = new Mesh(new CylinderGeometry(0.14, 0.12, 0.3, 10), tm('#5a6f7a')); b.position.set(px(i) + (i === 0 ? -0.6 : 0.6), 0.15, 0.25); root.add(b); const gr = new Mesh(new CylinderGeometry(0.13, 0.13, 0.02, 10), tm('#e8d38a')); gr.position.set(b.position.x, 0.3, 0.25); root.add(gr); }
       pole.position.set(px(i), (H + 0.6) / 2, 0); root.add(pole);
       for (let y = 0.6; y < H; y += 0.9) { const r = new Mesh(new CylinderGeometry(0.135, 0.135, 0.05, 12), mat('#a47a42')); r.position.set(px(i), y, 0); root.add(r); }
       const base = new Mesh(new CylinderGeometry(0.4, 0.5, 0.18, 14), mat('#b98a5a')); base.position.set(px(i), 0.09, 0); root.add(base);
@@ -105,6 +128,8 @@ export default {
       fill.style.height = (mine.h / H * 100) + '%';
       hTxt.textContent = `${mine.h.toFixed(1).replace('.', ',')} / ${H} m`;
       let top = 0;
+      crowns.forEach((c, i) => c.userData.gifts.forEach((g, j) => { g.rotation.z = Math.sin(t * 2.2 + i + j * 1.7) * 0.18; g.rotation.x = Math.cos(t * 1.8 + j) * 0.12; }));
+      for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.userData.v.y -= 9 * dt; d.position.addScaledVector(d.userData.v, dt); if (d.position.y < 0.02) { root.remove(d); drops.splice(i, 1); } }
       for (const [id, ch] of chars) {
         const target = id === me.id && iAmIn ? mine.h : (snap.h[id] || 0);
         const prev = ch.shown;
@@ -115,6 +140,9 @@ export default {
         const s = Math.sin(ch.phase);
         ch.armL.rotation.x = -2.6 + s * 0.35; ch.armR.rotation.x = -2.6 - s * 0.35;
         ch.body.rotation.z = v < -0.05 ? Math.sin(t * 30) * 0.06 : 0; // run run khi tụt
+        // leo kiểu sâu đo: co người rồi vươn; tụt thì bắn giọt mỡ
+        ch.body.scale.set(1 + s * 0.05 * (v > 0.05 ? 1 : 0), 1 - s * 0.09 * (v > 0.05 ? 1 : 0), 1);
+        if (v < -0.2 && ch.shown > 0.3 && Math.random() < dt * 14) { const d = new Mesh(new SphereGeometry(0.03, 5, 4), tm('#8a5a22')); d.position.set(ch.root.position.x + (Math.random() - 0.5) * 0.3, ch.shown + 0.2, 0.25); d.userData.v = new Vector3((Math.random() - 0.5) * 1.5, 0.8, 0.6); root.add(d); drops.push(d); }
         const won = snap.fin.includes(id);
         if (won) { ch.flag.position.y += ((H + 1.7) - ch.flag.position.y) * Math.min(1, dt * 4); ch.flag.position.x = ch.root.position.x + 0.35; }
         ch.shadow.visible = ch.shown < 0.3;
