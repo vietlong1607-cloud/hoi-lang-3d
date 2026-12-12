@@ -7,9 +7,17 @@
 // - Còn đúng 1 dê thì dê đó thắng. Hết giờ còn từ 2 dê trở lên thì đội dê thắng.
 // - Chơi lại: bốc ngẫu nhiên người bịt mắt đầu, ưu tiên người chưa bị lần nào.
 import { Group, Mesh, CylinderGeometry, TorusGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, dust } from '../scene.js?v=351c70cb';
+import { makeToHe, mat, dust } from '../scene.js?v=7feaad5a';
+import { tm, phuon } from '../hoi.js?v=7feaad5a';
+import { CanvasTexture, SRGBColorSpace, SphereGeometry, MeshBasicMaterial } from '../../vendor/three.min.js';
+// nền sân bắt dê: cỏ giẫm loang, vòng vôi trắng đồng tâm, dấu chân dê rải rác
+const sanTex = () => { const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); const g = x.createRadialGradient(S / 2, S / 2, 20, S / 2, S / 2, S / 2); g.addColorStop(0, '#e9d7a6'); g.addColorStop(0.7, '#d9c98f'); g.addColorStop(1, '#8fbf5e'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 900; i++) { const a = Math.random() * 6.28, d = S / 2 * (0.55 + Math.random() * 0.45); x.fillStyle = ['#7cb34f', '#8fc560', '#6aa344'][i % 3]; x.fillRect(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, 2, 5); }
+  x.strokeStyle = 'rgba(255,255,250,0.75)'; x.lineWidth = 5; for (const r of [0.2, 0.45]) { x.setLineDash(r < 0.3 ? [] : [14, 10]); x.beginPath(); x.arc(S / 2, S / 2, S / 2 * r, 0, 7); x.stroke(); }
+  x.setLineDash([]); x.fillStyle = 'rgba(120,85,45,0.35)'; for (let i = 0; i < 26; i++) { const px = 60 + Math.random() * (S - 120), py = 60 + Math.random() * (S - 120); for (const s of [-1, 1]) { x.beginPath(); x.ellipse(px + s * 3, py, 2.5, 4.5, s * 0.2, 0, 7); x.fill(); } }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
 
-const R0 = 4.2, RMIN = 2.0, DUR = 90000, CD = 8000, FREEZE = 1500, STUN = 700, LUNGE_CD = 1100, LUNGE_R = 1.05,
+const R0 = 4.2, RMIN = 2.0, DUR = 90000, CD = 12000, FREEZE = 1500, STUN = 700, LUNGE_CD = 1100, LUNGE_R = 1.05,
   IDLE = 5000, TEASE_R = 1.9, TEASE_CD = 5000, TEASE_MAX = 3, V_GOAT = 2.0, V_BLIND = 2.3;
 const ri = (n) => Math.floor(Math.random() * n);
 const radiusAt = (el) => R0 - (R0 - RMIN) * Math.min(1, el / (DUR * 0.8));
@@ -21,10 +29,10 @@ export default {
   id: 'bitmat', name: 'Bịt mắt bắt dê', sub: 'Nghe tiếng mà vồ · 3–6 người', minP: 3,
   hint: 'Người bịt mắt nghe tiếng dê kêu để vồ. Dê bị vồ thành người bịt mắt. Dê cuối cùng còn sống thắng.',
   guide: [
-    'Một người bịt mắt, mọi người khác làm DÊ. Kéo cần điều khiển để chạy.',
-    'Bịt mắt: chỉ thấy lờ mờ quanh mình. Nghe tiếng "be" (mép màn sáng phía có tiếng, máy rung khi lại gần) rồi bấm VỒ.',
-    'Dê: đứng yên quá 5 giây là tự kêu "be". Bấm TRÊU khi đứng sát người bịt mắt để lấy điểm thưởng, nhưng dễ bị vồ.',
-    'Dê bị vồ thành người bịt mắt. Dê cuối cùng còn sống thắng; hết 90 giây còn nhiều dê thì cả đội dê thắng.',
+    'Một người bịt mắt, còn lại làm DÊ. Kéo nút tròn để chạy.',
+    'Người bịt mắt: nghe tiếng "be", lại gần rồi bấm VỒ.',
+    'Dê: đứng yên lâu sẽ tự kêu. Bấm TRÊU sát người bịt mắt để lấy điểm.',
+    'Bị vồ thì thành người bịt mắt. Hết giờ dê còn sống là thắng.',
   ],
   init(players, opt = {}, room) {
     const ids = players.map(p => p.id);
@@ -136,7 +144,14 @@ export default {
     let snap = first;
     const root = new Group(); stage.layer.add(root);
     // sân cát + rào tre có thể co lại
-    const floor = new Mesh(new CylinderGeometry(R0 + 0.4, R0 + 0.4, 0.03, 48), mat('#f2e4c4', 0.9, true)); floor.position.y = 0.012; root.add(floor);
+    const floor = new Mesh(new CylinderGeometry(R0 + 0.4, R0 + 0.4, 0.03, 64), [tm('#d9c98f'), tm('#ffffff', sanTex()), tm('#d9c98f')]);
+    // vòng ngoài cố định: cột đèn lồng, ụ rơm, phướn (rào bên trong co lại, vòng ngoài đứng yên)
+    const deco = new Group(); root.add(deco); const lampsBM = [];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, x = Math.cos(a) * (R0 + 0.95), z = Math.sin(a) * (R0 + 0.95);
+      if (i % 2) { const b = new Mesh(new BoxGeometry(0.7, 0.4, 0.5), tm('#e8c35c')); b.position.set(x, 0.2, z); b.rotation.y = -a; deco.add(b); continue; }
+      const p = new Mesh(new CylinderGeometry(0.04, 0.05, 1.7, 6), tm('#7a5a2e')); p.position.set(x, 0.85, z); deco.add(p);
+      const l = new Mesh(new SphereGeometry(0.16, 12, 9), new MeshBasicMaterial({ color: i % 4 ? '#ffb02e' : '#ff4a32' })); l.scale.y = 1.2; l.position.set(x, 1.55, z); deco.add(l); lampsBM.push(l); }
+    for (const [x, z, c] of [[-R0 - 1.4, -R0 * 0.6, '#d8452f'], [R0 + 1.4, -R0 * 0.6, '#2f6fb8']]) { const ph = phuon(c, 3.4); ph.position.set(x, 0, z); deco.add(ph); lampsBM.push(ph); } floor.position.y = 0.012; root.add(floor);
     const fence = new Group(); root.add(fence);
     const ring = new Mesh(new TorusGeometry(1, 0.045, 6, 64), mat('#a5703f')); ring.rotation.x = Math.PI / 2; ring.position.y = 0.35; fence.add(ring);
     const posts = [];
@@ -213,6 +228,7 @@ export default {
     let t = 0, lastN = snap.n, lastBs = snap.bl.length ? snap.bl[snap.bl.length - 1].i : 0, buzz = 0, glowT = 0;
     const screenOf = (x, y, z) => { v3.set(x, y, z).project(stage.cam); return [(v3.x + 1) / 2 * stage.el.clientWidth, (1 - v3.y) / 2 * stage.el.clientHeight]; };
     const frame = (dt) => {
+      { const ts = performance.now() / 1000; lampsBM.forEach((o, i) => o.userData.tick ? o.userData.tick(ts, i) : (o.rotation.z = Math.sin(ts * 1.6 + i) * 0.1)); }
       t += dt; if (cool > 0) cool -= dt;
       const blindNow = amBlind() && snap.st !== 'end';
       // nút hành động theo vai
