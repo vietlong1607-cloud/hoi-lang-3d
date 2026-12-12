@@ -3,8 +3,11 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Fog, Color, Group, Mesh,
   MeshStandardMaterial, MeshBasicMaterial, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry,
   PlaneGeometry, TorusGeometry, IcosahedronGeometry, CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace,
-  DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial
+  DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
+  MeshToonMaterial, DataTexture, RedFormat, NearestFilter
 } from '../vendor/three.min.js';
+import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js';
+export { loadNV, nvReady };
 
 export const COLORS = [
   { id: 0, hex: '#d8452f', ten: 'Đỏ son' },
@@ -26,57 +29,16 @@ const _d = new Date(), _md = (_d.getMonth() + 1) * 100 + _d.getDate();
 export const NOEL = TM ? TM === 'noel' : (_md >= 1201 || _md <= 106);
 if (NOEL) document.documentElement.classList.add('noel');
 
-// Vân đất sét: vết miết ngón tay (vòng cung mảnh) + lốm đốm, dùng chung mọi vật liệu.
-// Cùng một tấm vẽ làm cả màu (map) lẫn vân nổi (bumpMap) → nhìn như nặn tay, không trơn như nhựa.
-// ĐẤT SÉT ĐẬM (anh Long 12/12 "làm đi"): một bộ vết nặn vẽ 2 lần — tấm màu nhẹ tay, tấm vân nổi đậm.
-// Vết: ngón cái ấn (lõm tròn có gờ sáng), vân tay cung đồng tâm, vết miết dài, hạt lấm tấm.
-const clayMarks = (() => {
-  const S = 512, R = Math.random, L = [];
-  for (let i = 0; i < 70; i++) L.push(['dent', R() * S, R() * S, 9 + R() * 20, 0.55 + R() * 0.4, R() * 3.2]);
-  for (let i = 0; i < 520; i++) L.push(['blot', R() * S, R() * S, 2 + R() * 9, 0.4 + R() * 0.6, R() * 3.2, R() < 0.55]);
-  for (let i = 0; i < 26; i++) L.push(['print', R() * S, R() * S, R() * 6.3, 0.9 + R() * 1.6, 5 + (R() * 5 | 0)]);
-  for (let i = 0; i < 0; i++) L.push(['smear', R() * S, R() * S, R() * 3.2, 18 + R() * 40]);
-  for (let i = 0; i < 1400; i++) L.push(['dot', R() * S, R() * S, 0.6 + R() * 1.1]);
-  return { S, L };
-})();
-function clayDraw(k) { // k: độ đậm (màu 0.45, vân nổi 1)
-  const { S, L } = clayMarks, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-  x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, S, S);
-  const wrap = (fn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { x.save(); x.translate(dx, dy); fn(); x.restore(); } };
-  for (const e of L) wrap(() => {
-    if (e[0] === 'dent') { const [, cx, cy, r, q, rot] = e; x.translate(cx, cy); x.rotate(rot); x.scale(1, q);
-      const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(0,0,0,${0.32 * k})`); g.addColorStop(0.7, `rgba(0,0,0,${0.12 * k})`); g.addColorStop(0.86, `rgba(255,255,255,${0.35 * k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); }
-    else if (e[0] === 'blot') { const [, cx, cy, r, q, rot, dark] = e; x.fillStyle = dark ? `rgba(0,0,0,${0.09 * k})` : `rgba(255,255,255,${0.16 * k})`; x.beginPath(); x.ellipse(cx, cy, r, r * q, rot, 0, 7); x.fill(); }
-    else if (e[0] === 'print') { const [, cx, cy, a0, span, n] = e; x.lineWidth = 1.4; for (let j = 0; j < n; j++) { x.strokeStyle = `rgba(0,0,0,${0.2 * k})`; x.beginPath(); x.arc(cx, cy, 4 + j * 3, a0, a0 + span); x.stroke(); } }
-    else if (e[0] === 'smear') { const [, cx, cy, rot, len] = e; x.translate(cx, cy); x.rotate(rot); x.lineCap = 'round';
-      x.lineWidth = 3; x.strokeStyle = `rgba(0,0,0,${0.16 * k})`; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len / 2, 6, len, 0); x.stroke();
-      x.lineWidth = 2; x.strokeStyle = `rgba(255,255,255,${0.28 * k})`; x.beginPath(); x.moveTo(0, 3); x.quadraticCurveTo(len / 2, 9, len, 3); x.stroke(); }
-    else { const [, cx, cy, r] = e; x.fillStyle = `rgba(40,25,15,${k < 1 ? 0.05 : 0.3})`; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
-  });
-  return c;
-}
-const clayTex = (() => { const t = new CanvasTexture(clayDraw(0.45)); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(1.5, 1.5); return t; })(); // 1000 = RepeatWrapping
-const clayBump = (() => { const t = new CanvasTexture(clayDraw(1)); t.wrapS = t.wrapT = 1000; t.repeat.set(1.5, 1.5); return t; })();
-// Mép méo như nặn tay: đẩy nhẹ đỉnh khối theo hướng từ tâm ra (cùng vị trí → cùng độ đẩy, không hở mép hộp)
-const clayLump = (sh) => {
-  sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    float clw = sin(position.x * 7.1 + position.y * 2.3) * sin(position.y * 6.7 + position.z * 4.9) * sin(position.z * 8.3 + position.x * 3.7);
-    transformed += normalize(position + vec3(0.0001)) * clw * 0.035;`);
-};const mats = new Map();
-// plain = mặt rộng (biển, cát, đồi): không dán vân để khỏi loang lổ
+// KIỂU HOẠT HÌNH TƯƠI BÓNG (anh Long 12/12 "Đổi đi", bỏ hẳn đất sét): vật liệu toon 3 nấc sáng,
+// màu tươi, mặt trơn bóng; không vân, không méo mép → nhẹ máy hơn hẳn bản đất sét.
+const toonG = (() => { const t = new DataTexture(new Uint8Array([150, 215, 255]), 3, 1, RedFormat); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true; return t; })();
+const mats = new Map();
+// rough/plain giữ chữ ký cũ cho các trò; plain = mặt rộng (biển, cát) dùng nấc mềm hơn
 export function mat(hex, rough = 0.85, plain = false) {
-  const k = hex + rough + plain;
-  if (!mats.has(k)) {
-    const o = { color: new Color(hex), roughness: Math.max(0.9, rough), metalness: 0, map: plain ? null : clayTex };
-    if (!plain && GFX.q === 'cao') { o.bumpMap = clayBump; o.bumpScale = 2.2; }
-    const mt = new MeshStandardMaterial(o);
-    if (!plain) { mt.onBeforeCompile = clayLump; mt.customProgramCacheKey = () => 'clay'; }
-    mats.set(k, mt);
-  }
+  const k = hex + plain;
+  if (!mats.has(k)) mats.set(k, new MeshToonMaterial({ color: new Color(hex), gradientMap: toonG }));
   return mats.get(k);
-}
-// Trời chiều: xanh ngọc trên đỉnh, vàng nắng sát chân trời
+}// Trời chiều: xanh ngọc trên đỉnh, vàng nắng sát chân trời
 function skyTex() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 256);
@@ -109,9 +71,9 @@ export class Stage {
     this.scene.fog = new Fog('#bfe6dc', 38, 90);
     this.cam = new PerspectiveCamera(42, 1, 0.1, 160);
     // Nắng chiều vàng ấm chiếu xiên + ánh trời xanh hắt từ sau lưng (viền sáng nhân vật)
-    this.scene.add(new HemisphereLight('#fff6e6', '#8a9a6a', 1.55));
-    const sun = new DirectionalLight('#ffe2b4', 2.0); sun.position.set(-7, 9, 8); this.scene.add(sun); this.scene.add(sun.target);
-    const rim = new DirectionalLight('#bfe9ff', 0.9); rim.position.set(4, 5, -9); this.scene.add(rim);
+    this.scene.add(new HemisphereLight('#fff6e6', '#9aa87a', 1.05));
+    const sun = new DirectionalLight('#ffe9c8', 1.45); sun.position.set(-7, 9, 8); this.scene.add(sun); this.scene.add(sun.target);
+    const rim = new DirectionalLight('#bfe9ff', 0.55); rim.position.set(4, 5, -9); this.scene.add(rim);
     this.sun = sun;
     if (GFX.q === 'cao') {
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = 1; // PCF
@@ -131,11 +93,14 @@ export class Stage {
       requestAnimationFrame(loop);
       if (document.hidden) return;
       const dt = Math.min(0.05, (t - this.last) / 1000); this.last = t;
+      preNV(dt);
       for (const f of this.frameFns) f(dt, t / 1000);
+      postNV();
       const cs = this.cine(dt, t / 1000);
       this.declutter(dt);
       if (this.water) this.water(t / 1000);
       if (this.sun.castShadow && t - (this._sh || 0) > 400) { this._sh = t; this.shadowAll(); }
+      if (t - (this._skt || 0) > 600) { this._skt = t; this.scene.fog.color.set(skyPaint(this.scene.background, t / 1000)); }
       this.r.render(this.scene, this.cam);
       if (cs) { this.cam.position.copy(cs[0]); this.cam.quaternion.copy(cs[1]); }
       this._fc++; if (t - this._ft > 1000) { this.fps = this._fc; this._fc = 0; this._ft = t; this.watchFps(t); }
@@ -146,7 +111,7 @@ export class Stage {
   shadowAll() {
     this.layer.traverse(o => {
       if (!o.isMesh || o.userData.sh) return; o.userData.sh = 1;
-      const mt = o.material; if (!mt || mt.transparent || !mt.isMeshStandardMaterial) return;
+      const mt = o.material; if (!mt || mt.transparent || !(mt.isMeshStandardMaterial || mt.isMeshToonMaterial)) return;
       o.castShadow = true; o.receiveShadow = true;
     });
   }
@@ -222,6 +187,7 @@ export class Stage {
   clear() { this._in = null; this._fo = null; this._sk = 0; this._tgt = null; this.frameFns.clear(); while (this.layer.children.length) this.layer.remove(this.layer.children[0]); this.onResize = null; }
   // Đặt camera sao cho bề ngang halfW (tại điểm nhìn) vừa khung, nhìn từ hướng dir (đã chuẩn hoá phần y riêng)
   fit(target, halfW, halfH, elev = 0.35, yaw = 0) {
+    if (this.cam.aspect > 1.2) halfH *= 1.3; // khổ ngang: khung thấp, lùi máy cho thấy trọn cảnh
     const vf = this.cam.fov * Math.PI / 180;
     const hf = 2 * Math.atan(Math.tan(vf / 2) * this.cam.aspect);
     const d = Math.max(halfW / Math.tan(hf / 2), halfH / Math.tan(vf / 2)) * 1.08;
@@ -299,8 +265,94 @@ function stiltHouse(roof = '#b07a45', wall = '#c9925b') {
   if (NOEL) { const s1 = m(G.box, '#fbf9f4', [2.14, 0.06, 0.8], [0, 2.13, 0.32], 0.95); s1.rotation.x = 0.62; h.add(s1); const s2 = m(G.box, '#fbf9f4', [2.14, 0.06, 0.8], [0, 2.13, -0.32], 0.95); s2.rotation.x = -0.62; h.add(s2); }
   return h;
 }
-function buildIsland() {
+// ===== CẢNH LÀNG (12/12): lũy tre, cây đa, mái đình, đống rơm, ao sen =====
+function bamboo(s = 1) { // một bụi tre: 5–7 cây đốt xanh nghiêng tỏa ra, ngọn lá rủ
+  const g = new Group(), n = 5 + (Math.random() * 3 | 0), tops = [];
+  for (let i = 0; i < n; i++) {
+    const c = new Group(), h = (3.6 + Math.random() * 1.8) * s, a = i / n * 6.28 + Math.random();
+    c.position.set(Math.cos(a) * 0.25 * s, 0, Math.sin(a) * 0.25 * s); c.rotation.set(Math.sin(a) * 0.16, 0, Math.cos(a) * 0.16);
+    for (let k = 0; k < 4; k++) { c.add(m(G.cyl, k % 2 ? '#7fb348' : '#8cc152', [0.07 * s, h / 4 - 0.03, 0.07 * s], [0, h / 8 + k * h / 4, 0])); c.add(m(G.cyl, '#5e8f33', [0.085 * s, 0.05, 0.085 * s], [0, (k + 1) * h / 4, 0])); }
+    const top = new Group(); top.position.y = h; c.add(top);
+    for (let k = 0; k < 4; k++) top.add(m(G.sphLo, k % 2 ? '#5fae3e' : '#6fc04a', [0.55 * s, 0.28 * s, 0.5 * s], [Math.cos(k * 1.6) * 0.35 * s, -k * 0.35 * s, Math.sin(k * 1.6) * 0.35 * s]));
+    g.add(c); tops.push(top);
+  }
+  g.userData.tops = tops; return g;
+}
+function banyan(s = 1) { // cây đa: gốc to, rễ phụ thả xuống, tán xòe rộng
   const g = new Group();
+  g.add(m(G.cyl, '#7a5638', [0.55 * s, 2.6 * s, 0.55 * s], [0, 1.3 * s, 0]));
+  for (let i = 0; i < 5; i++) { const a = i * 1.26, r = m(G.cyl, '#6b4a30', [0.12 * s, 0.9 * s, 0.12 * s], [Math.cos(a) * 0.55 * s, 0.3 * s, Math.sin(a) * 0.55 * s]); r.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); g.add(r); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.7, d = 1 + (i % 3) * 0.6; g.add(m(G.cyl, '#8a6646', [0.035 * s, 1.8 * s, 0.035 * s], [Math.cos(a) * d * s, 2.2 * s, Math.sin(a) * d * s])); }
+  [[0, 3.6, 0, 2.2], [1.4, 3.3, 0.4, 1.5], [-1.4, 3.4, -0.3, 1.6], [0.3, 3.4, 1.3, 1.4], [-0.4, 3.5, -1.3, 1.5], [0.2, 4.4, 0, 1.4]].forEach(([x, y, z, r], i) =>
+    g.add(m(G.sphLo, i % 2 ? '#3f9a3a' : '#4bab42', [r * s, r * 0.62 * s, r * s], [x * s, y * s, z * s])));
+  return g;
+}
+function dinh() { // đình làng: nền đá, cột đỏ son, mái ngói nâu đỏ cong vút 4 góc, bờ nóc
+  const g = new Group();
+  g.add(m(G.box, '#c9b89a', [4.2, 0.3, 2.8], [0, 0.15, 0]));
+  for (const x of [-1.7, -0.6, 0.6, 1.7]) for (const z of [-1.0, 1.0]) g.add(m(G.cyl, '#b8322a', [0.1, 1.5, 0.1], [x, 1.05, z]));
+  g.add(m(G.box, '#f1e2c2', [3.4, 1.3, 1.6], [0, 1.0, -0.1]));
+  for (const x of [-0.9, 0, 0.9]) g.add(m(G.box, '#8a3b22', [0.5, 0.9, 0.04], [x, 0.9, 0.71]));
+  const roofC = '#9c4a2e', roofD = '#7d3a24';
+  const r1 = m(G.box, roofC, [4.8, 0.14, 1.9], [0, 2.25, 0.62]); r1.rotation.x = 0.5; g.add(r1);
+  const r2 = m(G.box, roofD, [4.8, 0.14, 1.9], [0, 2.25, -0.62]); r2.rotation.x = -0.5; g.add(r2);
+  g.add(m(G.box, '#6a2e1c', [4.6, 0.2, 0.22], [0, 2.7, 0]));
+  for (const x of [-2.2, 2.2]) g.add(m(G.cone, '#6a2e1c', [0.12, 0.6, 0.12], [x, 2.98, 0]));
+  for (const x of [-2.45, 2.45]) for (const z of [-1.4, 1.4]) { const c = m(G.cone, roofD, [0.11, 0.55, 0.11], [x, 1.95, z]); c.rotation.set(z > 0 ? 0.9 : -0.9, 0, x > 0 ? -0.9 : 0.9); g.add(c); }
+  g.add(m(G.sphLo, '#f2c14e', [0.2, 0.2, 0.2], [0, 2.95, 0]));
+  if (NOEL) { const s1 = m(G.box, '#fbf9f4', [4.85, 0.06, 1.5], [0, 2.36, 0.56]); s1.rotation.x = 0.5; g.add(s1); const s2 = m(G.box, '#fbf9f4', [4.85, 0.06, 1.5], [0, 2.36, -0.56]); s2.rotation.x = -0.5; g.add(s2); }
+  return g;
+}
+function haystack(s = 1) { // đống rơm vàng: thân trụ phình + chóp nhọn + cọc giữa
+  const g = new Group();
+  g.add(m(G.cyl, '#e8bf55', [0.75 * s, 1.0 * s, 0.75 * s], [0, 0.5 * s, 0]));
+  g.add(m(G.sphLo, '#f0ca62', [0.8 * s, 0.5 * s, 0.8 * s], [0, 1.0 * s, 0]));
+  g.add(m(G.cone, '#e3b54b', [0.62 * s, 0.9 * s, 0.62 * s], [0, 1.55 * s, 0]));
+  g.add(m(G.cyl, '#6b4528', [0.04 * s, 0.6 * s, 0.04 * s], [0, 2.1 * s, 0]));
+  return g;
+}
+function lotusPond(r = 2) { // ao sen: mặt nước xanh, lá sen tròn, hoa hồng nở
+  const g = new Group();
+  g.add(m(G.cyl, '#b98a5a', [r + 0.18, 0.14, r * 0.8 + 0.18], [0, -0.02, 0]));
+  const w = new Mesh(new CylinderGeometry(1, 1, 0.06, 32), mat('#45b8c8', 0.8, true)); w.scale.set(r, 1, r * 0.8); w.position.y = 0.05; g.add(w);
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, d = 0.4 + (i % 3) * 0.45; g.add(m(G.cyl, i % 2 ? '#4f9d3a' : '#5fb246', [0.32, 0.03, 0.32], [Math.cos(a) * d * r / 1.6, 0.1, Math.sin(a) * d * r / 2])); }
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.7 + 0.5, d = 0.6 * r / 1.6, f = new Group(); f.position.set(Math.cos(a) * d, 0.12, Math.sin(a) * d * 0.8);
+    f.add(m(G.cyl, '#4f8f35', [0.02, 0.3, 0.02], [0, 0.15, 0]));
+    for (let k = 0; k < 6; k++) { const p = m(G.sphLo, k % 2 ? '#f59ab8' : '#f7b8cd', [0.07, 0.16, 0.05], [Math.cos(k * 1.05) * 0.08, 0.36, Math.sin(k * 1.05) * 0.08]); p.rotation.set(Math.sin(k * 1.05) * 0.5, 0, -Math.cos(k * 1.05) * 0.5); f.add(p); }
+    f.add(m(G.sphLo, '#f2c14e', [0.05, 0.04, 0.05], [0, 0.38, 0])); g.add(f);
+  }
+  return g;
+}
+// Trời đổi màu chậm: sáng trong → trưa xanh → chiều vàng → hoàng hôn hồng, vòng 3 phút
+const SKY = [['#7fd3f2', '#c9eef5', '#fff4d6'], ['#4fb8e8', '#a8e0f0', '#f3f8e8'], ['#5fc6d4', '#a9e2dc', '#ffd49a'], ['#7a8fdc', '#d9a6c8', '#ffb98a']];
+const _ca = new Color(), _cb = new Color();
+function skyPaint(tex, t) {
+  const u = (t / 45) % SKY.length, i = u | 0, f = u - i, A = SKY[i], B = SKY[(i + 1) % SKY.length], x = tex.image.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256), cs = [];
+  for (let k = 0; k < 3; k++) { _ca.set(A[k]).lerp(_cb.set(B[k]), f); cs.push('#' + _ca.getHexString()); }
+  g.addColorStop(0, cs[0]); g.addColorStop(0.55, cs[1]); g.addColorStop(1, cs[2]);
+  x.fillStyle = g; x.fillRect(0, 0, 4, 256); tex.needsUpdate = true; return cs[1];
+}// GỘP KHỐI ĐỨNG YÊN (máy yếu): mọi khối tĩnh cùng màu gộp thành 1 khối → hàng nghìn lần vẽ còn vài chục
+function bakeStatic(S) {
+  S.updateMatrixWorld(true);
+  const byMat = new Map();
+  S.traverse(o => {
+    if (!o.isMesh) return;
+    const gg = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); gg.applyMatrix4(o.matrixWorld);
+    const k = o.material.uuid; if (!byMat.has(k)) byMat.set(k, { mt: o.material, list: [] }); byMat.get(k).list.push(gg);
+  });
+  const out = new Group();
+  for (const { mt, list } of byMat.values()) {
+    let n = 0; for (const gg of list) n += gg.attributes.position.count;
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let off = 0;
+    for (const gg of list) { P.set(gg.attributes.position.array, off * 3); N.set(gg.attributes.normal.array, off * 3); off += gg.attributes.position.count; gg.dispose(); }
+    const bg = new BufferGeometry(); bg.setAttribute('position', new Float32BufferAttribute(P, 3)); bg.setAttribute('normal', new Float32BufferAttribute(N, 3)); bg.computeBoundingSphere();
+    out.add(new Mesh(bg, mt));
+  }
+  return out;
+}function buildIsland() {
+  const g = new Group(), S = new Group(); // S: khối tĩnh, cuối hàm gộp lại
   const { rx, rz } = ISLAND;
   // biển: nền sâu + vùng nước nông quanh đảo + viền bọt
   const sea = new Mesh(new PlaneGeometry(400, 400), mat('#2fb7c0', 0.8, true)); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.42; g.add(sea);
@@ -308,44 +360,44 @@ function buildIsland() {
   const foam = new Mesh(new TorusGeometry(1, 0.012, 6, 64), mat('#f4fbf8', 0.9)); foam.rotation.x = Math.PI / 2; foam.scale.set(rx + 0.55, rz + 0.55, 1); foam.position.y = -0.34; g.add(foam);
   // thân đảo: lớp đất nâu dưới, lớp cát trắng trên (mép bo tròn như đất nặn)
   const dirt = new Mesh(new CylinderGeometry(1, 0.94, 0.5, 48), mat('#b98a5a', 0.95, true)); dirt.scale.set(rx, 1, rz); dirt.position.y = -0.33; g.add(dirt);
-  const sand = new Mesh(new CylinderGeometry(1, 1, 0.16, 48), mat('#f7efdc', 0.95, true)); sand.scale.set(rx, 1, rz); sand.position.y = -0.08; g.add(sand);
-  const rim = new Mesh(new TorusGeometry(1, 0.08, 8, 64), mat('#f7efdc', 0.95, true)); rim.rotation.x = Math.PI / 2; rim.scale.set(rx, rz, 1); rim.position.y = -0.08; g.add(rim);
+  const sand = new Mesh(new CylinderGeometry(1, 1, 0.16, 48), mat('#7cc35a', 0.95, true)); sand.scale.set(rx, 1, rz); sand.position.y = -0.08; g.add(sand);
+  const rim = new Mesh(new TorusGeometry(1, 0.08, 8, 64), mat('#7cc35a', 0.95, true)); rim.rotation.x = Math.PI / 2; rim.scale.set(rx, rz, 1); rim.position.y = -0.08; g.add(rim);
+  // sân đất nện giữa làng (chỗ chơi) + viền cỏ quanh
+  const yard = new Mesh(new CylinderGeometry(1, 1, 0.04, 48), mat('#efd39b', 0.95, true)); yard.scale.set(rx - 4.2, 1, rz - 4.6); yard.position.y = 0.0; g.add(yard);
   // đồi cỏ phía sau + ruộng bậc thang
-  const hill = new Group(); hill.position.set(1, 0, -12.2); g.add(hill);
+  const hill = new Group(); hill.position.set(1, 0, -12.2); S.add(hill);
   [[8.5, 2.6, 0.5, '#5fb246'], [6.6, 2.0, 1.0, '#6cc04f'], [4.8, 1.5, 1.5, '#5fb246'], [3.0, 1.0, 2.0, '#79c95a']].forEach(([w, d, y, c]) => {
     const t = new Mesh(new CylinderGeometry(1, 1.04, 0.5, 32), mat(c, 0.95, true)); t.scale.set(w, 1, d); t.position.y = y - 0.25; hill.add(t);
   });
   for (let i = 0; i < 12; i++) hill.add(m(G.box, '#4c9a3a', [0.5, 0.1, 0.06], [-6 + i * 1.05, 0.52, 1.95], 0.95));
   for (let i = 0; i < 9; i++) hill.add(m(G.box, '#5aa944', [0.5, 0.1, 0.06], [-4.3 + i * 1.05, 1.02, 1.45], 0.95));
   // nhà sàn trên đồi
-  [[-4.5, 0.75, -12.5, '#b07a45'], [-1.2, 1.25, -12.8, '#9a6a3f'], [3.6, 0.75, -12.2, '#b5804a'], [6.8, 0.25, -11, '#a8743f']].forEach(([x, y, z, r], i) => {
-    const h = stiltHouse(r); h.position.set(x, y, z); h.rotation.y = (i - 1.5) * 0.15; h.scale.setScalar(0.85); g.add(h);
+  [[-4.5, 0.75, -12.5, '#b5482c'], [-1.2, 1.25, -12.8, '#a8432a'], [3.6, 0.75, -12.2, '#c0532f'], [6.8, 0.25, -11, '#b04a2d']].forEach(([x, y, z, r], i) => {
+    const h = stiltHouse(r); h.position.set(x, y, z); h.rotation.y = (i - 1.5) * 0.15; h.scale.setScalar(0.85); S.add(h);
   });
-  // nhà rông mái tranh nhọn bên trái
-  const rong = new Group(); rong.position.set(-10.2, 0, -6.5); g.add(rong);
-  for (const x of [-0.9, 0.9]) for (const z of [-0.9, 0.9]) rong.add(m(G.cyl, '#6b4528', [0.1, 1.1, 0.1], [x, 0.55, z]));
-  rong.add(m(G.cyl, '#8a5a33', [1.3, 0.14, 1.3], [0, 1.15, 0]));
-  rong.add(m(G.cyl, '#c48f55', [1.05, 0.9, 1.05], [0, 1.65, 0]));
-  rong.add(m(G.cone, '#d9b26f', [1.9, 3.8, 1.9], [0, 4.0, 0], 0.98));
-  rong.add(m(G.cone, '#c79c58', [1.95, 0.5, 1.95], [0, 2.3, 0], 0.98));
+  // đình làng bên trái, quay mặt vào sân + cây đa đầu làng
+  const dn = dinh(); dn.position.set(-10.8, 0, -6.4); dn.rotation.y = 1.0; S.add(dn);
+  const da = banyan(1); da.position.set(-12.4, 0, 2.6); S.add(da);
   // chòi lá + bếp lửa bên phải
-  const choi = new Group(); choi.position.set(10.4, 0, -4.5); g.add(choi);
+  const choi = new Group(); choi.position.set(10.4, 0, -4.5); S.add(choi);
   for (const x of [-0.6, 0.6]) for (const z of [-0.6, 0.6]) choi.add(m(G.cyl, '#6b4528', [0.06, 1.3, 0.06], [x, 0.65, z]));
   choi.add(m(G.cone, '#b9925a', [1.25, 0.8, 1.25], [0, 1.6, 0]));
   const fire = new Group(); fire.position.set(9.2, 0, -2.2); g.add(fire);
   for (let i = 0; i < 6; i++) { const s = m(G.sphLo, '#8f8a86', 0.16, [Math.cos(i) * 0.32, 0.06, Math.sin(i) * 0.32]); fire.add(s); }
   const flame = m(G.cone, '#ff8a2a', [0.16, 0.42, 0.16], [0, 0.25, 0], 0.6); fire.add(flame);
   const flame2 = m(G.cone, '#ffd24a', [0.09, 0.26, 0.09], [0, 0.2, 0.02], 0.6); fire.add(flame2);
-  // hàng dừa quanh mép + bụi cây
-  const palms = [[-12.5, 2, 1.1, 0.2], [-13.2, -1.5, 1.2, -0.15], [12.6, 1.5, 1.05, 0.22], [13, 4.8, 1.2, -0.2], [-11, 7.5, 1, 0.25],
-    [10.8, 8.2, 1.1, -0.2], [-7.8, -10.4, 1.25, 0.1], [9.5, -9.6, 1.2, -0.1], [-13.5, -5.5, 1.05, 0.15], [5.5, 11.8, 0.95, 0.25], [-4.5, 12, 1.0, -0.2]];
+  // lũy tre quanh mép làng (ngọn đung đưa) + đống rơm + ao sen bên phải
   const tops = [];
-  palms.forEach(([x, z, s, l]) => { const p = palm(s, l); p.position.set(x, 0, z); p.rotation.y = Math.atan2(x, z); g.add(p); tops.push(p.userData.top); });
-  [[-12, 5, 0.6], [12.5, -1.5, 0.55], [-9.5, 9.8, 0.5], [8, 10.6, 0.55], [-13.4, -3, 0.45]].forEach(([x, z, s]) => {
-    g.add(m(G.sphLo, '#4fa847', [s * 1.4, s, s * 1.3], [x, s * 0.6, z])); g.add(m(G.sphLo, '#5bb84f', [s, s * 0.8, s], [x + s, s * 0.5, z + 0.3]));
+  [[-8.2, -10.6, 1], [-6.4, -11.4, 0.9], [9.8, -9.8, 1.05], [11.6, -8.4, 0.95], [-13.9, -1.2, 1], [13.8, -3.2, 1], [-12.6, 8.6, 0.8], [11.8, 9.6, 0.8], [-13.6, 5.6, 0.9]].forEach(([x, z, s]) => {
+    const b = bamboo(s); b.position.set(x, 0, z); b.rotation.y = x * 3.1 + z; S.add(b);
+  });
+  [[12.8, -0.4, 0.95], [11.5, 1.7, 0.8]].forEach(([x, z, s]) => { const h = haystack(s); h.position.set(x, 0, z); S.add(h); });
+  const ao = lotusPond(2); ao.position.set(11.3, 0, 5.6); ao.rotation.y = 0.3; S.add(ao);
+  [[-12, 5.2, 0.6], [13.4, 2.6, 0.5], [-9.5, 9.8, 0.5], [8, 10.6, 0.55], [-13.4, -3.4, 0.45], [-9.6, -9.2, 0.5], [7.6, -10, 0.5]].forEach(([x, z, s]) => {
+    S.add(m(G.sphLo, '#4fa847', [s * 1.4, s, s * 1.3], [x, s * 0.6, z])); S.add(m(G.sphLo, '#5bb84f', [s, s * 0.8, s], [x + s, s * 0.5, z + 0.3]));
   });
   // đá xám ven bờ
-  [[-14, 4, 0.5], [14.3, -3, 0.6], [-6, 13.5, 0.4], [7, 13, 0.45]].forEach(([x, z, s]) => g.add(m(G.sphLo, '#8f9196', [s * 1.3, s * 0.8, s], [x, -0.1, z])));
+  [[-14, 4, 0.5], [14.3, -3, 0.6], [-6, 13.5, 0.4], [7, 13, 0.45]].forEach(([x, z, s]) => S.add(m(G.sphLo, '#8f9196', [s * 1.3, s * 0.8, s], [x, -0.1, z])));
   // thuyền nan neo quanh đảo (dập dềnh)
   const boats = [];
   [[-17.5, 3, 0.4], [17.8, -2, -0.6], [-15, -12, 1.2], [16, 10, 2.4]].forEach(([x, z, r]) => {
@@ -361,7 +413,6 @@ function buildIsland() {
   }
   let bigTree = null, snow = null, garland = [];
   if (NOEL) {
-    rong.add(m(G.cone, '#fbf9f4', [0.85, 1.6, 0.85], [0, 5.1, 0], 0.95));
     bigTree = xmasTree(1.25); bigTree.position.set(-4.8, 0, -9.3); g.add(bigTree);
     const t2 = xmasTree(0.8); t2.position.set(6.2, 0, -9.0); g.add(t2); bigTree.userData.t2 = t2;
     [['#d8452f', '#f2c14e', -3.7, -8.6, 0.45], ['#2f6fb8', '#ffffff', -5.9, -8.4, 0.38], ['#f0a92e', '#d8452f', -4.5, -8.0, 0.32], ['#4f9d3a', '#f2c14e', 5.4, -8.3, 0.36], ['#8b5bb5', '#ffffff', 6.9, -8.2, 0.3]]
@@ -376,10 +427,11 @@ function buildIsland() {
     snow = new Points(sg, new PointsMaterial({ size: 0.18, map: new CanvasTexture(fc), transparent: true, depthWrite: false }));
     snow.userData.spd = spd; g.add(snow);
   }
-  if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim; } });
+  g.add(bakeStatic(S));
+  if (GFX.q === 'cao') g.traverse(o => { if (o.isMesh && o !== sea && o !== shallow && o !== foam) { o.receiveShadow = true; o.castShadow = o !== sand && o !== dirt && o !== rim && o !== yard; } });
   // mây bông nặn đất (trôi chậm)
   const clouds = [];
-  [[-14, 13, -34, 1.6], [6, 15, -38, 2.1], [20, 12, -30, 1.3], [-28, 11, -24, 1.4]].forEach(([x, y, z, s]) => {
+  [[-14, 13, -34, 1.6], [6, 15, -38, 2.1], [20, 12, -30, 1.3], [-28, 11, -24, 1.4], [-4, 10, -30, 1.2], [14, 9, -26, 1.0], [-20, 15, -40, 1.9], [30, 14, -36, 1.7]].forEach(([x, y, z, s]) => {
     const c = new Group(); c.position.set(x, y, z);
     [[0, 0, 0, 1], [1.1, -0.2, 0.2, 0.75], [-1.1, -0.25, 0.1, 0.7], [0.4, 0.45, -0.1, 0.7]].forEach(([a, b, d, k]) => c.add(m(G.sphLo, '#ffffff', [s * k * 1.3, s * k, s * k], [a * s, b * s, d * s], 0.95)));
     g.add(c); clouds.push(c);
@@ -466,8 +518,9 @@ export function blobShadow(r = 0.55) {
 
 // Nhân vật kiểu tò he (tượng bột màu): thân chuông, đầu tròn, má hồng, mỗi màu một kiểu đầu
 const SKIN = '#f4d2ad';
-export function makeToHe(colorId, name) {
+export function makeToHe(colorId, name, opts = {}) {
   const col = COLORS[colorId % 6].hex;
+  if (nvReady()) return nvChar(colorId, col, name, opts);
   const root = new Group();
   const body = new Group(); root.add(body);
   // thân áo chuông + yếm + thắt lưng
@@ -615,11 +668,37 @@ export function dust(stage, pos, n = 9, size = 1) {
 
 // Bao bố (bao tải gai) trùm thân dưới
 export function addSack(ch) {
-  const sack = new Mesh(new CylinderGeometry(0.34, 0.38, 0.62, 12, 1, true), mat('#c9a467', 0.95));
-  sack.position.y = 0.34; ch.body.add(sack);
-  const rim = new Mesh(new TorusGeometry(0.34, 0.04, 6, 16), mat('#b18d52', 0.95)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.65; ch.body.add(rim);
+  const sh = ch.nv ? 0.4 : 0.62; // người mới đầu to, thân thấp: bao chỉ tới ngang bụng để còn thấy mặt
+  const sack = new Mesh(new CylinderGeometry(0.34, 0.38, sh, 12, 1, true), mat('#c9a467', 0.95));
+  sack.position.y = 0.03 + sh / 2; ch.body.add(sack);
+  const rim = new Mesh(new TorusGeometry(0.34, 0.04, 6, 16), mat('#b18d52', 0.95)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.03 + sh; ch.body.add(rim);
   const bottom = m(G.sph, '#c9a467', [0.38, 0.1, 0.38], [0, 0.04, 0], 0.95); ch.body.add(bottom);
   ch.feet.visible = false;
   ch.armL.rotation.set(-0.3, 0, -0.55); ch.armR.rotation.set(-0.3, 0, 0.55);
   return sack;
+}
+
+// NHÂN VẬT MỚI (Kenney CC0) + nón lá / mũ Noel đội đúng đầu vuông
+function nvHat(head, opts, hh, hw, hd) {
+  const kind = opts.hat || (NOEL ? 'noel' : 'non');
+  if (kind === 'none') return;
+  if (kind === 'noel') {
+    const hat = new Group(); hat.position.set(0, hh * 0.78, -0.03); hat.rotation.x = -0.15; head.add(hat);
+    const r = hw * 0.9;
+    hat.add(m(G.cone, '#d23a2c', [r * 0.95, r * 1.7, r * 0.95], [0, r * 0.85, 0], 0.7));
+    const tip = m(G.cone, '#d23a2c', [r * 0.38, r * 0.8, r * 0.38], [r * 0.3, r * 1.75, -0.02], 0.7); tip.rotation.z = -0.9; hat.add(tip);
+    const brim = new Mesh(new TorusGeometry(r, r * 0.24, 8, 22), mat('#fbf7f0', 0.95)); brim.rotation.x = Math.PI / 2; brim.scale.set(1, 1.05, 1); hat.add(brim);
+    hat.add(m(G.sph, '#fbf7f0', r * 0.28, [r * 0.78, r * 1.85, -0.03], 0.95));
+  } else {
+    const non = new Mesh(new ConeGeometry(hw * 1.12, hw * 0.68, 20), mat('#ecd79c', 0.8)); non.position.y = hh * 0.78 + hw * 0.25; head.add(non);
+    const ring = new Mesh(new TorusGeometry(hw * 1.1, 0.02, 4, 24), mat('#c9a95a', 0.8)); ring.rotation.x = Math.PI / 2; ring.position.y = hh * 0.78 - hw * 0.12; head.add(ring);
+  }
+}
+function nvChar(colorId, col, name, opts) {
+  const o = opts.santa ? { model: 'male-e', shirt: '#d23a2c', hat: 'noel' } : opts;
+  const ch = buildNV(colorId, col, o, { makeFace, hat: nvHat, noel: NOEL });
+  if (opts.santa) { const hd = ch.head, hh = hd.userData.top, hw = hd.userData.hw; const beard = m(G.sph, '#fbf7f0', [hw * 0.95, hh * 0.75, hw * 0.4], [0, -hh * 0.75, hw * 0.95], 0.95); hd.add(beard); }
+  const sh = blobShadow(0.5); ch.root.add(sh); ch.shadow = sh;
+  if (name) { const tag = nameTag(name, col); tag.position.y = 1.72; ch.root.add(tag); ch.tag = tag; }
+  return ch;
 }
