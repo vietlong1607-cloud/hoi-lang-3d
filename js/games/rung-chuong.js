@@ -265,7 +265,7 @@ export default {
           if (s.saved) hud.banner('Cả nhóm cùng sai, được cứu!');
         }
         if (s.st === 'end' && lastSt !== 'end' && s.alive.length === 1) {
-          const wc = chars.get(s.alive[0]); if (wc) { wc.face('vui'); wc.jump = 2.5; confetti(stage, new Vector3(wc.root.position.x, 2.2, wc.root.position.z), 80, 1); }
+          const wc = chars.get(s.alive[0]); if (wc) { wc.face('vui'); wc.jump = 2.5; confetti(stage, new Vector3(wc.root.position.x, 2.2, wc.root.position.z), 80, 1); stage.focus(wc.root.getWorldPosition(new Vector3()).setY(1.0), 2.0, 0.55); }
           ring = 3; const w = ctx.player(s.alive[0]); hud.banner(`${w ? w.name : ''} rung chuông vàng!`); ctx.sound.win(); }
         if (s.st === 'q' && (lastSt !== 'q' || prevQ !== s.qi)) ctx.sound.count(1);
         lastSt = s.st;
