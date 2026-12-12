@@ -6,10 +6,10 @@
 // - Ai giải đúng trước được nhiều điểm: thứ 1: 5, thứ 2: 4, thứ 3: 3, sau đó 2. Hết 17 giây đầu máy gợi ý chữ đầu
 //   mỗi tiếng, còn 15 giây gợi ý thêm chữ cuối. Ván 8 câu (anh chốt 12/12), điểm cao nhất thắng.
 import { Group, Mesh, BoxGeometry, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Vector3, CylinderGeometry } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js?v=351c70cb';
-import { BANK, META, byFresh, markSeen } from '../bo-cau.js?v=351c70cb';
+import { makeToHe, mat } from '../scene.js?v=7feaad5a';
+import { BANK, META, byFresh, markSeen } from '../bo-cau.js?v=7feaad5a';
 
-const CD = 8000, T_Q = 45000, H1 = 28000, H2 = 15000, T_RV = 6000, NQ = 8, MAXL = 17, COLS = 7;
+const CD = 12000, T_Q = 45000, H1 = 28000, H2 = 15000, T_RV = 6000, NQ = 8, MAXL = 17, COLS = 7;
 const IMG = (k) => `assets/anh-do/tn/${k}.jpg`;
 // chữ in không dấu: Ă/Â → A, Đ → D …
 export const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase();
@@ -47,10 +47,9 @@ export default {
   id: 'duoihinh', name: 'Đuổi hình bắt chữ', sub: 'Nhìn tranh điền chữ · nhanh tay', minP: 2,
   hint: 'Nhìn tranh, đoán câu thành ngữ rồi bấm chữ cái điền vào ô. Ai điền đúng nhanh nhất được nhiều điểm nhất.',
   guide: [
-    'Bức tranh vẽ cả một câu thành ngữ, tục ngữ. Ví dụ chó gặm đá, gà mổ sỏi = CHÓ ĂN ĐÁ GÀ ĂN SỎI.',
-    'Bấm chữ cái ở rổ để điền vào ô (chữ không dấu). Bấm ô đã điền để trả chữ về. Điền đủ là tự nộp.',
-    'Sai thì ô rung đỏ, cứ sửa tiếp đến hết giờ. Lâu quá máy sẽ gợi ý chữ đầu mỗi tiếng.',
-    'Đúng thứ nhất 5 điểm, thứ hai 4, thứ ba 3, sau đó 2. Hết 8 câu ai nhiều điểm nhất thắng.',
+    'Nhìn tranh, đoán câu thành ngữ. Ví dụ: chó gặm đá, gà mổ sỏi = CHÓ ĂN ĐÁ GÀ ĂN SỎI.',
+    'Bấm chữ ở rổ để điền, bấm lại ô để trả chữ. Điền đủ là tự nộp.',
+    'Đúng càng sớm càng nhiều điểm. Hết 8 câu, ai nhiều điểm nhất thắng.',
   ],
   init(players, opt, room, ctx) {
     const ids = players.map(p => p.id);
