@@ -159,7 +159,7 @@ export default {
     const n = snap.ids.length;
     snap.ids.forEach((id, i) => {
       const p = ctx.player(id); if (!p) return;
-      const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : ''));
+      const ch = makeToHe(p.color, p.name + (id === me.id ? ' (bạn)' : '')); ch.noAir = true; // ăn mừng nhún nhanh: không tự đổi dáng nhảy/rơi (G67)
       const x = (i - (n - 1) / 2) * Math.min(0.85, 4.4 / Math.max(1, n - 1 || 1));
       ch.root.position.set(x, 0, 0.9 + (i % 2) * 0.25); ch.root.scale.setScalar(0.72);
       ch.tag.visible = false; ch.nm = id === me.id ? 'Bạn' : p.name;
