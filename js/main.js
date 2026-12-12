@@ -1,18 +1,18 @@
-import { buildSanVao } from './san-vao.js';
-import './xoay.js';
-import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV } from './scene.js';
-import { hostRoom, joinRoom, newCode, cleanCode } from './net.js';
-import { sound } from './sound.js';
-import keoco from './games/keo-co.js';
-import baobo from './games/bao-bo.js';
-import duaghe from './games/dua-ghe.js';
-import cotmo from './games/cot-mo.js';
-import bitmat from './games/bit-mat.js';
-import duoihinh from './games/duoi-hinh.js';
-import rungchuong from './games/rung-chuong.js';
-import khieng from './games/khieng.js';
+import { buildSanVao, makeBong } from './san-vao.js?v=351c70cb';
+import './xoay.js?v=351c70cb';
+import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=351c70cb';
+import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=351c70cb';
+import { sound } from './sound.js?v=351c70cb';
+import keoco from './games/keo-co.js?v=351c70cb';
+import baobo from './games/bao-bo.js?v=351c70cb';
+import duaghe from './games/dua-ghe.js?v=351c70cb';
+import cotmo from './games/cot-mo.js?v=351c70cb';
+import bitmat from './games/bit-mat.js?v=351c70cb';
+import duoihinh from './games/duoi-hinh.js?v=351c70cb';
+import rungchuong from './games/rung-chuong.js?v=351c70cb';
+import khieng from './games/khieng.js?v=351c70cb';
 import { Group, Mesh, BoxGeometry, Vector3 } from '../vendor/three.min.js';
-import { loadBank, getSeen } from './bo-cau.js';
+import { loadBank, getSeen } from './bo-cau.js?v=351c70cb';
 loadBank(); // kho câu đố ở data/bo-cau (thêm bộ mới không sửa mã)
 
 // Bầu cua (12/12) và Đua ghe (đợt chốt 3, anh Long thấy không hay) giữ mã, ẩn khỏi danh sách
@@ -46,7 +46,9 @@ if (qs.get('color')) me.color = +qs.get('color') % 6;
 
 const stage = new Stage($('#view'));
 // nhân vật mới nạp xong (vài trăm KB) thì thay nhân vật đang đứng ở màn chào
-loadNV().then(() => { if (homeCh && homeCh.root.parent && !homeCh.nv) homeChar(); });
+// Chỉ có nhân vật chibi (G71). Lỗi mạng thì thử lại 3 lần; nạp xong mới đứng ra màn chào.
+async function needNV() { for (let i = 0; ; i++) { try { return await loadNV(); } catch (e) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 1500)); } } }
+needNV().then(() => { if (screen === 'home') homeChar(); }).catch(() => toast('Mạng yếu, chưa tải được nhân vật. Tải lại trang nhé.', 6000));
 const panel = $('#panel');
 const hud = makeHud();
 let link = null, role = null, S = null, view = null, viewKey = '', lastHostMsg = 0, screen = '';
@@ -120,18 +122,19 @@ function showHome(msg) {
 let homeCh = null;
 function homeChar() {
   stage.clear();
-  if (qs.get('mau')) return import('./mau-nv.js').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
+  if (qs.get('mau')) return import('./mau-nv.js?v=351c70cb').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
     const mm = makeMau(qs.get('mau'), COLORS[me.color].hex); stage.layer.add(mm.root);
     if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
     stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18); stage.onResize();
     let t = 0; stage.frameFns.add(dt => { t += dt; mm.root.rotation.y = Math.sin(t * 0.8) * 0.4; mm.update(dt); });
   });
-  const ch = homeCh = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0.16, 0); // đứng trên đài sen
-  ch.armR.rotation.z = 2.4; ch.face('cuoi');
   buildSanVao(stage, { noel: NOEL }); // sân đình nhỏ: sang hơn (anh Long 12/12)
   if (NOEL) xmasCorner(stage, -1.75, -2.2, 0.42);
   stage.onResize = () => stage.fit(new Vector3(0, 1.0, -0.6), 1.25, 1.35, 0.2);
   stage.onResize();
+  if (!nvReady()) { const b = makeBong(); b.root.position.set(0, 0.16, 0); stage.layer.add(b.root); stage.frameFns.add(b.tick); homeCh = null; return; } // chưa nạp xong: bóng mờ
+  const ch = homeCh = makeToHe(me.color, null); stage.layer.add(ch.root); ch.root.position.set(0, 0.16, 0); // đứng trên đài sen
+  ch.armR.rotation.z = 2.4; ch.face('cuoi');
   let t = 0; stage.frameFns.add(dt => { t += dt; ch.root.rotation.y = Math.sin(t * 0.8) * 0.5; ch.armR.rotation.z = 2.4 + Math.sin(t * 6) * 0.3; ch.body.position.y = Math.abs(Math.sin(t * 2)) * 0.05; });
   ch.noAir = true;
 }
@@ -142,6 +145,8 @@ function busy(text) { const t = ++tok; panel.innerHTML = `<div class="busy"><div
 // ================= CHỦ PHÒNG =================
 async function createRoom() {
   const t = busy('Đang mở phòng…');
+  try { await needNV(); } catch { if (t === tok) showHome('Mạng yếu, chưa tải được nhân vật. Thử lại nhé.'); return; }
+  if (t !== tok) return;
   const code = newCode();
   let l;
   try {
@@ -249,6 +254,8 @@ function broadcast() {
 // ================= NGƯỜI VÀO =================
 async function doJoin(code) {
   const t = busy(`Đang tìm phòng ${code}…`);
+  try { await needNV(); } catch { if (t === tok) showHome('Mạng yếu, chưa tải được nhân vật. Thử lại nhé.'); return; }
+  if (t !== tok) return;
   try {
     const { link: l, first } = await joinRoom(code, { id: me.id, name: me.name, color: me.color, j: 1 }, guestHandle, setConn);
     if (t !== tok) { try { l.send({ t: 'bye', id: me.id }); l.close(); } catch {} return; }
