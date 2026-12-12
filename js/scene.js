@@ -28,32 +28,51 @@ if (NOEL) document.documentElement.classList.add('noel');
 
 // Vân đất sét: vết miết ngón tay (vòng cung mảnh) + lốm đốm, dùng chung mọi vật liệu.
 // Cùng một tấm vẽ làm cả màu (map) lẫn vân nổi (bumpMap) → nhìn như nặn tay, không trơn như nhựa.
-const clayCanvas = (() => {
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-  x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, S, S);
-  const wrap = (fn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { x.save(); x.translate(dx, dy); fn(); x.restore(); } };
-  for (let i = 0; i < 420; i++) {
-    const cx = Math.random() * S, cy = Math.random() * S, r = 1.5 + Math.random() * 6, a = 0.03 + Math.random() * 0.07;
-    const dark = Math.random() < 0.55, rot = Math.random() * 3, k = 0.4 + Math.random() * 0.6;
-    wrap(() => { x.fillStyle = dark ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a * 1.4})`; x.beginPath(); x.ellipse(cx, cy, r, r * k, rot, 0, 7); x.fill(); });
-  }
-  // vết vân tay: chùm 4–7 cung tròn đồng tâm
-  for (let i = 0; i < 26; i++) {
-    const cx = Math.random() * S, cy = Math.random() * S, a0 = Math.random() * 6.3, span = 0.8 + Math.random() * 1.4, n = 4 + (Math.random() * 4 | 0);
-    wrap(() => { x.lineWidth = 1.1; for (let j = 0; j < n; j++) { x.strokeStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.04})`; x.beginPath(); x.arc(cx, cy, 5 + j * 2.6, a0, a0 + span); x.stroke(); } });
-  }
-  return c;
+// ĐẤT SÉT ĐẬM (anh Long 12/12 "làm đi"): một bộ vết nặn vẽ 2 lần — tấm màu nhẹ tay, tấm vân nổi đậm.
+// Vết: ngón cái ấn (lõm tròn có gờ sáng), vân tay cung đồng tâm, vết miết dài, hạt lấm tấm.
+const clayMarks = (() => {
+  const S = 512, R = Math.random, L = [];
+  for (let i = 0; i < 70; i++) L.push(['dent', R() * S, R() * S, 9 + R() * 20, 0.55 + R() * 0.4, R() * 3.2]);
+  for (let i = 0; i < 520; i++) L.push(['blot', R() * S, R() * S, 2 + R() * 9, 0.4 + R() * 0.6, R() * 3.2, R() < 0.55]);
+  for (let i = 0; i < 26; i++) L.push(['print', R() * S, R() * S, R() * 6.3, 0.9 + R() * 1.6, 5 + (R() * 5 | 0)]);
+  for (let i = 0; i < 0; i++) L.push(['smear', R() * S, R() * S, R() * 3.2, 18 + R() * 40]);
+  for (let i = 0; i < 1400; i++) L.push(['dot', R() * S, R() * S, 0.6 + R() * 1.1]);
+  return { S, L };
 })();
-const clayTex = (() => { const t = new CanvasTexture(clayCanvas); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; return t; })(); // 1000 = RepeatWrapping
-const clayBump = (() => { const t = new CanvasTexture(clayCanvas); t.wrapS = t.wrapT = 1000; return t; })();
-const mats = new Map();
+function clayDraw(k) { // k: độ đậm (màu 0.45, vân nổi 1)
+  const { S, L } = clayMarks, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  x.fillStyle = '#f2f2f2'; x.fillRect(0, 0, S, S);
+  const wrap = (fn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { x.save(); x.translate(dx, dy); fn(); x.restore(); } };
+  for (const e of L) wrap(() => {
+    if (e[0] === 'dent') { const [, cx, cy, r, q, rot] = e; x.translate(cx, cy); x.rotate(rot); x.scale(1, q);
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(0,0,0,${0.32 * k})`); g.addColorStop(0.7, `rgba(0,0,0,${0.12 * k})`); g.addColorStop(0.86, `rgba(255,255,255,${0.35 * k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); }
+    else if (e[0] === 'blot') { const [, cx, cy, r, q, rot, dark] = e; x.fillStyle = dark ? `rgba(0,0,0,${0.09 * k})` : `rgba(255,255,255,${0.16 * k})`; x.beginPath(); x.ellipse(cx, cy, r, r * q, rot, 0, 7); x.fill(); }
+    else if (e[0] === 'print') { const [, cx, cy, a0, span, n] = e; x.lineWidth = 1.4; for (let j = 0; j < n; j++) { x.strokeStyle = `rgba(0,0,0,${0.2 * k})`; x.beginPath(); x.arc(cx, cy, 4 + j * 3, a0, a0 + span); x.stroke(); } }
+    else if (e[0] === 'smear') { const [, cx, cy, rot, len] = e; x.translate(cx, cy); x.rotate(rot); x.lineCap = 'round';
+      x.lineWidth = 3; x.strokeStyle = `rgba(0,0,0,${0.16 * k})`; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len / 2, 6, len, 0); x.stroke();
+      x.lineWidth = 2; x.strokeStyle = `rgba(255,255,255,${0.28 * k})`; x.beginPath(); x.moveTo(0, 3); x.quadraticCurveTo(len / 2, 9, len, 3); x.stroke(); }
+    else { const [, cx, cy, r] = e; x.fillStyle = `rgba(40,25,15,${k < 1 ? 0.05 : 0.3})`; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+  });
+  return c;
+}
+const clayTex = (() => { const t = new CanvasTexture(clayDraw(0.45)); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(1.5, 1.5); return t; })(); // 1000 = RepeatWrapping
+const clayBump = (() => { const t = new CanvasTexture(clayDraw(1)); t.wrapS = t.wrapT = 1000; t.repeat.set(1.5, 1.5); return t; })();
+// Mép méo như nặn tay: đẩy nhẹ đỉnh khối theo hướng từ tâm ra (cùng vị trí → cùng độ đẩy, không hở mép hộp)
+const clayLump = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    float clw = sin(position.x * 7.1 + position.y * 2.3) * sin(position.y * 6.7 + position.z * 4.9) * sin(position.z * 8.3 + position.x * 3.7);
+    transformed += normalize(position + vec3(0.0001)) * clw * 0.035;`);
+};const mats = new Map();
 // plain = mặt rộng (biển, cát, đồi): không dán vân để khỏi loang lổ
 export function mat(hex, rough = 0.85, plain = false) {
   const k = hex + rough + plain;
   if (!mats.has(k)) {
-    const o = { color: new Color(hex), roughness: Math.max(0.78, rough), metalness: 0, map: plain ? null : clayTex };
-    if (!plain && GFX.q === 'cao') { o.bumpMap = clayBump; o.bumpScale = 0.6; }
-    mats.set(k, new MeshStandardMaterial(o));
+    const o = { color: new Color(hex), roughness: Math.max(0.9, rough), metalness: 0, map: plain ? null : clayTex };
+    if (!plain && GFX.q === 'cao') { o.bumpMap = clayBump; o.bumpScale = 2.2; }
+    const mt = new MeshStandardMaterial(o);
+    if (!plain) { mt.onBeforeCompile = clayLump; mt.customProgramCacheKey = () => 'clay'; }
+    mats.set(k, mt);
   }
   return mats.get(k);
 }
