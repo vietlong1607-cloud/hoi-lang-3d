@@ -138,7 +138,7 @@ export default {
         btn.disabled = !myTeam || s.st !== 'go';
         if (s.st === 'end' && !boomed) {
           boomed = true;
-          if (s.win !== 'draw') { const sd = s.win === 'red' ? -1 : 1; confetti(stage, new Vector3(ropeG.position.x + sd * (1.35 + 0.85 * (maxN - 1) / 2), 1.8, 0), 80, 1.2); }
+          if (s.win !== 'draw') { const sd = s.win === 'red' ? -1 : 1, wx = ropeG.position.x + sd * (1.35 + 0.85 * (maxN - 1) / 2); confetti(stage, new Vector3(wx, 1.8, 0), 80, 1.2); stage.shake(0.8); stage.focus(new Vector3(wx, 0.8, 0), 1.8, 0.4, 0.25); }
           for (const ch of chars.values()) if (s.win !== 'draw' && (s.win === 'red') !== (ch.side < 0)) dust(stage, new Vector3(ropeG.position.x + ch.root.position.x, 0, ch.root.position.z), 7, 0.8);
         }
         if (s.st === 'end') hud.banner(s.win === 'draw' ? 'Hoà!' : s.win === 'red' ? 'Đội Đỏ thắng!' : 'Đội Xanh thắng!');
