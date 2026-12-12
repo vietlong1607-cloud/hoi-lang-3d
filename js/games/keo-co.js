@@ -1,8 +1,8 @@
 // KÉO CO: 2 đội Đỏ / Xanh, bấm nhanh. Luật lực ở keo-co-luat.js (giằng co theo hiệu số, đội thua hồi nhẹ, tối đa 60 giây).
 import { Group, Mesh, CylinderGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, dust } from '../scene.js?v=7feaad5a';
-import { phuon, trongHoi, tm } from '../hoi.js?v=7feaad5a';
-import { DUR, pullStep, judge } from './keo-co-luat.js?v=7feaad5a';
+import { makeToHe, mat, confetti, dust } from '../scene.js?v=dceed434';
+import { phuon, trongHoi, tm } from '../hoi.js?v=dceed434';
+import { DUR, pullStep, judge } from './keo-co-luat.js?v=dceed434';
 
 const CD = 12000, CAP = 14;
 
