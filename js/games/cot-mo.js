@@ -1,8 +1,8 @@
 // LEO CỘT MỠ: mỗi người 1 cột trơn. Vuốt LÊN để leo (chỉ tính phần vuốt lên, có trần tốc độ),
 // không vuốt là tụt dần vì mỡ trơn. Ai giật được cờ trên đỉnh trước thắng; hết giờ xếp theo độ cao.
 import { Group, Mesh, CylinderGeometry, BoxGeometry, SphereGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti } from '../scene.js?v=dceed434';
-import { tm } from '../hoi.js?v=dceed434';
+import { makeToHe, mat, confetti } from '../scene.js?v=61cdf7f9';
+import { tm } from '../hoi.js?v=61cdf7f9';
 import { MeshBasicMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, TorusGeometry, ConeGeometry } from '../../vendor/three.min.js';
 // vân mỡ bóng chảy dọc cột (vẽ 1 lần)
 let GREASE = null;
