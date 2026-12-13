@@ -2,8 +2,8 @@
 // Ruộng lúa hai bên bờ, mương nước có cầu tre (có tay vịn, không rơi), lũy tre, giếng làng có cần vọt, ngõ gạch hẹp,
 // cổng làng: bỏ, vì máy quay nhìn từ sau lưng nên cột cổng che người khiêng, sân đình + dân làng ở đích. Máy yếu (GFX khác 'cao') giảm số lượng.
 import { Group, Mesh, InstancedMesh, Object3D, Color, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from '../../vendor/three.min.js';
-import { tm, makeCrowd, longDen } from '../hoi.js?v=dceed434';
-import { chua } from './khieng-canh.js?v=dceed434';
+import { tm, makeCrowd, longDen } from '../hoi.js?v=61cdf7f9';
+import { chua } from './khieng-canh.js?v=61cdf7f9';
 
 const rnd = (() => { let s = 4242; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const _o = new Object3D(), _c = new Color();
