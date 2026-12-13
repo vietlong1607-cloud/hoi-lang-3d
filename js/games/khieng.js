@@ -6,9 +6,9 @@
 // - Mỗi màn: về nhất 3 điểm, nhì 2, ba 1. Hết 3 màn đội nhiều điểm nhất thắng (bằng điểm thì đội ít giây hơn).
 // - Người DẺO (anh Long dặn): thân lắc lư theo đà, đầu lúc lắc, tay co giãn bám đòn khiêng, rơi thì lộn nhào.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, nameTag, GFX } from '../scene.js?v=61cdf7f9';
-import { buildSea, bridgeDress } from './khieng-canh.js?v=61cdf7f9';
-import { BUN, bunPose, bunArm } from './khieng-bun.js?v=61cdf7f9';
+import { makeToHe, mat, confetti, nameTag, GFX } from '../scene.js?v=713824b9';
+import { buildSea, bridgeDress } from './khieng-canh.js?v=713824b9';
+import { BUN, bunPose, bunArm } from './khieng-bun.js?v=713824b9';
 const CLOSE = (() => { try { return localStorage.bunCam === '1'; } catch { return false; } })(); // chỉ để quay video mẫu
 
 const CD = 12000, CD_MAN = 3000, T_M = 100000, T_MV = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3;
