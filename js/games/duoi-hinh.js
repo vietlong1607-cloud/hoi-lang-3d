@@ -6,8 +6,8 @@
 // - Ai giải đúng trước được nhiều điểm: thứ 1: 5, thứ 2: 4, thứ 3: 3, sau đó 2. Hết 17 giây đầu máy gợi ý chữ đầu
 //   mỗi tiếng, còn 15 giây gợi ý thêm chữ cuối. Ván 8 câu (anh chốt 12/12), điểm cao nhất thắng.
 import { Group, Mesh, BoxGeometry, PlaneGeometry, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, Vector3, CylinderGeometry } from '../../vendor/three.min.js';
-import { makeToHe, mat } from '../scene.js?v=dceed434';
-import { BANK, META, byFresh, markSeen } from '../bo-cau.js?v=dceed434';
+import { makeToHe, mat } from '../scene.js?v=61cdf7f9';
+import { BANK, META, byFresh, markSeen } from '../bo-cau.js?v=61cdf7f9';
 
 const CD = 12000, T_Q = 45000, H1 = 28000, H2 = 15000, T_RV = 6000, NQ = 8, MAXL = 17, COLS = 7;
 const IMG = (k) => `assets/anh-do/tn/${k}.jpg`;
