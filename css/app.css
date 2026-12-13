@@ -332,6 +332,29 @@ body[data-screen="home"] #panel, body[data-screen="room"] #panel { max-height: 4
 .kk-pad::before { content: '▲'; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); color: #c9a467; font-size: 13px; }
 .kk-knob { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a6e, #d8452f); box-shadow: 0 3px 0 #8f2a1c; pointer-events: none; }
 #kk-m { white-space: nowrap; }
+/* Khiêng Noel (13/12): 1 nút hành động to (NHẢY / ĐỠ ÔNG) thay 2 nút NHẢY + GIỮ */
+.kk-info .dh-top { flex-wrap: wrap; gap: 0 8px; } .kk-info #kk-team { white-space: nowrap; font-size: 13px; }
+.kk-padw { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.kk-padw small { font-size: 11px; font-weight: 700; color: #8a6a42; }
+.kk-act { flex: none; width: 96px; height: 96px; border-radius: 50%; border: 5px solid #fff3c4; background: radial-gradient(circle at 35% 30%, #4f8fd8, #2f6fb8 70%); color: #fff; font: 900 19px/1.05 system-ui, sans-serif; box-shadow: 0 5px 0 #1d4a80, 0 8px 18px rgba(0,0,0,.25); touch-action: none; user-select: none; -webkit-user-select: none; }
+.kk-act:active, .kk-act.on { transform: translateY(3px) scale(.95); box-shadow: 0 2px 0 #1d4a80; }
+.kk-act.lift { background: radial-gradient(circle at 35% 30%, #ffd36a, #e8a02a 70%); color: #5a2e0a; border-color: #fff; box-shadow: 0 5px 0 #a86a14, 0 0 0 6px rgba(255, 200, 80, .45); animation: kkPulse 0.9s ease-in-out infinite; }
+.kk-act.lift.on { animation: none; }
+@keyframes kkPulse { 50% { box-shadow: 0 5px 0 #a86a14, 0 0 0 14px rgba(255, 200, 80, .15); } }
+/* MÀN NGANG: bảng thành lớp nút đè lên cảnh, cảnh 3D tràn màn; tay trái cần gạt góc trái dưới, tay phải nút to góc phải dưới */
+@media (orientation: landscape) {
+  body[data-screen="play"] #panel:has(.kk-ui) { position: fixed; inset: 0; flex: none; width: auto; height: auto; max-height: none; padding: 0; background: none; box-shadow: none; border-radius: 0; overflow: visible; pointer-events: none; z-index: 3; display: block; }
+  .kk-ui .kk-info { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(58px + env(safe-area-inset-left)); width: min(250px, 30vw); padding: 5px 10px 2px; border-radius: 14px; background: rgba(251, 244, 230, .9); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+  .kk-ui .dh-top { flex-wrap: wrap; gap: 0 6px; font-size: 13px; } .kk-ui .dh-top #kk-team { flex: 1 1 100%; font-size: 12px; }
+  .kk-ui .kk-dist { height: 18px; margin: 2px 0 4px; font-size: 10px; } .kk-ui .kk-dist b { height: 24px; top: -3px; } .kk-ui .kk-dist span { top: 2px; }
+  .kk-ui .kk-padw { position: absolute; left: calc(18px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); pointer-events: auto; }
+  .kk-ui .kk-pad, body[data-screen="play"] .kk-ui .kk-row .kk-pad { width: min(150px, 36vh); height: min(150px, 36vh); background: radial-gradient(circle, rgba(255, 248, 230, .55) 0 55%, rgba(240, 223, 184, .7) 56%); }
+  .kk-ui .kk-padw small { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  .kk-ui .kk-act { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); width: min(124px, 32vh); height: min(124px, 32vh); font-size: 22px; pointer-events: auto; }
+  .kk-ui .note, body[data-screen="play"] .kk-ui .kk-row .note { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(40vw, calc(100vw - 2 * (min(150px, 36vh) + 50px))); padding: 4px 12px; border-radius: 12px; background: rgba(255, 250, 240, .9); font-size: 14px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+  .kk-ui .note:empty { display: none; }
+  body:has(#hud-hint:not([hidden])) .kk-ui .kk-info, body:has(#hud-hint:not([hidden])) .kk-ui .note { display: none; } /* bảng luật lúc đếm ngược không bị đè */
+}
 
 /* ---------- KHỔ NGANG (12/12): cảnh rộng bên trái, bảng điều khiển dọc bên phải ----------
    Máy ngang thấp (≤520px cao): bỏ khung 560px, xếp hàng ngang. Trận đấu: cần gạt bịt mắt sang trái → 2 tay 2 bên. */
