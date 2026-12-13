@@ -6,8 +6,8 @@ import {
   DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
   MeshToonMaterial, DataTexture, RedFormat, NearestFilter
 } from '../vendor/three.min.js';
-import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=dceed434';
-import { buildHoi, groundTex, tm } from './hoi.js?v=dceed434';
+import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=61cdf7f9';
+import { buildHoi, groundTex, tm } from './hoi.js?v=61cdf7f9';
 export { loadNV, nvReady };
 
 export const COLORS = [
@@ -61,9 +61,15 @@ function m(geo, hex, s, p, rough) {
 export class Stage {
   constructor(el) {
     this.el = el;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    try { this.r = new WebGLRenderer({ antialias: dpr < 1.5, powerPreference: 'low-power' }); }
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    try { this.r = new WebGLRenderer({ antialias: dpr < 1.5, powerPreference: 'high-performance' }); }
     catch (e) { el.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:600 18px sans-serif;color:#3a2a1a;background:#bfe6dc">Máy chưa mở được hình 3D.<br>Anh/chị tải lại trang giúp nhé.</div>'); throw e; }
+    // CARD RỜI MẠNH (anh Long đổi máy RTX 13/12): bỏ mức 'vua' máy cũ đã lưu, bóng nét gấp đôi, viền mịn, độ nét tới 2x
+    try { const gl = this.r.getContext(), ex = gl.getExtension('WEBGL_debug_renderer_info'), gpu = ex ? gl.getParameter(ex.UNMASKED_RENDERER_WEBGL) : '';
+      GFX.hi = /RTX|GTX 1[6-9]|Radeon RX|Apple M\d/i.test(gpu);
+      if (GFX.hi && !GFX.forced && GFX.q === 'vua') { GFX.q = 'cao'; try { localStorage.removeItem(QK); } catch {} }
+      if (GFX.hi && GFX.q === 'cao') dpr = Math.min(window.devicePixelRatio || 1, 2);
+    } catch {}
     this.r.setPixelRatio(dpr);
     this.r.outputColorSpace = SRGBColorSpace;
     el.appendChild(this.r.domElement);
@@ -80,7 +86,8 @@ export class Stage {
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = 1; // PCF
       sun.castShadow = true;
       const sc = sun.shadow.camera; sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16; sc.near = 1; sc.far = 40;
-      sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 3; sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
+      if (GFX.hi) this.r.shadowMap.type = 2; // PCF mềm
+      sun.shadow.mapSize.set(GFX.hi ? 2048 : 1024, GFX.hi ? 2048 : 1024); sun.shadow.radius = 3; sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
     }
     this.world = buildIsland(); this.scene.add(this.world);
     this.water = this.world.userData.water;
@@ -90,8 +97,11 @@ export class Stage {
     this.fps = 60; this._fc = 0; this._ft = this.last;
     new ResizeObserver(() => this.resize()).observe(el);
     this.resize();
+    // ?raf=16: chạy theo hẹn giờ thay vì nhịp màn hình — chỉ cho máy quay video thử (cửa sổ ẩn vẫn chạy đủ nhịp); người chơi không có tham số này
+    const RAFT = +new URLSearchParams(location.search).get('raf') || 0;
+    const next = RAFT ? (f) => setTimeout(() => f(performance.now()), RAFT) : (f) => requestAnimationFrame(f);
     const loop = (t) => {
-      requestAnimationFrame(loop);
+      next(loop);
       if (document.hidden) return;
       const dt = Math.min(0.05, (t - this.last) / 1000); this.last = t;
       preNV(dt);
@@ -106,7 +116,7 @@ export class Stage {
       if (cs) { this.cam.position.copy(cs[0]); this.cam.quaternion.copy(cs[1]); }
       this._fc++; if (t - this._ft > 1000) { this.fps = this._fc; this._fc = 0; this._ft = t; this.watchFps(t); }
     };
-    requestAnimationFrame(loop);
+    next(loop);
   }
   // mọi khối đặc trong sân chơi đổ bóng + hứng bóng (bỏ qua nhãn tên, bóng giả, vật trong suốt)
   shadowAll() {
