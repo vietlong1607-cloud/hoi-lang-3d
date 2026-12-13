@@ -2,8 +2,8 @@
 // Con trỏ chạy qua lại; bấm khi trỏ nằm trong khoảng XANH = nhảy 1 bước, ô VÀNG giữa = nhảy 2 bước,
 // bấm ngoài khoảng = vấp ngã. Đường đua chạy LÊN phía trên màn hình. Chủ phòng chọn quãng đường.
 import { Group, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, confetti, dust, GFX } from '../scene.js?v=dceed434';
-import { buildTrack, makeSack, poseJump, landed, landRing, sackPrint, makeStars, tickStars, makeWind } from './bao-bo-canh.js?v=dceed434';
+import { makeToHe, confetti, dust, GFX } from '../scene.js?v=61cdf7f9';
+import { buildTrack, makeSack, poseJump, landed, landRing, sackPrint, makeStars, tickStars, makeWind } from './bao-bo-canh.js?v=61cdf7f9';
 
 const SL = 0.5, LANE = 0.85, FALL = 0.9, DUR = 90000, CD = 12000; // chuẩn bị 12s (~2s nạp màn) = người chơi thấy hướng dẫn đủ 10s (Long 12/12)
 const AIR1 = 0.34, AIR2 = 0.5; // thời gian bay khi nhảy 1 / 2 bước
