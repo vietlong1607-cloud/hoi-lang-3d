@@ -7,14 +7,15 @@
 // - Va chướng ngại, sụp ổ gà, chao quá mạnh: ÔNG VĂNG khỏi kiệu kêu oai oái, rơi thêm quà; cả hai cùng giữ GIỮ để đặt ông lên lại.
 // - GIỮ: bước rón rén (chậm một nửa), kiệu đỡ lắc.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, dust, GFX, xmasTree, giftBox, nameTag } from '../scene.js?v=dceed434';
-import { buildLang, laneDress, canVot, conGa } from './khieng-lang.js?v=dceed434';
-import { bunPose, bunArm } from './khieng-bun.js?v=dceed434';
+import { makeToHe, mat, confetti, dust, GFX, xmasTree, giftBox, nameTag } from '../scene.js?v=61cdf7f9';
+import { buildLang, laneDress, canVot, conGa } from './khieng-lang.js?v=61cdf7f9';
+import { bunPose, bunArm } from './khieng-bun.js?v=61cdf7f9';
 
 const CD = 12000, T_M = 120000, T_END = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3, HOLD_SP = 0.5;
-const LANEW = 3.4, Y0 = 0.3, ORIGIN_Z = -16, TRIP_MS = 1500, HET_MS = 2200, BAD_MS = 260, QUA = 6;
+const LANEW = 1.65, SANTA_S = 0.66,Y0 = 0.3, ORIGIN_Z = -16, TRIP_MS = 1500, HET_MS = 2200, BAD_MS = 260, QUA = 6;
 const JUMP_MS = 650, JUMP_H = 0.42, SYNC_MS = 350, LIFT_MS = 900, SHOULDER = 1.02;
-const TEAMC = ['#2f6fb8', '#4f9d3a', '#e8892e', '#7b4fb0']; // đồng phục phường khiêng (tránh đỏ: ông Noel đỏ)
+// Đủ 6 người: 3 kiệu × 2 người (kiệu có đòn trước/sau nên mỗi người một đầu đòn; 3 kiệu đua song song cho vui).
+// Góc máy thử (anh Long chọn): localStorage.kkcam = 'a' góc chung · 'b' sau-cao nhìn dọc đường · 'c' ngang hông kiểu đường đua cuộn.
 
 const MAN = { name: 'Khiêng ông Noel qua làng',
   pts: [[0, 0], [0, -2.6], [0, -8.8], [0, -12.6], [0.8, -14.0], [0.8, -17.6], [-0.6, -19.2], [-0.6, -22.4], [-0.6, -25]],
@@ -112,15 +113,15 @@ export default {
         tm.spd = (tm.spd || 0) + (spd - (tm.spd || 0)) * Math.min(1, sec * 5);
         const hf = (g.hold[tm.ids[0]] ? 0.5 : 0) + (g.hold[tm.ids[1]] ? 0.5 : 0);
         const e = Math.max(0, Math.abs(d - L) - 0.4);
-        const grow = e * 1.9 + Math.max(0, tm.spd - 1.3) * 0.7;
+        const grow = e * 1.9 + Math.max(0, tm.spd - 2.4) * 0.7; /* đi đều tay không rơi quà; chỉ giật/chạy cuống mới lắc */
         // bước lên/xuống bậc mà không nhảy: kiệu xóc
         [pa, pb].forEach((p, k) => { const y = yAt(p.s); if (tm.ly && Math.abs(y - tm.ly[k]) > 0.05 && !air[k]) tm.lac += 0.28; (tm.ly || (tm.ly = [y, y]))[k] = y; });
         // nhảy lệch nhịp: kiệu chao mạnh
-        if (tm.jp && g.el - tm.jp.t > SYNC_MS) { tm.jp = null; tm.lac += 0.7; tm.chao++; }
+        if (tm.jp && g.el - tm.jp.t > SYNC_MS) { tm.jp = null; tm.lac += 0.55; tm.chao++; tm.qua--; tm.rot++; } // nhảy lệch nhịp: kiệu chao, rơi ngay 1 gói quà
         if (tm.crCd > 0) { tm.crCd -= dt; tm.lac = Math.max(0, tm.lac - sec * 0.5); } else tm.lac = Math.max(0, Math.min(1.3, tm.lac + (grow * (1 - 0.65 * hf) - (0.38 + 0.5 * hf)) * sec));
         if (tm.hitCd > 0) tm.hitCd -= dt;
-        let why = '';
-        if (tm.lac >= 1.15) why = 'chao'; // chao quá mạnh: ông văng
+        let why = tm.qua <= 0 ? 'het' : '';
+        if (why) { /* hết quà vì nhảy lệch */ } else if (tm.lac >= 1.15) why = 'chao'; // chao quá mạnh: ông văng
         else if (tm.lac >= 1) { tm.qua--; tm.rot++; tm.lac = 0.45; tm.crCd = 1200; if (tm.qua <= 0) why = 'het'; }
         // --- va chướng ngại (đang nhảy thì qua được gà/vịt/ổ gà, không qua được cần vọt) ---
         if (!why && tm.grace <= 0 && tm.hitCd <= 0) {
@@ -176,14 +177,18 @@ export default {
     const obsV = [], trees = [];
     const holeM = mat('#4a3420', 0.95), holeRim = mat('#8a6a42', 0.95);
     const bulbC = ['#ff4d4d', '#ffd84a', '#5fd36b', '#5aa8ff'].map(c => new MeshBasicMaterial({ color: c })), bulbOff = new MeshBasicMaterial({ color: '#5a4a3a' }), bulbs = [];
+    // MỘT đường làng rộng chung cho cả 3 kiệu (anh Long/phiên mẹ 13/12: ba kiệu đi song song gần nhau, không mỗi kiệu một bờ riêng)
+    const EXW = (T - 1) * LANEW, PW = { ...P, segs: P.segs.map(g => ({ ...g, w: g.w + EXW })) };
+    { const road = new Group(); root.add(road); laneDress(road, PW, Y0, yAt, MAN.kinds); }
     for (let ti = 0; ti < T; ti++) {
       const lane = new Group(); lane.position.x = laneX(ti); root.add(lane);
-      laneDress(lane, P, Y0, yAt, MAN.kinds);
-      for (let s = 4; s < P.end - 2.5; s += 4) { const [x, z] = pointAt(s), sg = segAt(s), nx = -sg.uz, nz = sg.ux, w = sg.w / 2 + 0.18; const f = new Mesh(new BoxGeometry(0.03, 0.55, 0.03), mat('#7a5a2e')); f.position.set(x + nx * w, Y0 + yAt(s) + 0.27, z + nz * w); lane.add(f); }
-      // dây đèn Noel dọc mép đường (bóng nhỏ nhấp nháy)
-      for (let s = 0.6, i = 0; s < P.end - 1; s += 0.55, i++) { const [x, z] = pointAt(s), sg = segAt(s), w = sg.w / 2 + 0.16; const bl = new Mesh(new SphereGeometry(0.045, 6, 5), bulbC[i % 4]); bl.position.set(x - sg.uz * w, Y0 + yAt(s) + 0.5 + Math.sin(i * 1.3) * 0.04, z + sg.ux * w); bl.userData.on = bulbC[i % 4]; bl.userData.i = i; lane.add(bl); bulbs.push(bl); }
+      // cọc tre + dây đèn Noel chỉ ở hai mép ngoài của đường chung
+      for (const sd of (T === 1 ? [-1, 1] : ti === 0 ? [-1] : ti === T - 1 ? [1] : [])) {
+        for (let s = 4; s < P.end - 2.5; s += 4) { const [x, z] = pointAt(s), sg = segAt(s), w = sd * (sg.w / 2 + 0.18); const f = new Mesh(new BoxGeometry(0.03, 0.55, 0.03), mat('#7a5a2e')); f.position.set(x - sg.uz * w, Y0 + yAt(s) + 0.27, z + sg.ux * w); lane.add(f); }
+        for (let s = 0.6, i = 0; s < P.end - 1; s += 0.55, i++) { const [x, z] = pointAt(s), sg = segAt(s), w = sd * (sg.w / 2 + 0.16); const bl = new Mesh(new SphereGeometry(0.045, 6, 5), bulbC[i % 4]); bl.position.set(x - sg.uz * w, Y0 + yAt(s) + 0.5 + Math.sin(i * 1.3) * 0.04, z + sg.ux * w); bl.userData.on = bulbC[i % 4]; bl.userData.i = i; lane.add(bl); bulbs.push(bl); }
+      }
       // ổ gà
-      for (const hs of HOLES) { const [x, z] = pointAt(hs), sg = segAt(hs); const h = new Mesh(new CylinderGeometry(1, 1, 0.02, 16), holeM); h.scale.set(sg.w * 0.42, 1, 0.17); h.position.set(x, Y0 + yAt(hs) + 0.006, z); h.rotation.y = Math.atan2(sg.ux, sg.uz) + Math.PI / 2; lane.add(h); const rm = new Mesh(new TorusGeometry(1, 0.08, 4, 16), holeRim); rm.scale.set(sg.w * 0.42, 0.17, 1); rm.rotation.x = Math.PI / 2; rm.rotation.z = -(Math.atan2(sg.ux, sg.uz) + Math.PI / 2); rm.position.copy(h.position); lane.add(rm); }
+      for (const hs of HOLES) { const [x, z] = pointAt(hs), sg = segAt(hs); const h = new Mesh(new CylinderGeometry(1, 1, 0.02, 16), holeM); h.scale.set(Math.min(0.5, sg.w * 0.42), 1, 0.17); h.position.set(x, Y0 + yAt(hs) + 0.006, z); h.rotation.y = Math.atan2(sg.ux, sg.uz); lane.add(h); const rm = new Mesh(new TorusGeometry(1, 0.08, 4, 16), holeRim); rm.scale.set(Math.min(0.5, sg.w * 0.42), 0.17, 1); rm.rotation.x = Math.PI / 2; rm.rotation.z = -Math.atan2(sg.ux, sg.uz); /* G95: ổ gà NGANG đường (bề dài vuông góc hướng đi), trước đây nằm dọc trông như con thuyền đen */ rm.position.copy(h.position); lane.add(rm); }
       obsV[ti] = OBS.map(o => {
         const [ox, oz] = pointAt(o.s), sg = segAt(o.s);
         if (o.k === 'can') { const c = canVot(); c.g.position.set(ox - sg.uz * -1.35, Y0 - 0.02, oz + sg.ux * -1.35); c.g.rotation.y = Math.atan2(sg.ux, sg.uz); lane.add(c.g); return { o, c }; }
@@ -203,32 +208,37 @@ export default {
       const base = new Mesh(new BoxGeometry(0.62, 0.06, 0.62), redM); base.position.y = 0.05; tilt.add(base);
       for (const [x, z] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) { const k = new Mesh(new SphereGeometry(0.04, 8, 6), goldM); k.position.set(x, 0.1, z); tilt.add(k); }
       const back = new Mesh(new BoxGeometry(0.6, 0.38, 0.05), redM); back.position.set(0, 0.26, -0.29); tilt.add(back); // tựa lưng ghế kiệu
+      tilt.children.forEach(o => { if (o.isMesh) { o.userData.sh = 1; o.receiveShadow = true; } }); // đòn + ghế không đổ bóng: bóng dài đòn kiệu nhìn như con thuyền đen dưới đất
       const seat = new Group(); seat.position.y = 0.08; tilt.add(seat);
-      const santa = makeToHe(0, null, { santa: true }); santa.root.scale.setScalar(0.62); if (santa.anim) santa.anim('sit'); santa.root.rotation.y = 0; santa.noAir = true;
+      const santa = makeToHe(0, null, { santa: true }); santa.root.scale.setScalar(SANTA_S); if (santa.anim) santa.anim('sit'); santa.root.rotation.y = 0; santa.noAir = true;
+      { // đầu ông tự dựng: tóc bạc trùm (thay tóc đen của mẫu), mặt hồng, mắt, mũi đỏ, má hồng
+        const sh = santa.head, h2 = sh.userData.top || 0.5, w2 = sh.userData.hw || 0.3, wM = mat('#f7f4ee', 0.95), skin = mat('#f4c8a2', 0.8);
+        const hair = new Mesh(new SphereGeometry(1, 18, 12), wM); hair.scale.set(w2 * 1.06, h2 * 0.98, w2 * 1.06); hair.position.set(0, 0, -w2 * 0.06); sh.add(hair);
+        const face = new Mesh(new SphereGeometry(1, 16, 12), skin); face.scale.set(w2 * 0.78, h2 * 0.62, w2 * 0.42); face.position.set(0, -h2 * 0.02, w2 * 0.78); sh.add(face);
+        for (const sx of [-1, 1]) {
+          const e = new Mesh(new SphereGeometry(1, 8, 6), mat('#2a1a12', 0.4)); e.scale.setScalar(w2 * 0.09); e.position.set(sx * w2 * 0.3, h2 * 0.12, w2 * 1.17); sh.add(e);
+          const ck = new Mesh(new SphereGeometry(1, 8, 6), mat('#f08a8a', 0.9)); ck.scale.set(w2 * 0.14, w2 * 0.09, w2 * 0.05); ck.position.set(sx * w2 * 0.45, -h2 * 0.08, w2 * 1.12); sh.add(ck);
+          const br = new Mesh(new SphereGeometry(1, 8, 6), wM); br.scale.set(w2 * 0.18, w2 * 0.06, w2 * 0.06); br.position.set(sx * w2 * 0.3, h2 * 0.27, w2 * 1.12); sh.add(br);
+        }
+        const nose = new Mesh(new SphereGeometry(1, 10, 8), mat('#e0574a', 0.6)); nose.scale.setScalar(w2 * 0.13); nose.position.set(0, -h2 * 0.05, w2 * 1.22); sh.add(nose);
+      }
       // túi quà ôm trong lòng: số gói nhô ra = số quà còn lại (thanh máu nhìn thấy được)
-      const bag = new Group(); bag.position.set(0, 0.42, 0.2); santa.root.add(bag);
+      const bag = new Group(); bag.position.set(0, 0.16, 0.44); bag.scale.setScalar(1.6); santa.root.add(bag); // túi to, nhô hẳn ra trước bụng cho thấy rõ
       const sack = new Mesh(new SphereGeometry(0.2, 12, 10), sackM); sack.scale.set(1.15, 0.9, 0.85); bag.add(sack);
       const gifts = GIFTC.map(([c, r], i) => { const gb = giftBox(c, r, 0.17); const a = (i / QUA) * Math.PI * 2; gb.position.set(Math.cos(a) * 0.12, 0.13 + (i % 2) * 0.07, Math.sin(a) * 0.08); gb.rotation.y = a; bag.add(gb); return gb; });
       seat.add(santa.root);
-      const say = nameTag('Oai oái!', '#d23a2c', true); say.visible = false; say.position.y = 1.05; santa.root.add(say);
+      const say = nameTag('Oai oái!', '#d23a2c', true); say.visible = false; say.position.y = 1.15; say.scale.multiplyScalar(2.2); santa.root.add(say);
       it.userData = { tilt, seat, santa, gifts, say };
       return it;
     };
 
-    // ---------- người khiêng: đồng phục phường khiêng (áo + khăn đầu màu đội), không nón ----------
+    // ---------- người khiêng: ĐÚNG 6 nhân vật của game (mặt, đồ, màu riêng như mọi trò khác) — G93: không tự dựng người khác bộ ----------
     const chars = new Map(), items = [];
     snap.teams.forEach((tm, ti) => {
-      const tc = TEAMC[ti % TEAMC.length];
       tm.ids.forEach((id) => {
         const p = ctx.player(id), col = p ? p.color : 6;
-        const ch = makeToHe(col % 6, nameOf(id) + (id === me.id ? ' (bạn)' : ''), { model: 'male-c', shirt: tc, hat: 'none' });
-        const hd = ch.head, hh = (hd.userData && hd.userData.top) || 0.5, hw = (hd.userData && hd.userData.hw) || 0.27;
-        // khăn vấn đầu: chỏm khăn trùm kín tóc + nút thắt sau gáy (màu đội)
-        const hdd = hd.userData.hd || hw;
-        const cap = new Mesh(new SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(tc, 0.7)); cap.scale.set(hw * 1.06, hh * 0.72, hdd * 1.08); cap.position.y = hh * 0.3; hd.add(cap);
-        const knot = new Mesh(new SphereGeometry(0.07, 8, 6), mat(tc, 0.7)); knot.position.set(0, hh * 0.35, -hdd * 1.08); hd.add(knot);
-        const tail = new Mesh(new BoxGeometry(0.08, 0.16, 0.03), mat(tc, 0.7)); tail.position.set(0.03, hh * 0.15, -hdd * 1.1); tail.rotation.z = 0.25; hd.add(tail);
-        if (iAmIn && ti !== myTi) ch.tag.visible = false;
+        const ch = makeToHe(col % 6, nameOf(id) + (id === me.id ? ' (bạn)' : ''));
+        if (ch.tag) ch.tag.scale.multiplyScalar(0.72); // nhãn nhỏ: 6 người đứng sát nhau, nhãn to che mặt nhau
         if (id === me.id) { const rg = new Mesh(new TorusGeometry(0.36, 0.045, 6, 28), new MeshBasicMaterial({ color: '#ffd84a' })); rg.rotation.x = Math.PI / 2; rg.position.y = 0.04; ch.root.add(rg); }
         ch.vel = new Vector3(); ch.jy = 0;
         root.add(ch.root); chars.set(id, ch);
@@ -268,7 +278,7 @@ export default {
 
     // quà rơi + bụi
     const bits = [];
-    const dropGift = (it, n = 1) => { const sa = it.g.userData.santa; for (let i = 0; i < n; i++) { const [c, r] = GIFTC[(it.rot + i) % GIFTC.length]; const gb = giftBox(c, r, 0.17); sa.root.getWorldPosition(gb.position); gb.position.y += 0.5; stage.layer.add(gb); gb.userData = { v: new Vector3((Math.random() - 0.5) * 2.4, 2.6 + Math.random(), (Math.random() - 0.5) * 2.4), w: new Vector3(Math.random() * 8, Math.random() * 8, 0), t: 3.2, floor: gb.position.y - 1.6 }; bits.push(gb); } };
+    const dropGift = (it, n = 1) => { const sa = it.g.userData.santa; for (let i = 0; i < n; i++) { const [c, r] = GIFTC[(it.rot + i) % GIFTC.length]; const gb = giftBox(c, r, 0.3); sa.root.getWorldPosition(gb.position); gb.position.y += 0.5; stage.layer.add(gb); gb.userData = { v: new Vector3((Math.random() - 0.5) * 2.4, 2.6 + Math.random(), (Math.random() - 0.5) * 2.4), w: new Vector3(Math.random() * 8, Math.random() * 8, 0), t: 3.2, floor: gb.position.y - 1.6 }; bits.push(gb); } };
 
     const v = new Vector3(), tmp = new Vector3(), tmp2 = new Vector3();
     const fallAt = {}; let camT = null;
@@ -306,7 +316,12 @@ export default {
         const fk = falling ? Math.min(1, (now - fallAt[ti]) / 450) : 0;
         const wp = tm.ids.map(id => {
           let p; if (id === me.id && iAmIn) p = [mine.x, mine.z];
-          else { const tg = s.pos[id]; if (!tg) return null; const c = lp.get(id) || [...tg]; c[0] += (tg[0] - c[0]) * Math.min(1, dt * 10); c[1] += (tg[1] - c[1]) * Math.min(1, dt * 10); lp.set(id, c); p = c; }
+          else { // MƯỢT (anh Long 13/12 "chuyển động không mượt"): vị trí bạn tới từng nấc ~0,1s → đoán đà đi giữa 2 nấc, không giật cục
+            const tg = s.pos[id]; if (!tg) return null; let c = lp.get(id);
+            if (!c) { c = { p: [...tg], t: [...tg], v: [0, 0], at: now }; lp.set(id, c); }
+            if (tg[0] !== c.t[0] || tg[1] !== c.t[1]) { const gap = Math.max(60, Math.min(400, now - c.at)) / 1000; c.v[0] += ((tg[0] - c.t[0]) / gap - c.v[0]) * 0.5; c.v[1] += ((tg[1] - c.t[1]) / gap - c.v[1]) * 0.5; c.t = [...tg]; c.at = now; }
+            const ah = Math.min(0.15, (now - c.at) / 1000), px = c.t[0] + c.v[0] * ah, pz = c.t[1] + c.v[1] * ah, k = Math.min(1, dt * 8);
+            c.p[0] += (px - c.p[0]) * k; c.p[1] += (pz - c.p[1]) * k; if (now - c.at > 400) { c.v[0] = c.v[1] = 0; } p = c.p; }
           const pr = proj(p[0], p[1]); return { x: p[0], z: p[1], y: yAt(pr.s) };
         });
         if (!wp[0] || !wp[1]) return;
@@ -332,7 +347,7 @@ export default {
           if (ch.mood !== mood) ch.face(mood);
           if (falling && fk >= 1 && !ch.thud) { ch.thud = true; dust(stage, ch.root.getWorldPosition(new Vector3()), 8, 0.8); if (id === me.id) { stage.shake(0.4); ctx.vibrate(60); } }
           if (!falling) ch.thud = false;
-          if (ch.tag.visible) { ch.head.getWorldPosition(tmp); tmp.y += 0.42; ch.root.worldToLocal(tmp); ch.tag.position.lerp(tmp, Math.min(1, dt * 20)); }
+          if (ch.tag.visible) { ch.head.getWorldPosition(tmp); tmp.y += 0.3; /* G82: nhãn sát đỉnh đầu, không đè thân */ ch.root.worldToLocal(tmp); ch.tag.position.lerp(tmp, Math.min(1, dt * 20)); }
         });
         // kiệu: đòn trên vai hai người
         const A = chars.get(tm.ids[0]).root.position, B = chars.get(tm.ids[1]).root.position, g = it.g;
@@ -346,32 +361,34 @@ export default {
         if (falling) { g.position.y -= 0.5 * fk * fk; ud.tilt.rotation.z += fk * 0.5 * (ti % 2 ? 1 : -1); }
         // quà rơi khỏi túi
         ud.gifts.forEach((gb, i) => { gb.visible = i < (tm.qua ?? QUA); });
+        { const q = tm.qua ?? QUA; if (it.qShown !== q) { if (it.qTag) g.remove(it.qTag); it.qTag = nameTag('Quà ' + q + '/' + QUA, q <= 2 ? '#d23a2c' : '#2f8f3a', true); it.qTag.scale.multiplyScalar(0.85); it.qTag.position.set(0, 1.3, 0); g.add(it.qTag); it.qShown = q; } it.qTag.visible = !iAmIn || ti === myTi; } // thanh máu: số quà còn lại nổi trên đầu ông
         if ((tm.rot || 0) > it.rot) { dropGift(it, tm.rot - it.rot); it.rot = tm.rot; if (ti === myTi) { ctx.sound.bad(); stage.shake(0.2); } }
         // ông: ngồi lắc lư trên kiệu / văng ra kêu oai oái / nằm đất chờ đặt lên
         it.wob += dt * (6 + lac * 6);
         const out = falling || tm.down;
         if (out) {
           if (!it.fly) { // bắt đầu văng: tách ông khỏi kiệu, bay vòng cung xuống mép đường
-            sa.root.getWorldPosition(tmp); const side = Math.random() < 0.5 ? -1 : 1;
-            const land = new Vector3(g.position.x + Math.cos(yaw) * 0.85 * side, Y0 + (wp[0].y + wp[1].y) / 2, g.position.z + ORIGIN_Z - Math.sin(yaw) * 0.85 * side);
+            sa.root.getWorldPosition(tmp); const side = camSide; // văng về phía máy quay để người chơi thấy rõ ông nằm đâu
+            const land = new Vector3(g.position.x + side * 0.72, Y0 + (wp[0].y + wp[1].y) / 2, g.position.z + ORIGIN_Z + 0.15);
             it.fly = { t: 0, from: tmp.clone(), land, side }; stage.layer.attach(sa.root); ud.say.visible = true; ud.sayT = 1.6;
             if (ti === myTi) { ctx.sound.bad(); stage.shake(0.6); ctx.vibrate(120); }
           }
           const f = it.fly; f.t += dt; const k = Math.min(1, f.t / 0.7);
-          if (tm.down) { f.land.set(g.position.x + Math.cos(yaw) * 0.85 * f.side, Y0 + (wp[0].y + wp[1].y) / 2, g.position.z + ORIGIN_Z - Math.sin(yaw) * 0.85 * f.side); }
+          if (tm.down) { f.land.set(g.position.x + f.side * 0.72, Y0 + (wp[0].y + wp[1].y) / 2, g.position.z + ORIGIN_Z + 0.15); }
           sa.root.position.lerpVectors(f.from, f.land, k); sa.root.position.y += Math.sin(Math.PI * k) * 1.1 + (k >= 1 ? 0.05 : 0);
           sa.root.rotation.set(k < 1 ? f.t * 9 : -Math.PI / 2 + Math.sin(tt * 8) * 0.06, yaw + f.side * 1.2, k < 1 ? f.t * 5 : 0);
           if (k >= 1 && !f.thud) { f.thud = true; dust(stage, f.land, 10, 0.9); }
           if (sa.armL) { sa.armL.rotation.z = -1.6 + Math.sin(tt * 16) * 0.6; sa.armR.rotation.z = 1.6 + Math.sin(tt * 16 + 1) * 0.6; }
           if (ud.sayT > 0) { ud.sayT -= dt; if (ud.sayT <= 0 && !tm.down) ud.say.visible = false; }
-          if (tm.down) { ud.say.visible = true; } // vẫn kêu khi nằm chờ
+          if (tm.down) { ud.say.visible = (performance.now() % 2400) < 1300; } // nằm chờ: kêu từng chặp, không dán chữ suốt
         } else {
           if (it.fly) { it.fly = null; ud.seat.attach(sa.root); ud.say.visible = false; if (sa.armL) { sa.armL.rotation.z = 0; sa.armR.rotation.z = 0; } }
           // ông ngồi xoay chếch về phía máy quay cho thấy mặt, râu và túi quà
-          let face = camSide * Math.PI / 2 - yaw; face = Math.atan2(Math.sin(face), Math.cos(face)) * 0.8;
+          const CMf = localStorage.kkcam || 'a', faceW = CMf === 'c' ? Math.PI / 2 : CMf === 'b' ? -0.3 : -0.75; // ông luôn quay mặt về máy quay: thấy mặt, râu, túi quà
+          let face = faceW - yaw; face = Math.atan2(Math.sin(face), Math.cos(face));
           sa.root.position.lerp(tmp2.set(0, 0, 0.02), Math.min(1, dt * 8)); sa.root.rotation.set(Math.sin(it.wob * 1.3) * lac * 0.18, face + Math.sin(it.wob * 0.7) * 0.12, Math.sin(it.wob) * lac * 0.35 - it.roll * 0.5);
         }
-        sa.root.scale.setScalar(0.62);
+        sa.root.scale.setScalar(SANTA_S);
         // tay bám đòn (đòn trên vai, tay giữ phía trước)
         for (let k = 0; k < 2; k++) {
           const ch = chars.get(tm.ids[k]); if (!ch) continue;
@@ -385,16 +402,23 @@ export default {
       const fti = iAmIn ? myTi : snap.teams.reduce((b, tm, i) => (tm.prog || 0) > (snap.teams[b].prog || 0) ? i : b, 0);
       const ft = snap.teams[fti], cA = chars.get(ft.ids[0]), cB = chars.get(ft.ids[1]);
       if (cA && cB) {
-        const mx = (cA.root.position.x + cB.root.position.x) / 2, mz = (cA.root.position.z + cB.root.position.z) / 2 + ORIGIN_Z, my = (cA.root.position.y + cB.root.position.y) / 2;
-        const want = new Vector3(mx, my + 0.95, mz - 0.6);
+        // khung chung cho cả 3 kiệu: giữa các làn, theo chiều dọc bám trung bình các đội (đủ 6 người trong hình)
+        // dọc đường bám kiệu MÌNH (đội khác ngã tụt lại thì ra khỏi khung, khung không bị kéo lệch); ngang vẫn giữa 3 làn
+        let zs = 0, n = 0, ys = 0; [cA, cB].forEach(c => { zs += c.root.position.z; ys += c.root.position.y; n++; });
+        const mz = zs / Math.max(1, n) + ORIGIN_Z, my = ys / Math.max(1, n), spanX = (T * LANEW) / 2;
+        const CM = localStorage.kkcam || 'a';
+        let want, hw, hh, el, yw;
+        // kéo gần: mỗi người cao ~15–20% màn (phiên mẹ 13/12); chéo đủ để người trước/sau cùng kiệu không che nhau (G97)
+        if (CM === 'b') { want = new Vector3(0, my + 0.6, mz - 0.9); hw = spanX + 1.4; hh = 3.1; el = 0.82; yw = -0.35; } // sau lưng, cao, nhìn dọc đường phía trước
+        else if (CM === 'c') { want = new Vector3(0, my + 0.6, mz - 0.2); hw = 3.6; hh = 3.3; el = 0.78; yw = Math.PI / 2; } // ngang hông: đường chạy trái → phải, 3 kiệu xếp tầng
+        else { want = new Vector3(0.3, my + 0.5, mz - 2.2); hw = spanX + 3.0; hh = 5.0; el = 0.6; yw = -0.75; } // ANH LONG CHỐT 13/12: chéo lưng, xa ra để thấy nhiều chướng ngại phía trước
         camT = camT ? camT.lerp(want, Math.min(1, dt * 3)) : want;
-        const side = laneX(fti) < 0 ? -1 : 1; // máy đứng phía ngoài làn, đỡ bị đội bên cạnh che
-        stage.fit(camT, 2.5, 1.75, 0.2, side * 1.42); // gần như ngang hông: thấy mặt nghiêng hai người, đường phía trước ở bên phải
+        stage.fit(camT, hw, hh, el, yw);
       }
       if (iAmIn) { const tm = snap.teams[myTi], pa = snap.pos[tm.ids[0]], pb = snap.pos[tm.ids[1]]; if (pa && pb) { const d = Math.hypot(pa[0] - pb[0], pa[1] - pb[1]); mark.style.left = (Math.max(0, Math.min(1, (d - DMIN) / (DMAX - DMIN))) * 100) + '%'; mark.className = Math.abs(d - L) <= BAND ? 'ok' : Math.abs(d - L) <= BAND + 0.35 ? 'warn' : 'bad'; } }
     };
     stage.frameFns.add(frame);
-    if (localStorage.__kkdbg) window.__kkv = { chars, items, mine, keys, joy, pv, doJump };
+    if (localStorage.__kkdbg) window.__kkv = { chars, items, mine, keys, joy, pv, doJump, OBS, critter, pointAt, segAt, proj, HOLES }; /* máy thử: biết chỗ gà/vịt để nhảy như người chơi khéo */
 
     let lastSt = '', lastFall = 0;
     const WHY = { ga: 'Gà lao qua, chưa nhảy kịp! Ông văng rồi!', vit: 'Vịt chạy ngang! Ông văng rồi!', can: 'Cần vọt đập trúng! Ông văng!', o: 'Sụp ổ gà! Ông văng!', lech: 'Bước hụt khỏi đường, ông văng!', xa: 'Xa nhau quá, kiệu tuột! Ông văng!', sat: 'Dí sát nhau quá, vấp! Ông văng!', chao: 'Nhảy lệch nhịp, kiệu chao, ông văng!', het: 'Hết quà rồi! Về cột mốc lấy túi mới…' };
@@ -444,6 +468,7 @@ function jump(g, tm, id, t) {
   if (mate.startsWith('bot')) { g.jt[mate] = t + 120; tm.jp = null; return; }
   const mt = g.jt[mate];
   if (mt != null && Math.abs(t - mt) <= SYNC_MS) tm.jp = null; // nhảy cùng nhịp
+  else if (mt != null && t - mt < 1000) tm.jp = null; // bạn nhảy trễ sau một cú lệch: đã phạt rồi, không phạt lần hai
   else tm.jp = { id, t };
 }
 function respawn(g, tm) {
