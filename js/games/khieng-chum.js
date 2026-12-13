@@ -7,9 +7,9 @@
 //   Va vào: cả đội ngã oặt (người mềm), chum nứt thêm. Bước khỏi đường: vấp ngã. KHÔNG rơi xuống nước nữa.
 // - Nứt 3 lần là VỠ: mảnh sành văng, đội làm lại từ cột mốc gần nhất với chum mới. Về đích nhanh nhất thắng.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, TorusGeometry, Vector2, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, GFX } from '../scene.js?v=dceed434';
-import { buildLang, laneDress, canVot, conGa } from './khieng-lang.js?v=dceed434';
-import { bunPose, bunArm } from './khieng-bun.js?v=dceed434';
+import { makeToHe, mat, confetti, GFX } from '../scene.js?v=61cdf7f9';
+import { buildLang, laneDress, canVot, conGa } from './khieng-lang.js?v=61cdf7f9';
+import { bunPose, bunArm } from './khieng-bun.js?v=61cdf7f9';
 const CLOSE = (() => { try { return localStorage.bunCam === '1'; } catch { return false; } })(); // máy quay gần, chỉ để quay video mẫu
 
 const CD = 12000, T_M = 120000, T_END = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3, HOLD_SP = 0.5;
