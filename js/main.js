@@ -1,23 +1,23 @@
-import { buildSanVao, makeBong } from './san-vao.js?v=61cdf7f9';
-import './xoay.js?v=61cdf7f9';
-import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=61cdf7f9';
-import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=61cdf7f9';
-import { sound } from './sound.js?v=61cdf7f9';
-import keoco from './games/keo-co.js?v=61cdf7f9';
-import baobo from './games/bao-bo.js?v=61cdf7f9';
-import duaghe from './games/dua-ghe.js?v=61cdf7f9';
-import cotmo from './games/cot-mo.js?v=61cdf7f9';
-import bitmat from './games/bit-mat.js?v=61cdf7f9';
-import duoihinh from './games/duoi-hinh.js?v=61cdf7f9';
-import rungchuong from './games/rung-chuong.js?v=61cdf7f9';
-import khieng from './games/khieng.js?v=61cdf7f9';
-import { BUN } from './games/khieng-bun.js?v=61cdf7f9';
+import { buildSanVao, makeBong } from './san-vao.js?v=713824b9';
+import './xoay.js?v=713824b9';
+import { Stage, COLORS, makeToHe, mat, confetti, NOEL, xmasCorner, loadNV, nvReady } from './scene.js?v=713824b9';
+import { hostRoom, joinRoom, newCode, cleanCode } from './net.js?v=713824b9';
+import { sound } from './sound.js?v=713824b9';
+import keoco from './games/keo-co.js?v=713824b9';
+import baobo from './games/bao-bo.js?v=713824b9';
+import duaghe from './games/dua-ghe.js?v=713824b9';
+import cotmo from './games/cot-mo.js?v=713824b9';
+import bitmat from './games/bit-mat.js?v=713824b9';
+import duoihinh from './games/duoi-hinh.js?v=713824b9';
+import rungchuong from './games/rung-chuong.js?v=713824b9';
+import khieng from './games/khieng.js?v=713824b9';
+import { BUN } from './games/khieng-bun.js?v=713824b9';
 // Khiêng ông Noel thay khiêng chum (anh Long 13/12 "đưa game lên"). localStorage.bun = '0' để chơi lại bản chum.
 // Nạp động: lỗi nạp thì tự quay về khiêng chum, không hỏng game chính.
 let khiengNoel = null;
-if ((() => { try { return localStorage.bun !== '0'; } catch { return true; } })()) { try { khiengNoel = (await import('./games/khieng-noel.js?v=61cdf7f9')).default; } catch (e) { console.error('mau khieng noel loi', e); } }
+if ((() => { try { return localStorage.bun !== '0'; } catch { return true; } })()) { try { khiengNoel = (await import('./games/khieng-noel.js?v=713824b9')).default; } catch (e) { console.error('mau khieng noel loi', e); } }
 import { Group, Mesh, BoxGeometry, Vector3 } from '../vendor/three.min.js';
-import { loadBank, getSeen } from './bo-cau.js?v=61cdf7f9';
+import { loadBank, getSeen } from './bo-cau.js?v=713824b9';
 loadBank(); // kho câu đố ở data/bo-cau (thêm bộ mới không sửa mã)
 
 // Bầu cua (12/12) và Đua ghe (đợt chốt 3, anh Long thấy không hay) giữ mã, ẩn khỏi danh sách
@@ -127,7 +127,7 @@ function showHome(msg) {
 let homeCh = null;
 function homeChar() {
   stage.clear();
-  if (qs.get('mau')) return import('./mau-nv.js?v=61cdf7f9').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
+  if (qs.get('mau')) return import('./mau-nv.js?v=713824b9').then(({ makeMau }) => { // ảnh mẫu cho anh Long chọn
     const mm = makeMau(qs.get('mau'), COLORS[me.color].hex); stage.layer.add(mm.root);
     if (NOEL) xmasCorner(stage, 1.05, -0.55, 0.42);
     stage.onResize = () => stage.fit(new Vector3(0, 0.75, 0), 1.1, 1.0, 0.18); stage.onResize();
