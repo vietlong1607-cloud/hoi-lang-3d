@@ -7,8 +7,8 @@
 // - Còn đúng 1 dê thì dê đó thắng. Hết giờ còn từ 2 dê trở lên thì đội dê thắng.
 // - Chơi lại: bốc ngẫu nhiên người bịt mắt đầu, ưu tiên người chưa bị lần nào.
 import { Group, Mesh, CylinderGeometry, TorusGeometry, BoxGeometry, Vector3 } from '../../vendor/three.min.js';
-import { makeToHe, mat, dust } from '../scene.js?v=dceed434';
-import { tm, phuon } from '../hoi.js?v=dceed434';
+import { makeToHe, mat, dust } from '../scene.js?v=61cdf7f9';
+import { tm, phuon } from '../hoi.js?v=61cdf7f9';
 import { CanvasTexture, SRGBColorSpace, SphereGeometry, MeshBasicMaterial } from '../../vendor/three.min.js';
 // nền sân bắt dê: cỏ giẫm loang, vòng vôi trắng đồng tâm, dấu chân dê rải rác
 const sanTex = () => { const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); const g = x.createRadialGradient(S / 2, S / 2, 20, S / 2, S / 2, S / 2); g.addColorStop(0, '#e9d7a6'); g.addColorStop(0.7, '#d9c98f'); g.addColorStop(1, '#8fbf5e'); x.fillStyle = g; x.fillRect(0, 0, S, S);
