@@ -7,8 +7,8 @@ import {
   Group, Mesh, InstancedMesh, Object3D, Color, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, PlaneGeometry,
   TorusGeometry, DodecahedronGeometry, MeshBasicMaterial, DoubleSide, CanvasTexture, SRGBColorSpace, Vector3,
 } from '../../vendor/three.min.js';
-import { tm, makeCrowd, longDen } from '../hoi.js?v=61cdf7f9';
-import { palm } from '../scene.js?v=61cdf7f9';
+import { tm, makeCrowd, longDen } from '../hoi.js?v=713824b9';
+import { palm } from '../scene.js?v=713824b9';
 
 const WY = -0.42; // mặt nước
 const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
