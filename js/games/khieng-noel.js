@@ -6,10 +6,10 @@
 // - NHẢY: vượt gà/vịt chạy ngang, bậc bờ ruộng, ổ gà. Hai người nhảy lệch nhịp (>0,35 giây) là kiệu chao mạnh.
 // - Va chướng ngại, sụp ổ gà, chao quá mạnh: ÔNG VĂNG khỏi kiệu kêu oai oái, rơi thêm quà; cả hai cùng giữ GIỮ để đặt ông lên lại.
 // - GIỮ: bước rón rén (chậm một nửa), kiệu đỡ lắc.
-import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3, MeshBasicMaterial } from '../../vendor/three.min.js';
-import { makeToHe, mat, confetti, dust, GFX, xmasTree, giftBox, nameTag } from '../scene.js?v=61cdf7f9';
-import { buildLang, laneDress, canVot, conGa } from './khieng-lang.js?v=61cdf7f9';
-import { bunPose, bunArm } from './khieng-bun.js?v=61cdf7f9';
+import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Vector3, MeshBasicMaterial, PlaneGeometry, IcosahedronGeometry, CanvasTexture, SRGBColorSpace } from '../../vendor/three.min.js';
+import { makeToHe, mat, confetti, dust, GFX, xmasTree, giftBox, nameTag } from '../scene.js?v=713824b9';
+import { buildLang, laneDress, canVot, conGa } from './khieng-lang.js?v=713824b9';
+import { bunPose, bunArm } from './khieng-bun.js?v=713824b9';
 
 const CD = 12000, T_M = 120000, T_END = 4500, L = 1.5, BAND = 0.25, DMIN = 0.6, DMAX = 2.35, SPEED = 1.8, PULL = 3, HOLD_SP = 0.5;
 const LANEW = 1.65, SANTA_S = 0.66,Y0 = 0.3, ORIGIN_Z = -16, TRIP_MS = 1500, HET_MS = 2200, BAD_MS = 260, QUA = 6;
@@ -52,6 +52,7 @@ function yAt(s) {
 }
 OBS[1].s = P.segs[4].s0 + P.segs[4].len / 2;
 OBS[2].s = P.segs[6].s0 + 1.4;
+const TRAPS = [...HOLES, ...P.steps.flatMap(([s0, s1, , , n]) => Array.from({ length: n }, (_, i) => s0 + (s1 - s0) * i / n)), ...OBS.filter(o => o.k !== 'can').map(o => o.s)].sort((a, b) => a - b); // chỗ phải NHẢY
 const fr = (x) => x - Math.floor(x);
 function critter(o, el, j) { const p = fr(el / 1000 / o.per + o.ph) * 1.0; return -2.4 + p * 4.8 - j * 0.38; }
 function canDown(o, el) { const p = fr(el / 1000 / o.per + o.ph); return p < 0.12 ? p / 0.12 : p < 0.5 ? 1 : p < 0.62 ? 1 - (p - 0.5) / 0.12 : 0; }
@@ -60,12 +61,12 @@ const inAir = (g, id) => { const t = g.jt[id]; if (t == null) return false; cons
 
 export default {
   id: 'khieng', name: 'Khiêng ông Noel qua làng', sub: '2 người một đội · giữ quà cho ông', minP: 2,
-  hint: 'Hai người khiêng ông Noel ngồi kiệu ôm túi quà. Kéo cần để đi, NHẢY qua gà, bậc, ổ gà (nhảy cùng lúc với bạn!), GIỮ để bước êm. Lắc là quà rơi!',
+  hint: 'Hai người khiêng ông Noel ngồi kiệu ôm túi quà. Kéo cần để đi (đẩy nhẹ là bước êm), thấy ⚠ thì NHẢY qua gà, bậc, ổ gà (nhảy cùng lúc với bạn!). Lắc là quà rơi!',
   guide: [
-    'Hai người khiêng ông Noel. Kéo cần gạt để đi.',
-    'NHẢY qua gà, vịt, bậc bờ ruộng, ổ gà. Hai người nhảy CÙNG LÚC, lệch nhịp là kiệu chao.',
-    'Kiệu lắc đầy vạch là rơi một gói quà. Giữ nút GIỮ để bước êm.',
-    'Va chạm thì ông văng! Cả hai cùng giữ GIỮ để đặt ông lên lại. Về đích nhanh, còn nhiều quà thắng.',
+    'Tay trái kéo cần để đi. Đẩy nhẹ là bước êm, kiệu đỡ lắc.',
+    'Thấy ⚠ trên ổ gà, bậc, vạch gà chạy: tay phải bấm NHẢY. Hai người nhảy CÙNG LÚC, lệch nhịp là kiệu chao.',
+    'Kiệu lắc đầy vạch là rơi một gói quà.',
+    'Va chạm thì ông văng! Cả hai cùng giữ nút ĐỠ ÔNG để đặt ông lên lại. Về đích nhanh, còn nhiều quà thắng.',
   ],
   init(players) {
     const ids = players.map(p => p.id);
@@ -175,7 +176,19 @@ export default {
     // ---------- cảnh + đường + chướng ngại + chút Noel (cây thông, dây đèn) ----------
     const scene = buildLang(root, { T, laneX, P, q: GFX.q, Y0, mS: MUONG });
     const obsV = [], trees = [];
-    const holeM = mat('#4a3420', 0.95), holeRim = mat('#8a6a42', 0.95);
+    const cvTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
+    // lòng ổ gà: viền đất sáng → thành hố phía xa sáng (đáy canvas = phía xa máy quay) → đáy đen; nhìn ra hố sâu chứ không phải vệt sơn
+    const pitM = new MeshBasicMaterial({ transparent: true, depthWrite: false, map: cvTex(256, 128, (x, w, h) => {
+      x.save(); x.translate(w / 2, h / 2); x.scale(1, h / w);
+      x.beginPath(); x.arc(0, 0, w / 2 - 2, 0, Math.PI * 2); x.fillStyle = '#6b4a2a'; x.fill(); // miệng hố
+      x.beginPath(); x.arc(0, 0, w / 2 - 14, 0, Math.PI * 2); x.fillStyle = '#3a2614'; x.fill(); // thành hố tối
+      x.beginPath(); x.arc(0, 0, w / 2 - 14, 0.15, Math.PI - 0.15); x.arc(0, 34, w / 2 - 30, Math.PI - 0.3, 0.3, true); x.closePath(); x.fillStyle = '#8a6440'; x.fill(); // thành phía xa có nắng
+      const g = x.createRadialGradient(0, -14, 4, 0, -10, w / 2 - 34); g.addColorStop(0, '#050302'); g.addColorStop(0.7, '#140c06'); g.addColorStop(1, 'rgba(20,12,6,0)');
+      x.beginPath(); x.ellipse(0, -10, w / 2 - 30, w / 2 - 40, 0, 0, Math.PI * 2); x.fillStyle = g; x.fill(); // đáy sâu tối
+      x.restore(); }) });
+    const clodM = mat('#9a7448', 0.95), flagM = mat('#e0302a', 0.6), edgeM = new MeshBasicMaterial({ color: '#fff1b8' });
+    const zoneM = new MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, map: cvTex(256, 64, (x, w, h) => { for (let i = -2; i < 18; i++) { x.fillStyle = i % 2 ? '#f2c14e' : '#7a4a22'; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 32, h); x.lineTo(i * 16 + 16, h); x.closePath(); x.fill(); } }) });
+    const warn = nameTag('⚠ NHẢY!', '#e8501f', true); warn.scale.multiplyScalar(1.7); warn.visible = false; warn.userData.tag = false; /* không cho máy dàn nhãn đẩy lệch khỏi bẫy */ root.add(warn); // báo bẫy phía trước kiệu mình
     const bulbC = ['#ff4d4d', '#ffd84a', '#5fd36b', '#5aa8ff'].map(c => new MeshBasicMaterial({ color: c })), bulbOff = new MeshBasicMaterial({ color: '#5a4a3a' }), bulbs = [];
     // MỘT đường làng rộng chung cho cả 3 kiệu (anh Long/phiên mẹ 13/12: ba kiệu đi song song gần nhau, không mỗi kiệu một bờ riêng)
     const EXW = (T - 1) * LANEW, PW = { ...P, segs: P.segs.map(g => ({ ...g, w: g.w + EXW })) };
@@ -187,8 +200,18 @@ export default {
         for (let s = 4; s < P.end - 2.5; s += 4) { const [x, z] = pointAt(s), sg = segAt(s), w = sd * (sg.w / 2 + 0.18); const f = new Mesh(new BoxGeometry(0.03, 0.55, 0.03), mat('#7a5a2e')); f.position.set(x - sg.uz * w, Y0 + yAt(s) + 0.27, z + sg.ux * w); lane.add(f); }
         for (let s = 0.6, i = 0; s < P.end - 1; s += 0.55, i++) { const [x, z] = pointAt(s), sg = segAt(s), w = sd * (sg.w / 2 + 0.16); const bl = new Mesh(new SphereGeometry(0.045, 6, 5), bulbC[i % 4]); bl.position.set(x - sg.uz * w, Y0 + yAt(s) + 0.5 + Math.sin(i * 1.3) * 0.04, z + sg.ux * w); bl.userData.on = bulbC[i % 4]; bl.userData.i = i; lane.add(bl); bulbs.push(bl); }
       }
-      // ổ gà
-      for (const hs of HOLES) { const [x, z] = pointAt(hs), sg = segAt(hs); const h = new Mesh(new CylinderGeometry(1, 1, 0.02, 16), holeM); h.scale.set(Math.min(0.5, sg.w * 0.42), 1, 0.17); h.position.set(x, Y0 + yAt(hs) + 0.006, z); h.rotation.y = Math.atan2(sg.ux, sg.uz); lane.add(h); const rm = new Mesh(new TorusGeometry(1, 0.08, 4, 16), holeRim); rm.scale.set(Math.min(0.5, sg.w * 0.42), 0.17, 1); rm.rotation.x = Math.PI / 2; rm.rotation.z = -Math.atan2(sg.ux, sg.uz); /* G95: ổ gà NGANG đường (bề dài vuông góc hướng đi), trước đây nằm dọc trông như con thuyền đen */ rm.position.copy(h.position); lane.add(rm); }
+      // ổ gà (anh Long 13/12 "bẫy nhìn rõ, có chiều sâu"): lòng hố tối dần vào sâu, thành hố phía xa sáng (như nắng rọi), gờ đất vụn nhô quanh miệng, 2 cọc cờ đỏ báo hố
+      for (const hs of HOLES) {
+        const [x, z] = pointAt(hs), sg = segAt(hs), yy = Y0 + yAt(hs), ry = Math.atan2(sg.ux, sg.uz), hw = Math.min(0.56, sg.w * 0.46), hd = 0.24; // G95: NGANG đường
+        const grp = new Group(); grp.position.set(x, yy, z); grp.rotation.y = ry; lane.add(grp);
+        const pit = new Mesh(new PlaneGeometry(2, 2), pitM); pit.rotation.x = -Math.PI / 2; pit.scale.set(hw, hd, 1); pit.position.y = 0.012; pit.renderOrder = 1; grp.add(pit);
+        for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.2, cl = new Mesh(new IcosahedronGeometry(0.045 + (i % 3) * 0.015, 0), clodM); cl.position.set(Math.cos(a) * hw * 1.08, 0.02, Math.sin(a) * hd * 1.25); cl.rotation.set(i, i * 2, 0); cl.castShadow = true; grp.add(cl); }
+        for (const sd of [-1, 1]) { const st = new Mesh(new CylinderGeometry(0.018, 0.022, 0.5, 6), mat('#7a5a2e')); st.position.set(sd * (hw + 0.16), 0.25, 0); st.castShadow = true; grp.add(st); const fl = new Mesh(new BoxGeometry(0.16, 0.1, 0.01), flagM); fl.position.set(sd * (hw + 0.16) + sd * 0.08, 0.44, 0); grp.add(fl); }
+      }
+      // bậc bờ ruộng: gờ trắng vàng ở mép mỗi bậc (thấy được chỗ phải nhảy)
+      for (const [s0, s1, , , n] of P.steps) for (let i = 0; i < n; i++) { const se = s0 + (s1 - s0) * i / n + 0.01, [x, z] = pointAt(se), sg = segAt(se); const ed = new Mesh(new BoxGeometry(LANEW - 0.12, 0.03, 0.06), edgeM); ed.position.set(x, Y0 + Math.max(yAt(se - 0.03), yAt(se)) + 0.016, z); ed.rotation.y = Math.atan2(sg.ux, sg.uz); lane.add(ed); }
+      // đường gà/vịt chạy ngang: vạch kẻ sọc vàng nâu ngang đường
+      for (const o of OBS) if (o.k !== 'can') { const [x, z] = pointAt(o.s), sg = segAt(o.s); const zb = new Mesh(new PlaneGeometry(LANEW - 0.12, 0.7), zoneM); zb.rotation.set(-Math.PI / 2, 0, Math.atan2(sg.ux, sg.uz) + Math.PI); zb.position.set(x, Y0 + yAt(o.s) + 0.008, z); zb.renderOrder = 1; lane.add(zb); }
       obsV[ti] = OBS.map(o => {
         const [ox, oz] = pointAt(o.s), sg = segAt(o.s);
         if (o.k === 'can') { const c = canVot(); c.g.position.set(ox - sg.uz * -1.35, Y0 - 0.02, oz + sg.ux * -1.35); c.g.rotation.y = Math.atan2(sg.ux, sg.uz); lane.add(c.g); return { o, c }; }
@@ -246,30 +269,31 @@ export default {
       const g = makeItem(); root.add(g); items[ti] = { g, roll: 0, rollV: 0, pitch: 0, pitchV: 0, rot: tm.rot || 0, chao: tm.chao || 0, wob: 0, sp: 0, fly: null };
     });
 
-    // ---------- bảng: cần gạt + NHẢY + GIỮ ----------
-    panel.innerHTML = `
-      <div class="dh-top"><b id="kk-m"></b><span id="kk-team"></span></div>
-      <div class="kk-dist"><i class="kk-ok"></i><b id="kk-mark"></b><span>sát</span><span>vừa</span><span>xa</span></div>
-      <div class="kk-row"><div class="kk-pad" id="kk-pad"><div class="kk-knob" id="kk-knob"></div></div><div class="note" id="kk-note"></div>
-        <div style="display:flex;gap:10px;justify-content:center;flex:0 0 auto">
-        <button id="kk-jump" style="width:76px;height:76px;border-radius:50%;border:4px solid #fff3c4;background:#2f6fb8;color:#fff;font:900 16px sans-serif;touch-action:none">NHẢY</button>
-        <button id="kk-hold" style="width:76px;height:76px;border-radius:50%;border:4px solid #f2c14e;background:#b8322a;color:#fff3c4;font:900 16px sans-serif;touch-action:none">GIỮ</button></div></div>`;
+    // ---------- bảng: 2 tay là đủ (anh Long 13/12 "màn ngang không đủ tay"): tay trái cần gạt (đẩy nhẹ = bước êm), tay phải MỘT nút NHẢY (ông ngã thì nút thành ĐỠ ÔNG, giữ để đặt lên) ----------
+    // Màn ngang: bảng biến thành lớp nút đè lên cảnh (css .kk-ui), cảnh 3D tràn màn.
+    panel.innerHTML = `<div class="kk-ui">
+      <div class="kk-info"><div class="dh-top"><b id="kk-m"></b><span id="kk-team"></span></div>
+      <div class="kk-dist"><i class="kk-ok"></i><b id="kk-mark"></b><span>sát</span><span>vừa</span><span>xa</span></div></div>
+      <div class="kk-row"><div class="kk-padw"><div class="kk-pad" id="kk-pad"><div class="kk-knob" id="kk-knob"></div></div><small>đẩy nhẹ: bước êm</small></div><div class="note" id="kk-note"></div>
+        <button id="kk-jump" class="kk-act">NHẢY</button></div></div>`;
     const mEl = panel.querySelector('#kk-m'), tEl = panel.querySelector('#kk-team'), note = panel.querySelector('#kk-note');
-    const pad = panel.querySelector('#kk-pad'), knob = panel.querySelector('#kk-knob'), mark = panel.querySelector('#kk-mark'), holdB = panel.querySelector('#kk-hold'), jumpB = panel.querySelector('#kk-jump');
+    const pad = panel.querySelector('#kk-pad'), knob = panel.querySelector('#kk-knob'), mark = panel.querySelector('#kk-mark'), jumpB = panel.querySelector('#kk-jump');
     const joy = { x: 0, y: 0, on: false, id: null, hold: false };
     const setJoy = (e) => { const r = pad.getBoundingClientRect(), R = r.width / 2 - 14; let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } joy.x = dx / R; joy.y = dy / R; knob.style.transform = `translate(${dx}px, ${dy}px)`; };
     pad.addEventListener('pointerdown', (e) => { e.preventDefault(); joy.on = true; joy.id = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch {} setJoy(e); });
     pad.addEventListener('pointermove', (e) => { if (joy.on && e.pointerId === joy.id) setJoy(e); });
     const endJoy = (e) => { if (e.pointerId !== joy.id) return; joy.on = false; joy.x = joy.y = 0; knob.style.transform = ''; };
     pad.addEventListener('pointerup', endJoy); pad.addEventListener('pointercancel', endJoy);
-    const setHold = (v) => (e) => { e.preventDefault(); joy.hold = v; holdB.style.transform = v ? 'scale(0.92)' : ''; holdB.style.background = v ? '#e8b03a' : '#b8322a'; };
-    holdB.addEventListener('pointerdown', setHold(true)); holdB.addEventListener('pointerup', setHold(false)); holdB.addEventListener('pointercancel', setHold(false)); holdB.addEventListener('pointerleave', setHold(false));
+    const isDown = () => iAmIn && !!snap.teams[myTi].down;
+    const actOff = (e) => { e.preventDefault(); joy.hold = false; jumpB.classList.remove('on'); };
     const mine = { x: 0, z: 0, seq: -1, j: 0, jT: -1e9 };
     const doJump = () => { if (!iAmIn || snap.st !== 'go') return; const tm = snap.teams[myTi]; if (tm.fin != null || tm.fall > 0 || tm.down) return; const now = performance.now(); if (now - mine.jT < JUMP_MS) return; mine.j++; mine.jT = now; jumpB.style.transform = 'scale(0.9)'; setTimeout(() => jumpB.style.transform = '', 120); send(); };
-    jumpB.addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
+    jumpB.addEventListener('pointerdown', (e) => { e.preventDefault(); if (isDown()) { joy.hold = true; jumpB.classList.add('on'); } else doJump(); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) jumpB.addEventListener(ev, actOff);
     const keys = {}; const kd = (e) => { const was = keys[e.key]; keys[e.key] = e.type === 'keydown'; if (e.type === 'keydown' && !was && (e.key === 'j' || e.key === 'J' || e.key === 'Enter')) doJump(); };
     addEventListener('keydown', kd); addEventListener('keyup', kd);
-    const holding = () => joy.hold || !!keys[' '] || !!keys.Shift;
+    const softJ = () => { const m = Math.hypot(joy.x, joy.y); return joy.on && m > 0.05 && m < 0.6; }; // đẩy cần nhẹ = bước êm (thay nút GIỮ)
+    const holding = () => joy.hold || !!keys[' '] || !!keys.Shift || (isDown() && (!!keys.j || !!keys.J || !!keys.Enter)) || softJ();
 
     const partnerId = iAmIn ? snap.teams[myTi].ids[1 - mySlot] : null;
     const lp = new Map(), pv = { x: 0, z: 0, last: null, t: 0, seq: -1 };
@@ -293,6 +317,13 @@ export default {
         if (ov.c) { const k = canDown(o, el); ov.c.arm.rotation.z = -(1 - k) * 0.75 + Math.sin(tt * 5) * 0.02 * k; return; }
         ov.an.forEach((a, j) => { const off = critter(o, el, j), dir = Math.sign(4.8 / o.per) || 1; a.position.set(ov.ox + ov.nx * off, Y0 + yAt(o.s) + Math.abs(Math.sin(tt * 14 + j)) * 0.05, ov.oz + ov.nz * off); a.rotation.y = Math.atan2(ov.nx * dir, ov.nz * dir); a.visible = Math.abs(off) < 1.6; a.userData.body.rotation.z = Math.sin(tt * 20 + j) * 0.15; });
       }));
+      // --- báo bẫy: bẫy gần nhất trước mặt kiệu mình (0,3–2,4 bước) hiện "⚠ NHẢY!" nhấp nháy trên bẫy ---
+      if (iAmIn && s.st === 'go') {
+        const tm = s.teams[myTi], fs = Math.max(...tm.ids.map(id => { const p = id === me.id ? [mine.x, mine.z] : s.pos[id]; return p ? proj(p[0], p[1]).s : 0; }));
+        const ts = tm.fin == null && !tm.down && !(tm.fall > 0) ? TRAPS.find(t => t - fs > 0.3 && t - fs < 2.4) : undefined;
+        warn.visible = ts !== undefined;
+        if (warn.visible) { const [x, z] = pointAt(ts); warn.position.set(laneX(myTi) + x, Y0 + yAt(ts) + 0.75 + Math.abs(Math.sin(tt * 6)) * 0.12, z); warn.material.opacity = 0.75 + 0.25 * Math.sin(tt * 12); }
+      } else warn.visible = false;
       // --- tự đi ---
       if (iAmIn) {
         const tm = s.teams[myTi];
@@ -302,7 +333,7 @@ export default {
           let jx = joy.x, jy = joy.y;
           if (keys.ArrowLeft) jx = -1; if (keys.ArrowRight) jx = 1; if (keys.ArrowUp) jy = -1; if (keys.ArrowDown) jy = 1;
           const jl = Math.hypot(jx, jy); if (jl > 1) { jx /= jl; jy /= jl; }
-          const sp = SPEED * (holding() ? HOLD_SP : 1);
+          const sp = SPEED * (holding() && !softJ() ? HOLD_SP : 1); // đẩy nhẹ đã chậm theo độ đẩy cần, không chia đôi thêm
           mine.x += jx * sp * dt; mine.z += jy * sp * dt;
           const pp = s.pos[partnerId];
           if (pp) { const px = pp[0] + pv.x * 0.25, pz = pp[1] + pv.z * 0.25, dx = px - mine.x, dz = pz - mine.z, d = Math.hypot(dx, dz) || 1e-3, e = d - L, dz0 = BAND + 0.15; if (e > dz0) { const k = (e - dz0) * PULL * dt; mine.x += dx / d * k; mine.z += dz / d * k; } }
@@ -432,12 +463,13 @@ export default {
         const tm = s.teams[myTi];
         if (s.st === 'cd') t = (mySlot === 0 ? 'Bạn đi TRƯỚC' : 'Bạn đi SAU') + `, cùng ${nameOf(partnerId)}. Kéo cần để đi, NHẢY cùng lúc với bạn.`;
         else if (tm.fall > 0) { t = WHY[tm.why] || 'Ngã rồi!'; c = 'note bad'; }
-        else if (tm.down) { t = `Ông nằm đất! Cả hai cùng giữ GIỮ để đặt ông lên (${Math.round(Math.min(1, (tm.up || 0) / LIFT_MS) * 100)}%)`; c = 'note bad'; }
+        else if (tm.down) { t = `Ông nằm đất! Cả hai cùng GIỮ nút ĐỠ ÔNG (${Math.round(Math.min(1, (tm.up || 0) / LIFT_MS) * 100)}%)`; c = 'note bad'; }
         else if (tm.fin != null) { t = 'Ông về sân đình rồi! Chờ các đội khác…'; c = 'note good'; }
-        else if ((tm.lac || 0) > 0.6) { t = 'Kiệu lắc mạnh, quà sắp rơi! Giữ GIỮ!'; c = 'note bad'; }
-        else t = 'Gà, bậc, ổ gà: bấm NHẢY cùng lúc với bạn.';
+        else if ((tm.lac || 0) > 0.6) { t = 'Kiệu lắc mạnh! Đẩy cần nhẹ thôi!'; c = 'note bad'; }
+        else t = 'Thấy ⚠ thì bấm NHẢY cùng lúc với bạn.';
       }
       note.textContent = t; note.className = c;
+      const dn = isDown(), lb = dn ? 'ĐỠ ÔNG' : 'NHẢY'; if (jumpB.textContent !== lb) { jumpB.textContent = lb; jumpB.classList.toggle('lift', dn); if (!dn) { joy.hold = false; jumpB.classList.remove('on'); } }
     };
     return {
       update(s) {
