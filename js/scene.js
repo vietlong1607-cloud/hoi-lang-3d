@@ -6,8 +6,8 @@ import {
   DoubleSide, Vector3, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
   MeshToonMaterial, DataTexture, RedFormat, NearestFilter
 } from '../vendor/three.min.js';
-import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=61cdf7f9';
-import { buildHoi, groundTex, tm } from './hoi.js?v=61cdf7f9';
+import { buildNV, nvReady, loadNV, preNV, postNV } from './nhanvat.js?v=713824b9';
+import { buildHoi, groundTex, tm } from './hoi.js?v=713824b9';
 export { loadNV, nvReady };
 
 export const COLORS = [
